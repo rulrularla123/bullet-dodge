@@ -24,7 +24,7 @@
     BOSS_FILL_RECT: { x: 5, y: 16, width: 54, height: 2 },
 
     WAVE_DURATION: 60.0,      // Default 60s wave per tier
-    TOTAL_TIERS: 13,
+    TOTAL_TIERS: 14,
 
     PLAYER_MAX_HP: 5,
     PLAYER_SPEED: 350,
@@ -59,13 +59,27 @@
     ENEMY_SMALL_LASER_LIMIT: 2,
     FINAL_VOLLEY_ACTIVE_TIME: 6,
 
-    // Boss Phase 2 thresholds & tuning parameters (Tiers 5~8, 12~13)
-    BOSS_PHASE2_THRESHOLDS: { 5: 0.30, 6: 0.40, 7: 0.10, 8: 0.20, 9: 0.50, 12: 0.50, 13: 0.50 },
+    // Boss Phase 2 thresholds & tuning parameters (Tiers 5~8, 12~14)
+    BOSS_PHASE2_THRESHOLDS: { 5: 0.30, 6: 0.40, 7: 0.10, 8: 0.20, 9: 0.50, 12: 0.50, 13: 0.50, 14: 0.50 },
     TIER13_P3_DURATION: 45.0,
     GRAVITY_RAILGUN_DAMAGE: 3,
     MINI_RAILGUN_DAMAGE: 1,
     MAGNETIC_WAVE_SLOW_DURATION: 4.0,
     MAGNETIC_WAVE_SLOW_FACTOR: 0.45,
+    TIER14_TIME_STOP_DURATION: 1.25,
+    TIER14_REWIND_DURATION: 2.6,
+    TIER14_REWIND_SECONDS: 5.0,
+    TIER14_SWORD_DASH_SPEED_MINUTE: 1520,
+    TIER14_SWORD_DASH_SPEED_HOUR: 1440,
+    TIER14_SWORD_SLASH_REACH_MINUTE: 330,
+    TIER14_SWORD_SLASH_REACH_HOUR: 255,
+    TIER14_ZONE_RADIUS_BOSS: 155,
+    TIER14_ZONE_RADIUS_MINION: 115,
+    TIER14_P3_REVIVE_HP_MULT: 1.2,
+    TIER14_P3_REVIVE_DURATION: 2.4,
+    TIER14_P3_SECONDS_PER_HOUR: 7.0,
+    TIER14_P3_EXECUTION_DURATION: 3.45,
+    TIER14_SWORD_DAMAGE: 2,
     TIER5_DASH_SIDE_INTERVAL: 0.085,
     TIER5_DASH_SIDE_SPEED: 220,
     TIER5_P2_DASH_COUNT: 5,
@@ -107,7 +121,7 @@
   // 2. BACKGROUND LAYOUT (from assets/backgrounds/Space_Unique/manifest.json)
   // ============================================================================
   // Keep established pattern/asset IDs stable while inserting electricity at stage 8.
-  const STAGE_ORDER=[1,2,3,4,5,10,6,7,11,9,8,12,13];
+  const STAGE_ORDER=[1,2,3,4,5,10,6,7,11,9,8,12,13,14];
   function getStageNumber(patternTier) { return STAGE_ORDER.indexOf(patternTier)+1 || patternTier; }
   function getPatternTier(stageNumber) { return STAGE_ORDER[stageNumber-1] || 1; }
 
@@ -167,6 +181,14 @@
     'effects/Singularity_BlackHole/Meteor_Purple_08.png': { size: [32, 32], visibleBounds: [6, 6, 20, 20], rockRadius: 9.4, muzzles: [] },
     'effects/Singularity_BlackHole/Meteor_Purple_09.png': { size: [32, 32], visibleBounds: [5, 5, 22, 22], rockRadius: 10.3, muzzles: [] },
     'effects/Singularity_BlackHole/Meteor_Purple_10.png': { size: [32, 32], visibleBounds: [4, 4, 24, 24], rockRadius: 11.2, muzzles: [] },
+    // Tier 14 (Chronos Time Boss evolutionary forms, interlocking clockwork boss & asymmetric twin swords)
+    'enemies/Tier_14/Enemy_01.png': { size: [32, 48], visibleBounds: [10, 10, 12, 28], muzzles: [{ x: 16.0, y: 10 }] },
+    'enemies/Tier_14/Enemy_02.png': { size: [32, 48], visibleBounds: [5, 10, 23, 28], muzzles: [{ x: 16.0, y: 10 }] },
+    'enemies/Tier_14/Enemy_03.png': { size: [32, 48], visibleBounds: [5, 5, 23, 33], muzzles: [{ x: 16.0, y: 5 }] },
+    'enemies/Tier_14/Enemy_04.png': { size: [32, 48], visibleBounds: [5, 5, 23, 39], muzzles: [{ x: 16.0, y: 5 }, { x: 11.0, y: 14 }, { x: 21.0, y: 14 }] },
+    'bosses/Tier_14/Boss.png':       { size: [32, 48], visibleBounds: [2, 5, 28, 39], coreOffset: { x: 16.0, y: 26.0 }, muzzles: [{ x: 16.0, y: 5, kind: 'crown-tip' }, { x: 5.5, y: 17, kind: 'left-bracket' }, { x: 26.5, y: 17, kind: 'right-bracket' }] },
+    'bosses/Tier_14/Sword.png':      { size: [32, 48], visibleBounds: [9, 2, 13, 42], coreOffset: { x: 15.5, y: 29.0 }, muzzles: [{ x: 15.5, y: 2, kind: 'sword-tip' }] },
+    'bosses/Tier_14/Sword_Short.png': { size: [32, 48], visibleBounds: [9, 10, 13, 34], coreOffset: { x: 15.5, y: 29.0 }, muzzles: [{ x: 15.5, y: 10, kind: 'sword-tip' }] },
     'player/주인공.png': {
       size: [32, 32],
       visibleBounds: [6, 6, 20, 18],
@@ -312,13 +334,14 @@
     7: { primary: 'Lime',   secondary: 'Yellow', accent: 'Cyan'   },
     8: { primary: 'Blue',   secondary: 'Cyan',   accent: 'Blue'   },
     9: { primary: 'Cyan', secondary: 'Blue', accent: 'Cyan' },
-    13: { primary: 'Violet', secondary: 'Red', accent: 'Cyan' }
+    13: { primary: 'Violet', secondary: 'Red', accent: 'Cyan' },
+    14: { primary: 'Yellow', secondary: 'Cyan', accent: 'Red' }
   };
 
   const BOSS_BAR_IDS = [
     'Tier_01', 'Tier_02', 'Tier_03', 'Tier_04',
     'Tier_05', 'Tier_06', 'Tier_07', 'Tier_08', 'Tier_09', 'Tier_10',
-    'Final_Shadow', 'Final_Revealed', 'Chain_Boss', 'Tier_12', 'Tier_13'
+    'Final_Shadow', 'Final_Revealed', 'Chain_Boss', 'Tier_12', 'Tier_13', 'Tier_14'
   ];
 
   // Weapon descriptions for Reward UI
@@ -454,6 +477,32 @@
       paths.add(`effects/Singularity_BlackHole/${sheet}`);
     }
 
+    for(let i=1;i<=4;i++) {
+      paths.add(`enemies/Tier_14/Enemy_0${i}.png`);
+      paths.add(`enemies/Tier_14/Enemy_0${i}_Body_Back.png`);
+      paths.add(`enemies/Tier_14/Enemy_0${i}_Body_Front.png`);
+    }
+    paths.add('bosses/Tier_14/Boss.png');
+    paths.add('bosses/Tier_14/Boss_Body_Back.png');
+    paths.add('bosses/Tier_14/Boss_Body_Front.png');
+    paths.add('bosses/Tier_14/Sword.png');
+    paths.add('bosses/Tier_14/Sword_Short.png');
+    paths.add('bosses/Tier_14/Gear_Hollow_Crop.png');
+    paths.add('bosses/Tier_14/Gear_Solid_Crop.png');
+    paths.add('bosses/Tier_14/Gear_Mini_Crop.png');
+    for(const sheet of [
+      'Chrono_Gear_Bullet_Sheet.png',
+      'Chrono_Hand_Needle_Sheet.png',
+      'Rewind_Ghost_Orb_Sheet.png',
+      'Time_Slow_Zone_Sheet.png',
+      'Time_Haste_Zone_Sheet.png',
+      'Time_Stop_Arrow_Sheet.png',
+      'Echo_Afterimage_Bomb_Sheet.png',
+      'Chrono_Seal_Crystal_Sheet.png'
+    ]) {
+      paths.add(`effects/Chronos_Time/${sheet}`);
+    }
+
     paths.add('effects/Electric_Laser/Electric_Laser_Blue_Spritesheet.png');
     paths.add('effects/Electric_Laser/Electric_Laser_Red_Spritesheet.png');
     paths.add('effects/Electric_Laser/Electric_Laser_Spritesheet.png');
@@ -513,7 +562,8 @@
     9: 6500,   // Final_Shadow
     10: 20000, // Final_Revealed
     12: 10000, // Error boss
-    13: 11000  // Singularity / Black Hole / Neutron Star boss
+    13: 11000, // Singularity / Black Hole / Neutron Star boss
+    14: 11500  // Chronos Time Boss
   };
 
   /** Regular enemy HP follows displayed campaign stages, never asset/pattern IDs.
@@ -570,6 +620,12 @@
       const base = bases[Math.max(0, Math.min(3, (enemyIdx || 1) - 1))];
       const jitter = 0.86 + Math.random() * 0.28;
       return Math.max(2.40, Math.min(4.40, base * jitter));
+    }
+    if (tier === 14) {
+      const bases = [2.55, 2.85, 3.15, 3.45];
+      const base = bases[Math.max(0, Math.min(3, (enemyIdx || 1) - 1))];
+      const jitter = 0.86 + Math.random() * 0.28;
+      return Math.max(2.20, Math.min(4.00, base * jitter));
     }
     const base = (3.30 - (tier - 1) * 0.11) + (enemyIdx - 1) * 0.14;
     const jitter = 0.82 + Math.random() * 0.36; // +/- 18% jitter
@@ -765,7 +821,18 @@
     meteorWarnings: [],
     microBlackHoles: [],
     singularityDeath: null,
+    chronosExecution: null,
     supernovaWhiteout: null,
+    chronoZones: [],
+    chronoArrows: [],
+    chronoEchoBombs: [],
+    chronoRewindBuffer: [],
+    chronoPlayerTrail: [],
+    chronoTimeline: [],
+    chronoTimelineClock: 0,
+    chronoTimeStop: null,
+    chronoRewind: null,
+    chronoRewindFx: null,
     particles: [],
     floatingTexts: [],
 
@@ -864,6 +931,12 @@
     if(state.boss?.tier13P3)state.boss.tier13P3=null;
     if(state.boss?.singularityCore)state.boss.singularityCore=null;
     if(state.boss?.gravityRailgun)state.boss.gravityRailgun=null;
+    if(state.boss?.tier14P3)state.boss.tier14P3=null;
+    if(state.boss?.chronosSwords) {
+      for(const sw of state.boss.chronosSwords) {
+        sw.state='ORBIT'; sw.handBeam=null; sw.trail=[]; sw.slashArcTrail=[]; sw.auraProgress=0; sw.damageDealt=false; sw.vx=0; sw.vy=0; sw.stateTimer=0;
+      }
+    }
     if(state.player) {
       state.player.corruptionRemaining=0;
       state.player.magneticSlowRemaining=0;
@@ -885,6 +958,17 @@
     state.meteorWarnings = [];
     state.microBlackHoles = [];
     state.singularityDeath = null;
+    state.chronosExecution = null;
+    state.chronoZones = [];
+    state.chronoArrows = [];
+    state.chronoEchoBombs = [];
+    state.chronoRewindBuffer = [];
+    state.chronoPlayerTrail = [];
+    state.chronoTimeline = [];
+    state.chronoTimelineClock = 0;
+    state.chronoTimeStop = null;
+    state.chronoRewind = null;
+    state.chronoRewindFx = null;
     state.escorts = [];
     state.enemies = [];
   }
@@ -2128,6 +2212,17 @@
     state.dashers = [];
     state.microBlackHoles = [];
     state.singularityDeath = null;
+    state.chronosExecution = null;
+    state.chronoZones = [];
+    state.chronoArrows = [];
+    state.chronoEchoBombs = [];
+    state.chronoRewindBuffer = [];
+    state.chronoPlayerTrail = [];
+    state.chronoTimeline = [];
+    state.chronoTimelineClock = 0;
+    state.chronoTimeStop = null;
+    state.chronoRewind = null;
+    state.chronoRewindFx = null;
     state.escorts = [];
     state.enemies = state.enemies.filter(e => !e.deathHandled && !e.isTier8Phase2Raider);
     for (const e of state.enemies) {
@@ -2234,6 +2329,7 @@
     state.boss = boss;
     if(tier===12)initErrorBoss(boss);
     if(tier===13)initTier13Boss(boss);
+    if(tier===14)initTier14Boss(boss);
 
     if (tier === 4) {
       state.escorts = [
@@ -3009,6 +3105,10 @@
       fireTier13MinionPattern(enemy);
       return;
     }
+    if (enemy.tier === 14) {
+      fireTier14MinionPattern(enemy);
+      return;
+    }
     if (enemy.tier === 9) {
       // Stages 1/2 fire orbs, stage 3 a slow-tracking laser, stage 4 a linked pair.
       if (enemy.enemyIdx === 4) {
@@ -3071,7 +3171,7 @@
    * Standard Boss Bullet Pattern (Preserved for Tier 01~03, Tier 04 main body, Tier 05 NORMAL state, Tier 07 non-laser interval)
    */
   function fireTierBossPattern(boss) {
-    if (boss.tier === 6 || boss.tier === 8 || boss.tier === 13) return; // Strictly excluded for Tier 06, Tier 08, and Tier 13!
+    if (boss.tier === 6 || boss.tier === 8 || boss.tier === 13 || boss.tier === 14) return; // Strictly excluded for Tier 06, Tier 08, Tier 13, and Tier 14!
 
     const muzzles = getWorldMuzzles(boss.x, boss.y, boss.spec, false, boss.scale);
     const pal = TIER_PALETTES[boss.tier] || TIER_PALETTES[1];
@@ -3759,6 +3859,7 @@
     else if (boss.tier === 9) startElectricBossField(boss);
     else if (boss.tier === 12) enterErrorPhase2(boss);
     else if (boss.tier === 13) enterTier13Phase2(boss);
+    else if (boss.tier === 14) enterTier14Phase2(boss);
     return true;
   }
 
@@ -7403,6 +7504,3866 @@
   }
 
   // ============================================================================
+  // 10E. TIER 14 CHRONOS TIME BOSS, CLOCKWORK GEARS & TWIN FLOATING SWORDS
+  // ============================================================================
+  const TIER14_GEAR_RIG_E1 = [
+    { key: 'bottom', path: 'bosses/Tier_14/Gear_Hollow_Crop.png', size: [12, 12], lx: 0.0, ly: 8.0, ratio: -1.0 }
+  ];
+
+  const TIER14_GEAR_RIG_FULL = [
+    { key: 'bottom', path: 'bosses/Tier_14/Gear_Hollow_Crop.png', size: [12, 12], lx: 0.0, ly: 8.0, ratio: -1.0 },
+    { key: 'left',   path: 'bosses/Tier_14/Gear_Solid_Crop.png',  size: [11, 11], lx: -5.5, ly: 0.5, ratio: -0.85 },
+    { key: 'right',  path: 'bosses/Tier_14/Gear_Hollow_Crop.png', size: [12, 12], lx: 6.0, ly: 1.0, ratio: 1.0 },
+    { key: 'miniL',  path: 'bosses/Tier_14/Gear_Mini_Crop.png',   size: [5, 5],   lx: -7.5, ly: 7.5, ratio: 1.8 },
+    { key: 'miniR',  path: 'bosses/Tier_14/Gear_Mini_Crop.png',   size: [5, 5],   lx: 6.5, ly: 8.5, ratio: -1.8 }
+  ];
+
+  const TIER14_P2_EDGE_GEARS = [
+    { x: 12,   y: 205, path: 'bosses/Tier_14/Gear_Hollow_Crop.png', size: [12, 12], scale: 7.5, ratio: -0.55 },
+    { x: -2,   y: 440, path: 'bosses/Tier_14/Gear_Solid_Crop.png',  size: [11, 11], scale: 8.5, ratio: 0.44 },
+    { x: 24,   y: 702, path: 'bosses/Tier_14/Gear_Hollow_Crop.png', size: [12, 12], scale: 8.0, ratio: -0.50 },
+    { x: 342,  y: 724, path: 'bosses/Tier_14/Gear_Solid_Crop.png',  size: [11, 11], scale: 6.8, ratio: 0.65 },
+    { x: 1264, y: 92,  path: 'bosses/Tier_14/Gear_Hollow_Crop.png', size: [12, 12], scale: 8.0, ratio: -0.52 },
+    { x: 1188, y: 54,  path: 'bosses/Tier_14/Gear_Solid_Crop.png',  size: [11, 11], scale: 6.2, ratio: 0.72 },
+    { x: 1260, y: 700, path: 'bosses/Tier_14/Gear_Hollow_Crop.png', size: [12, 12], scale: 8.5, ratio: -0.48 },
+    { x: 1182, y: 724, path: 'bosses/Tier_14/Gear_Mini_Crop.png',   size: [5, 5],   scale: 9.5, ratio: 0.85 }
+  ];
+
+  const silhouetteTintCache = new Map();
+
+  function makeSafeRadialGradient(x0, y0, r0, x1, y1, r1, stops) {
+    if (typeof ctx.createRadialGradient !== 'function') return null;
+    const grad = ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
+    if (!grad || typeof grad.addColorStop !== 'function') return null;
+    for (const [offset, col] of stops) grad.addColorStop(offset, col);
+    return grad;
+  }
+
+  function makeSafeLinearGradient(x0, y0, x1, y1, stops) {
+    if (typeof ctx.createLinearGradient !== 'function') return null;
+    const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+    if (!grad || typeof grad.addColorStop !== 'function') return null;
+    for (const [offset, col] of stops) grad.addColorStop(offset, col);
+    return grad;
+  }
+
+  let chronoAudioCtx = null;
+  function playChronosBellSound(kind = 'HOUR') {
+    try {
+      const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!AC) return;
+      if (!chronoAudioCtx) chronoAudioCtx = new AC();
+      if (chronoAudioCtx.state === 'suspended' && typeof chronoAudioCtx.resume === 'function') {
+        chronoAudioCtx.resume().catch(() => {});
+      }
+      const ac = chronoAudioCtx;
+      const now = ac.currentTime;
+      const playTone = (freq, endFreq, type, gainPeak, dur, delay = 0) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + delay);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + delay + dur);
+        }
+        g.gain.setValueAtTime(0.0001, now + delay);
+        g.gain.linearRampToValueAtTime(gainPeak, now + delay + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur + 0.03);
+      };
+
+      if (kind === 'MIDNIGHT' || kind === 'MIDNIGHT_ECHO') {
+        const vol = kind === 'MIDNIGHT' ? 0.14 : 0.10;
+        playTone(146.83, 145.5, 'sine', vol, 2.15, 0);
+        playTone(174.61, 173.2, 'triangle', vol * 0.48, 1.75, 0.01);
+        playTone(293.66, 292.0, 'sine', vol * 0.65, 1.65, 0);
+        playTone(440.0, 438.0, 'sine', vol * 0.38, 1.15, 0.01);
+        playTone(587.33, 585.0, 'sine', vol * 0.24, 0.90, 0.02);
+      } else if (kind === 'SLASH') {
+        playTone(1480, 240, 'triangle', 0.13, 0.52, 0);
+        playTone(880, 140, 'sawtooth', 0.05, 0.42, 0.03);
+        playTone(72, 36, 'sine', 0.14, 0.65, 0);
+      } else if (kind === 'REVIVE') {
+        playTone(293.66, 293.66, 'sine', 0.075, 0.85, 0);
+        playTone(440.0, 440.0, 'sine', 0.06, 0.85, 0.18);
+        playTone(587.33, 587.33, 'sine', 0.06, 0.95, 0.36);
+      } else {
+        playTone(587.33, 585.0, 'sine', 0.065, 0.55, 0);
+        playTone(880.0, 876.0, 'sine', 0.032, 0.42, 0.01);
+      }
+    } catch {
+      // Headless / Node VM or autoplay-restricted environments silently ignore audio synthesis
+    }
+  }
+
+  function getTintedSilhouetteCanvas(relPath, img, w, h, fillStyle = 'rgba(255, 255, 255, 0.70)') {
+    if (!img) return null;
+    const key = `${relPath}|${w}x${h}|${fillStyle}`;
+    if (silhouetteTintCache.has(key)) return silhouetteTintCache.get(key);
+    try {
+      const cvs = document.createElement('canvas');
+      cvs.width = w;
+      cvs.height = h;
+      const g = cvs.getContext('2d');
+      if (!g || typeof g.clearRect !== 'function') return img;
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, w, h);
+      g.drawImage(img, 0, 0, w, h);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = fillStyle;
+      g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'source-over';
+      if (silhouetteTintCache.size >= 96) silhouetteTintCache.delete(silhouetteTintCache.keys().next().value);
+      silhouetteTintCache.set(key, cvs);
+      return cvs;
+    } catch {
+      return img;
+    }
+  }
+
+  function getWhiteSilhouetteCanvas(relPath, img, w, h) {
+    return getTintedSilhouetteCanvas(relPath, img, w, h, 'rgba(255, 255, 255, 0.70)');
+  }
+
+  function getTier14GearRig(entity) {
+    if (!entity) return TIER14_GEAR_RIG_FULL;
+    return (entity.kind !== 'TIER_BOSS' && entity.enemyIdx === 1) ? TIER14_GEAR_RIG_E1 : TIER14_GEAR_RIG_FULL;
+  }
+
+  function getTier14LayerPaths(entity) {
+    if (entity.kind === 'TIER_BOSS') {
+      return { back: 'bosses/Tier_14/Boss_Body_Back.png', front: 'bosses/Tier_14/Boss_Body_Front.png' };
+    }
+    const idx = Math.max(1, Math.min(4, entity.enemyIdx || 1));
+    return {
+      back: `enemies/Tier_14/Enemy_0${idx}_Body_Back.png`,
+      front: `enemies/Tier_14/Enemy_0${idx}_Body_Front.png`
+    };
+  }
+
+  function renderChronosClockworkShip(entity, rotation = -Math.PI / 2, flashWhite = false) {
+    const layers = getTier14LayerPaths(entity);
+    const rig = getTier14GearRig(entity);
+    const backImg = assets.images.get(layers.back);
+    const frontImg = assets.images.get(layers.front);
+    const gearImgs = rig.map(g => assets.images.get(g.path));
+    if (!backImg || !frontImg || gearImgs.some(im => !im)) {
+      drawRotatedSprite(entity.path, entity.x, entity.y, entity.spec.size, entity.scale, rotation, flashWhite);
+      return;
+    }
+
+    const scale = entity.scale || CONFIG.SHIP_SCALE;
+    const [w, h] = entity.spec?.size || [32, 48];
+    const dw = Math.round(w * scale);
+    const dh = Math.round(h * scale);
+    const isBossCrimson = entity.kind === 'TIER_BOSS' && entity.tier === 14 && entity.phase2Triggered;
+    const snapBoost = isBossCrimson && entity.rewindJerkTimer > 0 ? Math.min(1, entity.rewindJerkTimer / 0.55) : 0;
+    const drawLayer = (relPath, im, dx, dy, rw, rh) => {
+      const src = flashWhite ? getWhiteSilhouetteCanvas(relPath, im, Math.max(1, Math.round(rw)), Math.max(1, Math.round(rh))) : im;
+      ctx.drawImage(src || im, dx, dy, rw, rh);
+    };
+
+    ctx.save();
+    ctx.translate(Math.round(entity.x), Math.round(entity.y));
+    if (rotation) ctx.rotate(rotation);
+    ctx.imageSmoothingEnabled = false;
+
+    // 0. Phase 2 Crimson Aura around Chronos core & gear assembly
+    if (isBossCrimson) {
+      const pulse = 0.5 + 0.5 * Math.sin((entity.age || 0) * 6.5);
+      const auraR = 26 * scale + snapBoost * 24;
+      const grad = makeSafeRadialGradient(0, 3 * scale, 4, 0, 3 * scale, auraR, [
+        [0, `rgba(255, 36, 74, ${(0.42 + pulse * 0.16 + snapBoost * 0.25).toFixed(2)})`],
+        [0.55, `rgba(215, 16, 56, ${(0.24 + pulse * 0.10 + snapBoost * 0.16).toFixed(2)})`],
+        [1, 'rgba(180, 0, 40, 0)']
+      ]);
+      ctx.save();
+      ctx.fillStyle = grad || `rgba(255, 36, 74, ${(0.28 + snapBoost * 0.22).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(0, 3 * scale, auraR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 1. Structural back frame / brackets / inter-gear dark socket
+    drawLayer(layers.back, backImg, -dw / 2, -dh / 2, dw, dh);
+
+    // 2. Interlocking embedded clockwork gears spinning seamlessly around their exact axles
+    if (!entity.gearsDetached) {
+      const phase = entity.gearPhase || 0;
+      const crimsonPulse = isBossCrimson ? (0.58 + 0.24 * Math.sin((entity.age || 0) * 8) + snapBoost * 0.18) : 0;
+      for (let i = 0; i < rig.length; i++) {
+        const g = rig[i];
+        const gw = g.size[0] * scale;
+        const gh = g.size[1] * scale;
+        ctx.save();
+        ctx.translate(g.lx * scale, g.ly * scale);
+        ctx.rotate(phase * g.ratio);
+        if (isBossCrimson && !flashWhite) {
+          const haloW = gw * 1.24;
+          const haloH = gh * 1.24;
+          const crimsonHalo = getTintedSilhouetteCanvas(
+            g.path,
+            gearImgs[i],
+            Math.max(1, Math.round(haloW)),
+            Math.max(1, Math.round(haloH)),
+            'rgba(255, 28, 68, 0.94)'
+          );
+          if (crimsonHalo) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(0.95, crimsonPulse);
+            ctx.drawImage(crimsonHalo, -haloW / 2, -haloH / 2, haloW, haloH);
+            ctx.restore();
+          }
+          drawLayer(g.path, gearImgs[i], -gw / 2, -gh / 2, gw, gh);
+          const crimsonCoat = getTintedSilhouetteCanvas(
+            g.path,
+            gearImgs[i],
+            Math.max(1, Math.round(gw)),
+            Math.max(1, Math.round(gh)),
+            'rgba(255, 42, 82, 0.42)'
+          );
+          if (crimsonCoat) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(0.85, 0.45 + snapBoost * 0.40);
+            ctx.drawImage(crimsonCoat, -gw / 2, -gh / 2, gw, gh);
+            ctx.restore();
+          }
+        } else {
+          drawLayer(g.path, gearImgs[i], -gw / 2, -gh / 2, gw, gh);
+        }
+        ctx.restore();
+      }
+    }
+
+    // 3. Foreground golden pendulum clasp bridging across gear seam
+    drawLayer(layers.front, frontImg, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+  }
+
+  function renderTier14Phase2EdgeGears(boss) {
+    if (!boss || boss.tier !== 14 || (boss.tier14P3 && boss.tier14P3.phase !== 'COMBAT')) return;
+    const fade = Math.max(0, Math.min(1, boss.p2EdgeFade || 0));
+    if (fade <= 0.01) return;
+
+    const W = CONFIG.CANVAS_WIDTH, H = CONFIG.CANVAS_HEIGHT;
+    const age = boss.age || 0;
+    const phase = boss.gearPhase || 0;
+    const snapBoost = boss.rewindJerkTimer > 0 ? Math.min(1, boss.rewindJerkTimer / 0.55) : 0;
+    const warnBoost = state.chronoRewind?.phase === 'WARN' ? 0.35 : 0;
+    const intensity = Math.min(1, 0.7 + snapBoost * 0.5 + warnBoost);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.beginPath();
+    ctx.rect(0, 50, W, H - 50);
+    ctx.clip();
+
+    // Subtle crimson arena-perimeter atmosphere lines (never blocks center playfield)
+    const edgeAlpha = fade * (0.14 + snapBoost * 0.22 + warnBoost * 0.12);
+    ctx.strokeStyle = `rgba(255, 36, 76, ${edgeAlpha.toFixed(2)})`;
+    ctx.lineWidth = 4 + snapBoost * 4;
+    ctx.strokeRect(2, 52, W - 4, H - 54);
+
+    for (let i = 0; i < TIER14_P2_EDGE_GEARS.length; i++) {
+      const eg = TIER14_P2_EDGE_GEARS[i];
+      const img = assets.images.get(eg.path);
+      if (!img) continue;
+      const gw = Math.round(eg.size[0] * eg.scale);
+      const gh = Math.round(eg.size[1] * eg.scale);
+      const spinRot = phase * eg.ratio;
+      const pulse = 0.5 + 0.5 * Math.sin(age * 4.2 + i * 1.1);
+      const glowR = Math.max(gw, gh) * (0.86 + snapBoost * 0.18);
+
+      ctx.save();
+      ctx.globalAlpha = fade * (0.62 + intensity * 0.20);
+      ctx.translate(eg.x, eg.y);
+
+      const grad = makeSafeRadialGradient(0, 0, gw * 0.15, 0, 0, glowR, [
+        [0, `rgba(255, 28, 68, ${(0.38 + pulse * 0.14 + snapBoost * 0.26).toFixed(2)})`],
+        [0.65, `rgba(210, 12, 48, ${(0.20 + snapBoost * 0.14).toFixed(2)})`],
+        [1, 'rgba(150, 0, 32, 0)']
+      ]);
+      ctx.fillStyle = grad || 'rgba(255, 28, 68, 0.24)';
+      ctx.beginPath();
+      ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(spinRot);
+      const haloW = Math.round(gw * 1.16);
+      const haloH = Math.round(gh * 1.16);
+      const crimsonHalo = getTintedSilhouetteCanvas(eg.path, img, haloW, haloH, 'rgba(255, 28, 66, 0.92)');
+      if (crimsonHalo) {
+        ctx.save();
+        ctx.globalAlpha = fade * (0.55 + pulse * 0.22 + snapBoost * 0.22);
+        ctx.drawImage(crimsonHalo, -haloW / 2, -haloH / 2, haloW, haloH);
+        ctx.restore();
+      }
+      ctx.drawImage(img, -gw / 2, -gh / 2, gw, gh);
+      const crimsonTint = getTintedSilhouetteCanvas(eg.path, img, gw, gh, 'rgba(255, 32, 74, 0.48)');
+      if (crimsonTint) {
+        ctx.save();
+        ctx.globalAlpha = fade * (0.52 + snapBoost * 0.35);
+        ctx.drawImage(crimsonTint, -gw / 2, -gh / 2, gw, gh);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function spawnChronoBullet(x, y, vx, vy, variant = 'needle', extra = {}) {
+    const map = {
+      needle: { sheet: 'effects/Chronos_Time/Chrono_Hand_Needle_Sheet.png', w: 13, h: 5, fps: 14, col: { type: 'capsule', radius: 2.0, length: 9.0 }, fallbackColor: 'Yellow', fallbackShape: 'Needle' },
+      gear:   { sheet: 'effects/Chronos_Time/Chrono_Gear_Bullet_Sheet.png',  w: 9,  h: 9, fps: 14, col: { type: 'circle', radius: 3.4 }, fallbackColor: 'Yellow', fallbackShape: 'Orb' },
+      rewind: { sheet: 'effects/Chronos_Time/Rewind_Ghost_Orb_Sheet.png',   w: 7,  h: 7, fps: 14, col: { type: 'circle', radius: 3.2 }, fallbackColor: 'Cyan', fallbackShape: 'Orb' },
+      arrow:  { sheet: 'effects/Chronos_Time/Time_Stop_Arrow_Sheet.png',    w: 15, h: 9, fps: 12, col: { type: 'capsule', radius: 2.4, length: 10.0 }, fallbackColor: 'Red', fallbackShape: 'Needle' }
+    };
+    const cfg = map[variant] || map.needle;
+    const bullet = {
+      glitch: false,
+      isTier14: true,
+      variant,
+      sheetPath: cfg.sheet,
+      sheetSize: [cfg.w, cfg.h],
+      sheetFps: cfg.fps,
+      age: 0,
+      spinAngle: extra.spinAngle ?? 0,
+      spinSpeed: extra.spinSpeed ?? (variant === 'rewind' ? -4.8 : 4.2),
+      rewindFlash: extra.rewindFlash ?? 0,
+      path: `bullets/Colors/${cfg.fallbackColor}/${cfg.fallbackShape === 'Needle' ? 'Needle' : 'Orb'}.png`,
+      shape: cfg.fallbackShape,
+      color: cfg.fallbackColor,
+      size: [cfg.w, cfg.h],
+      collision: cfg.col,
+      scale: extra.scale ?? CONFIG.BULLET_SCALE,
+      x: Math.round(x),
+      y: Math.round(y),
+      vx,
+      vy,
+      angle: Math.atan2(vy, vx),
+      ...extra
+    };
+    state.enemyBullets.push(bullet);
+    return bullet;
+  }
+
+  function spawnChronoZone(x, y, kind = 'SLOW', options = {}) {
+    const isMinion = !!options.isMinion;
+    const radius = options.radius ?? (isMinion ? (CONFIG.TIER14_ZONE_RADIUS_MINION || 115) : (CONFIG.TIER14_ZONE_RADIUS_BOSS || 155));
+    const life = options.life ?? (isMinion ? 5.5 : 9.5);
+    const limit = isMinion ? 1 : (options.limit ?? (state.boss?.tier14P3?.zoneDoubleActive ? 4 : 2));
+    const samePool = state.chronoZones.filter(z => !!z.isMinion === isMinion);
+    while (samePool.length >= limit) {
+      const oldest = samePool.shift();
+      state.chronoZones = state.chronoZones.filter(z => z !== oldest);
+    }
+    const zone = {
+      id: `cz-${Math.random().toString(36).slice(2)}`,
+      x: Math.max(radius + 36, Math.min(820, x)),
+      y: Math.max(radius + 62, Math.min(CONFIG.CANVAS_HEIGHT - radius - 22, y)),
+      kind: kind === 'HASTE' ? 'HASTE' : 'SLOW',
+      radius,
+      life,
+      maxLife: life,
+      age: 0,
+      isMinion
+    };
+    state.chronoZones.push(zone);
+    return zone;
+  }
+
+  function getTier14Phase3Multipliers(boss = state.boss) {
+    const p3 = boss?.tier === 14 ? boss.tier14P3 : null;
+    if (!p3 || p3.phase !== 'COMBAT') {
+      return {
+        normalStacks: 0,
+        bossMoveMult: 1.0,
+        bossAttackRateMult: 1.0,
+        bulletSpeedMult: 1.0,
+        extraBullets: 0,
+        swordSpeedMult: 1.0,
+        swordCooldownMult: 1.0,
+        gearSpinMult: 1.0,
+        zoneCount: 2,
+        rewindBuffed: false,
+        arenaWarpActive: false,
+        playerWarpSpeedMult: 1.0
+      };
+    }
+    const s = p3.normalBuffStacks || 0;
+    const warp = !!p3.arenaWarpActive;
+    return {
+      normalStacks: s,
+      bossMoveMult: Number(((1 + s * 0.10) * (warp ? 1.38 : 1.0)).toFixed(4)),
+      bossAttackRateMult: Number(((1 + s * 0.09) * (warp ? 1.25 : 1.0)).toFixed(4)),
+      bulletSpeedMult: Number(((1 + s * 0.065) * (warp ? 1.35 : 1.0)).toFixed(4)),
+      extraBullets: Math.floor((s + 1) / 2),
+      swordSpeedMult: Number(((1 + s * 0.05) * (warp ? 1.30 : 1.0)).toFixed(4)),
+      swordCooldownMult: Number(((1 + s * 0.06) * (warp ? 1.22 : 1.0)).toFixed(4)),
+      gearSpinMult: Number(((1 + s * 0.08) * (warp ? 1.45 : 1.0)).toFixed(4)),
+      zoneCount: p3.zoneDoubleActive ? 4 : 2,
+      rewindBuffed: !!p3.rewindBuffActive,
+      arenaWarpActive: warp,
+      playerWarpSpeedMult: warp ? 0.64 : 1.0
+    };
+  }
+
+  function getTier14ArenaWarpPlayerMult(x) {
+    const p3 = state.boss?.tier === 14 ? state.boss.tier14P3 : null;
+    if (!p3 || p3.phase !== 'COMBAT' || !p3.arenaWarpActive) return 1.0;
+    return x <= CONFIG.PLAYER_MAX_RIGHT_X ? 0.64 : 1.0;
+  }
+
+  function getTier14ArenaWarpEnemyBulletMult() {
+    const p3 = state.boss?.tier === 14 ? state.boss.tier14P3 : null;
+    if (!p3 || p3.phase !== 'COMBAT' || !p3.arenaWarpActive) return 1.0;
+    return 1.35;
+  }
+
+  function getChronoZonePlayerSpeedMult(x, y) {
+    let mult = 1.0;
+    for (const z of state.chronoZones) {
+      if (Math.hypot(x - z.x, y - z.y) <= z.radius) {
+        mult = z.kind === 'HASTE' ? 1.24 : 0.70;
+      }
+    }
+    return mult;
+  }
+
+  function getChronoZoneBulletSpeedMult(x, y) {
+    let mult = 1.0;
+    for (const z of state.chronoZones) {
+      if (Math.hypot(x - z.x, y - z.y) <= z.radius) {
+        mult = z.kind === 'HASTE' ? 1.95 : 0.38;
+      }
+    }
+    return mult;
+  }
+
+  function updateChronoZones(dt) {
+    const stopped = state.chronoTimeStop?.phase === 'ACTIVE';
+    const rewinding = state.chronoRewind?.phase === 'ACTIVE';
+    for (let i = state.chronoZones.length - 1; i >= 0; i--) {
+      const z = state.chronoZones[i];
+      if (!stopped) {
+        z.age += rewinding ? -dt * 1.4 : dt;
+        z.life -= dt;
+      }
+      if (z.life <= 0) state.chronoZones.splice(i, 1);
+    }
+  }
+
+  function renderChronoZones() {
+    for (const z of state.chronoZones) {
+      const isHaste = z.kind === 'HASTE';
+      const age = Math.abs(z.age || 0);
+      const fade = Math.min(1, (age + 0.35) / 0.35) * Math.min(1, z.life / 0.55);
+      const cx = Math.round(z.x);
+      const cy = Math.round(z.y);
+      const r = z.radius;
+      const primary = isHaste ? '#ffd54a' : '#38f6ff';
+      const secondary = isHaste ? '#ff9b3d' : '#1890ff';
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.18, fade);
+
+      // 1. Sleek translucent radial rim glow (keeps interior crystal-clear so bullets remain readable)
+      const rimGrad = makeSafeRadialGradient(cx, cy, r * 0.20, cx, cy, r, [
+        [0, isHaste ? 'rgba(255, 200, 60, 0.02)' : 'rgba(56, 246, 255, 0.02)'],
+        [0.68, isHaste ? 'rgba(255, 180, 48, 0.07)' : 'rgba(56, 246, 255, 0.07)'],
+        [0.94, isHaste ? 'rgba(255, 213, 74, 0.22)' : 'rgba(56, 246, 255, 0.22)'],
+        [1, 'rgba(0, 0, 0, 0)']
+      ]);
+      ctx.fillStyle = rimGrad || (isHaste ? 'rgba(255, 213, 74, 0.09)' : 'rgba(56, 246, 255, 0.09)');
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Crisp glowing double outer clock bezel
+      ctx.strokeStyle = isHaste ? 'rgba(255, 213, 74, 0.85)' : 'rgba(56, 246, 255, 0.85)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = isHaste ? 'rgba(255, 165, 58, 0.42)' : 'rgba(140, 235, 255, 0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 9, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 3. Three rotating orbital kinetic arcs along the outer bezel
+      const arcBase = age * (isHaste ? 2.4 : -0.55);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.0;
+      for (let k = 0; k < 3; k++) {
+        const a0 = arcBase + (k * Math.PI * 2) / 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 4, a0, a0 + 0.55);
+        ctx.stroke();
+      }
+
+      // 4. Clean 12-hour cardinal markers & hairline ticks
+      const dialRot = age * (isHaste ? 0.35 : -0.10);
+      for (let k = 0; k < 12; k++) {
+        const a = dialRot + (k / 12) * Math.PI * 2;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        const major = k % 3 === 0;
+        const rIn = major ? r - 15 : r - 7;
+        ctx.strokeStyle = major ? '#ffffff' : primary;
+        ctx.lineWidth = major ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + cos * rIn, cy + sin * rIn);
+        ctx.lineTo(cx + cos * (r - 1), cy + sin * (r - 1));
+        ctx.stroke();
+      }
+
+      // 5. Smooth rhythmic pulse ring (SLOW contracts smoothly inward, HASTE accelerates outward)
+      const pulsePhase = isHaste ? ((age * 1.15) % 1) : (1 - ((age * 0.48) % 1));
+      const pulseR = 18 + pulsePhase * (r - 22);
+      ctx.strokeStyle = isHaste
+        ? `rgba(255, 224, 110, ${((1 - pulsePhase * 0.75) * 0.48).toFixed(2)})`
+        : `rgba(123, 250, 255, ${(Math.sin(pulsePhase * Math.PI) * 0.46).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 6. Minimal sleek dual clock hands in translucent center hub
+      const handAngA = -Math.PI / 2 + age * (isHaste ? 3.8 : 0.42);
+      const handAngB = -Math.PI / 2 + age * (isHaste ? 1.1 : 0.12);
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(handAngA) * (r * 0.56), cy + Math.sin(handAngA) * (r * 0.56));
+      ctx.stroke();
+
+      ctx.strokeStyle = secondary;
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(handAngB) * (r * 0.34), cy + Math.sin(handAngB) * (r * 0.34));
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 7. Crisp top-inner indicator label
+      ctx.fillStyle = isHaste ? 'rgba(34, 18, 2, 0.78)' : 'rgba(6, 22, 38, 0.78)';
+      ctx.fillRect(cx - 56, cy - r + 14, 112, 16);
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - 56, cy - r + 14, 112, 16);
+      ctx.fillStyle = primary;
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(isHaste ? 'HASTE · x1.95' : 'SLOW · x0.38', cx, cy - r + 26);
+
+      ctx.restore();
+    }
+  }
+
+  function spawnRandomBossChronoZones(boss, count = null) {
+    if (boss?.tier14P3?.arenaWarpActive) return [];
+    const zoneCount = count ?? (boss?.tier14P3?.zoneDoubleActive ? 4 : 2);
+    const randBetween = (a, b) => a + Math.random() * Math.max(1, b - a);
+    if (boss) boss.zoneFlip = (boss.zoneFlip || 0) + 1;
+
+    if (zoneCount >= 4) {
+      // Hour 3 (III) doubled zone generation: 4 separated randomized zones across jittered quadrants
+      const rZone = 132;
+      const quadrants = [
+        [175, 385, 196, 316],
+        [520, 745, 196, 316],
+        [175, 385, 424, 562],
+        [520, 745, 424, 562]
+      ];
+      const kinds = ['SLOW', 'HASTE', 'SLOW', 'HASTE'];
+      for (let i = kinds.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+      }
+      const placed = [];
+      for (let q = 0; q < 4; q++) {
+        const [xMin, xMax, yMin, yMax] = quadrants[q];
+        let bestX = Math.round(randBetween(xMin, xMax));
+        let bestY = Math.round(randBetween(yMin, yMax));
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const cx = Math.round(randBetween(xMin, xMax));
+          const cy = Math.round(randBetween(yMin, yMax));
+          if (placed.every(p => Math.hypot(cx - p.x, cy - p.y) >= 205)) {
+            bestX = cx;
+            bestY = cy;
+            break;
+          }
+        }
+        placed.push(spawnChronoZone(bestX, bestY, kinds[q], { radius: rZone, life: 9.5, isMinion: false, limit: 4 }));
+      }
+      return placed;
+    }
+
+    const rBoss = CONFIG.TIER14_ZONE_RADIUS_BOSS || 155;
+    const minX = 195;
+    const maxX = 745;
+    const minY = rBoss + 70;
+    const maxY = CONFIG.CANVAS_HEIGHT - rBoss - 16;
+
+    const x1 = Math.round(randBetween(minX, maxX));
+    const y1 = Math.round(randBetween(minY, maxY));
+
+    // Deterministic opposite-corner fallback is guaranteed >= 320px from any (x1, y1) inside bounds
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+    let x2 = x1 <= midX ? maxX : minX;
+    let y2 = y1 <= midY ? maxY : minY;
+    const minDist = Math.round(rBoss * 1.77); // ~275px separation
+    for (let attempt = 0; attempt < 36; attempt++) {
+      const cx = Math.round(randBetween(minX, maxX));
+      const cy = Math.round(randBetween(minY, maxY));
+      if (Math.hypot(cx - x1, cy - y1) >= minDist) {
+        x2 = cx;
+        y2 = cy;
+        break;
+      }
+    }
+
+    let kind1, kind2;
+    if (Math.random() < 0.70) {
+      kind1 = Math.random() < 0.5 ? 'SLOW' : 'HASTE';
+      kind2 = kind1 === 'SLOW' ? 'HASTE' : 'SLOW';
+    } else {
+      kind1 = Math.random() < 0.5 ? 'SLOW' : 'HASTE';
+      kind2 = Math.random() < 0.5 ? 'SLOW' : 'HASTE';
+    }
+    const z1 = spawnChronoZone(x1, y1, kind1, { radius: rBoss, life: 9.5, isMinion: false, limit: 2 });
+    const z2 = spawnChronoZone(x2, y2, kind2, { radius: rBoss, life: 9.5, isMinion: false, limit: 2 });
+    return [z1, z2];
+  }
+
+  function fireTier14MinionPattern(enemy) {
+    const muzzles = getWorldMuzzles(enemy.x, enemy.y, enemy.spec, false, enemy.scale);
+    const m = muzzles[0] || { x: enemy.x - 24, y: enemy.y };
+    const px = state.player ? state.player.x : 180;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const aim = Math.atan2(py - m.y, px - m.x);
+    enemy.castAnimTimer = 0.36;
+    enemy.castAnimMax = 0.36;
+    enemy.castAnimStage = enemy.enemyIdx;
+
+    if (enemy.enemyIdx === 1) {
+      if (state.enemyBullets.length < 28) {
+        spawnChronoBullet(m.x, m.y, Math.cos(aim) * 285, Math.sin(aim) * 285, 'needle');
+      }
+      spawnExplosion(m.x, m.y, '#ffd54a', 6);
+    } else if (enemy.enemyIdx === 2) {
+      if (state.enemyBullets.length < 28) {
+        for (const off of [-0.10, 0.10]) {
+          const ang = aim + off;
+          spawnChronoBullet(m.x, m.y, Math.cos(ang) * 320, Math.sin(ang) * 320, 'needle');
+        }
+      }
+      spawnExplosion(m.x, m.y, '#38f6ff', 7);
+    } else if (enemy.enemyIdx === 3) {
+      if (state.enemyBullets.length < 30) {
+        for (let k = -1; k <= 1; k++) {
+          const ang = aim + k * 0.22;
+          spawnChronoBullet(m.x, m.y, Math.cos(ang) * 245, Math.sin(ang) * 245, 'needle', {
+            hitchDelay: 0.45,
+            hitchDuration: 0.32,
+            postHitchSpeedMult: 1.52
+          });
+        }
+      }
+      spawnExplosion(m.x, m.y, '#ffd54a', 10);
+    } else {
+      enemy.chronoCastCycle = (enemy.chronoCastCycle || 0) + 1;
+      if (enemy.chronoCastCycle % 2 === 1) {
+        for (let k = -1; k <= 1; k++) {
+          const port = muzzles[Math.abs(k) % muzzles.length] || m;
+          const ang = aim + k * 0.18;
+          spawnChronoBullet(port.x, port.y, Math.cos(ang) * 335, Math.sin(ang) * 335, 'needle');
+        }
+        spawnExplosion(m.x, m.y, '#ffd54a', 10);
+      } else {
+        const kind = (enemy.chronoCastCycle / 2) % 2 === 1 ? 'SLOW' : 'HASTE';
+        const zx = Math.max(190, Math.min(720, px + (Math.random() - 0.5) * 140));
+        const zy = Math.max(190, Math.min(CONFIG.CANVAS_HEIGHT - 150, py + (Math.random() - 0.5) * 110));
+        spawnChronoZone(zx, zy, kind, { radius: CONFIG.TIER14_ZONE_RADIUS_MINION || 115, life: 5.5, isMinion: true });
+        spawnExplosion(m.x, m.y, kind === 'HASTE' ? '#ffd54a' : '#38f6ff', 12);
+      }
+    }
+  }
+
+  function renderTier14MinionAttackFx(e) {
+    if (!e || e.tier !== 14 || e.retreating) return;
+    const m = getWorldMuzzles(e.x, e.y, e.spec, false, e.scale)[0] || { x: e.x - 24, y: e.y };
+
+    if (!e.entering && e.fireCooldown < 0.58) {
+      const prog = Math.max(0, Math.min(1, 1 - e.fireCooldown / 0.58));
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 213, 74, ${(0.35 + prog * 0.55).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(Math.round(m.x), Math.round(m.y), 20 - prog * 12, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const dots = e.enemyIdx >= 3 ? 4 : 3;
+      const rDot = (1 - prog) * 16 + 3;
+      for (let k = 0; k < dots; k++) {
+        const a = (e.age || 0) * 6 + (k * Math.PI * 2) / dots;
+        ctx.fillStyle = k % 2 === 0 ? '#ffd54a' : '#38f6ff';
+        ctx.fillRect(Math.round(m.x + Math.cos(a) * rDot - 2), Math.round(m.y + Math.sin(a) * rDot - 2), 4, 4);
+      }
+      ctx.restore();
+    }
+
+    if (e.castAnimTimer > 0) {
+      const t = Math.max(0, Math.min(1, 1 - e.castAnimTimer / (e.castAnimMax || 0.36)));
+      const fade = 1 - t;
+      const maxR = (e.castAnimStage || e.enemyIdx) >= 3 ? 30 : 22;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 213, 74, ${(fade * 0.85).toFixed(2)})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(Math.round(m.x), Math.round(m.y), 6 + t * maxR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.translate(Math.round(m.x), Math.round(m.y));
+      ctx.rotate((e.age || 0) * 12);
+      const flareArm = (1 - t * 0.65) * 14;
+      ctx.fillStyle = `rgba(56, 246, 255, ${(fade * 0.88).toFixed(2)})`;
+      for (let k = 0; k < 4; k++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.moveTo(-2, 0);
+        ctx.lineTo(0, -flareArm);
+        ctx.lineTo(2, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Asymmetric Companion Swords: upper Minute Sword (full Sword.png) & lower Hour Sword (shorter Sword_Short.png)
+  // Both perform (1) High-Speed Fleet-Style Dashes and (2) Yellow-Aura-Extended Wide Slashes!
+  function createTier14Sword(boss, side) {
+    const isHour = side > 0;
+    const path = isHour ? 'bosses/Tier_14/Sword_Short.png' : 'bosses/Tier_14/Sword.png';
+    return {
+      side,
+      role: isHour ? 'HOUR' : 'MINUTE',
+      path,
+      spec: SPRITE_SPECS[path] || { size: [32, 48], coreOffset: { x: 15.5, y: 29.0 } },
+      scale: boss.scale || CONFIG.SHIP_SCALE,
+      state: 'ORBIT', // 'ORBIT' | 'THRUST_WARN' | 'THRUST_DASH' | 'THRUST_RETURN' | 'SLASH_CHARGE' | 'SLASH_SWEEP' | 'SLASH_RECOVER' | 'TIMESTOP_CAGE' | 'CLOCK_HAND' | 'SHATTERED'
+      x: boss.x - 14,
+      y: boss.y + side * 90,
+      prevX: boss.x - 14,
+      prevY: boss.y + side * 90,
+      vx: 0,
+      vy: 0,
+      angle: Math.PI,
+      prevAngle: Math.PI,
+      clockAngle: isHour ? 0.35 : -Math.PI * 0.65,
+      clockSpeed: isHour ? 0.34 : 0.88,
+      homeOffsetX: -14,
+      homeOffsetY: side * 90,
+      stateTimer: 0,
+      anchorX: boss.x - 14,
+      anchorY: boss.y + side * 90,
+      trail: [],
+      slashArcTrail: [],
+      auraProgress: 0,
+      auraMaxReach: isHour ? (CONFIG.TIER14_SWORD_SLASH_REACH_HOUR || 255) : (CONFIG.TIER14_SWORD_SLASH_REACH_MINUTE || 330),
+      slashStartAngle: Math.PI,
+      slashEndAngle: Math.PI,
+      slashDir: isHour ? 1 : -1,
+      slashDuration: isHour ? 0.22 : 0.26,
+      damageDealt: false,
+      handBeam: null,
+      handBeamTimer: isHour ? 3.2 : 1.7
+    };
+  }
+
+  function initTier14Swords(boss) {
+    boss.chronosSwords = [createTier14Sword(boss, -1), createTier14Sword(boss, 1)];
+    return boss.chronosSwords;
+  }
+
+  function getTier14SwordHomePose(boss, sword) {
+    if (boss?.tier14P3?.phase === 'COMBAT') {
+      const p3 = boss.tier14P3;
+      const targetAngle = sword.role === 'MINUTE' ? p3.minuteAngle : p3.hourAngle;
+      const orbitR = sword.role === 'MINUTE' ? 84 : 62;
+      return {
+        x: boss.x + Math.cos(targetAngle) * orbitR,
+        y: boss.y + Math.sin(targetAngle) * orbitR,
+        angle: targetAngle
+      };
+    }
+    const bob = Math.sin((boss.age || 0) * 2.5 + (sword.side < 0 ? 0 : Math.PI * 0.75)) * 8;
+    const hx = boss.x + sword.homeOffsetX + Math.cos((boss.age || 0) * 1.4 + sword.side) * 5;
+    const hy = boss.y + sword.homeOffsetY + bob;
+    const px = state.player ? state.player.x : 180;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const rawAim = Math.atan2(py - hy, px - hx);
+    let diff = rawAim - Math.PI;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    diff = Math.max(-0.38, Math.min(0.38, diff));
+    return { x: hx, y: hy, angle: Math.PI + diff };
+  }
+
+  function getTier14SwordHub(sw, angle = sw.angle) {
+    return getTier13LocalRotatedPoint({
+      x: sw.x,
+      y: sw.y,
+      spec: sw.spec,
+      scale: sw.scale,
+      rotation: angle + Math.PI / 2
+    }, 15.5, 29.0);
+  }
+
+  function triggerTier14SwordThrust(boss, side = null) {
+    if (!boss || boss.tier !== 14 || (boss.tier14P3 && boss.tier14P3.phase !== 'COMBAT')) return null;
+    if (!boss.chronosSwords || boss.chronosSwords.length === 0) initTier14Swords(boss);
+    const chosenSide = side ?? (boss.nextSwordSide || -1);
+    boss.nextSwordSide = -chosenSide;
+    const sword = boss.chronosSwords.find(sw => sw.side === chosenSide && sw.state === 'ORBIT')
+      || boss.chronosSwords.find(sw => sw.state === 'ORBIT');
+    if (!sword) return null;
+
+    const px = state.player ? state.player.x : 220;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const inP3 = boss.tier14P3?.phase === 'COMBAT';
+    const flankX = inP3 ? (boss.x - 28) : sword.x;
+    const flankY = inP3 ? Math.max(96, Math.min(CONFIG.CANVAS_HEIGHT - 96, boss.y + sword.side * 96)) : sword.y;
+    sword.state = 'THRUST_WARN';
+    sword.stateTimer = 0.68;
+    sword.startX = sword.x;
+    sword.startY = sword.y;
+    sword.anchorX = flankX;
+    sword.anchorY = flankY;
+    sword.angle = Math.atan2(py - flankY, px - flankX);
+    sword.prevAngle = sword.angle;
+    sword.vx = 0;
+    sword.vy = 0;
+    sword.auraProgress = 0;
+    sword.damageDealt = false;
+    sword.trail = [];
+    return sword;
+  }
+
+  function triggerTier14SwordSlash(boss, side = null) {
+    if (!boss || boss.tier !== 14 || (boss.tier14P3 && boss.tier14P3.phase !== 'COMBAT')) return null;
+    if (!boss.chronosSwords || boss.chronosSwords.length === 0) initTier14Swords(boss);
+    const chosenSide = side ?? (boss.nextSwordSide || -1);
+    boss.nextSwordSide = -chosenSide;
+    const sword = boss.chronosSwords.find(sw => sw.side === chosenSide && sw.state === 'ORBIT')
+      || boss.chronosSwords.find(sw => sw.state === 'ORBIT');
+    if (!sword) return null;
+
+    const px = state.player ? state.player.x : 260;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const targetX = Math.max(460, Math.min(835, px + 215));
+    const targetY = Math.max(150, Math.min(CONFIG.CANVAS_HEIGHT - 150, py + sword.side * 66));
+    const centerAim = Math.atan2(py - targetY, px - targetX);
+    const dir = sword.side < 0 ? -1 : 1; // Upper cuts top->bottom (-1); Lower cuts bottom->top (+1)
+    const halfArc = 1.40; // ~160 deg wide crescent slash
+
+    sword.state = 'SLASH_CHARGE';
+    sword.chargeDuration = 1.35;
+    sword.stateTimer = 1.35;
+    sword.anchorX = targetX;
+    sword.anchorY = targetY;
+    sword.slashDir = dir;
+    sword.slashStartAngle = centerAim - dir * halfArc;
+    sword.slashEndAngle = centerAim + dir * halfArc;
+    sword.slashDuration = sword.role === 'HOUR' ? 0.30 : 0.34;
+    sword.auraMaxReach = sword.role === 'HOUR'
+      ? (CONFIG.TIER14_SWORD_SLASH_REACH_HOUR || 255)
+      : (CONFIG.TIER14_SWORD_SLASH_REACH_MINUTE || 330);
+    sword.auraProgress = 0.15;
+    sword.damageDealt = false;
+    sword.slashArcTrail = [];
+    sword.trail = [];
+    sword.vx = 0;
+    sword.vy = 0;
+    return sword;
+  }
+
+  function updateTier14Swords(boss, dt) {
+    if (!boss?.chronosSwords) return;
+    const p = state.player;
+    const p3 = boss.tier14P3;
+    const p3Mult = getTier14Phase3Multipliers(boss);
+    const swSpd = p3Mult.swordSpeedMult;
+    const swTimerDt = dt * Math.min(1.45, swSpd);
+    const stopped = state.chronoTimeStop?.phase === 'ACTIVE';
+
+    for (const sw of boss.chronosSwords) {
+      sw.prevX = sw.x;
+      sw.prevY = sw.y;
+      sw.prevAngle = sw.angle;
+      for (let ti = sw.trail.length - 1; ti >= 0; ti--) {
+        sw.trail[ti].alpha -= dt * 4.2;
+        if (sw.trail[ti].alpha <= 0) sw.trail.splice(ti, 1);
+      }
+      if (sw.slashArcTrail) {
+        for (let si = sw.slashArcTrail.length - 1; si >= 0; si--) {
+          sw.slashArcTrail[si].alpha -= dt * 3.4;
+          if (sw.slashArcTrail[si].alpha <= 0) sw.slashArcTrail.splice(si, 1);
+        }
+      }
+
+      if (p3?.phase === 'REVIVING' || sw.state === 'REVIVE_SPIN') {
+        sw.state = 'REVIVE_SPIN';
+        const u = Math.min(1, (p3?.reviveElapsed || 0) / Math.max(0.01, p3?.reviveDuration || 2.4));
+        const angVel = sw.role === 'MINUTE' ? (12.5 + u * 8.0) : (7.8 + u * 5.2);
+        sw.reviveAngle = (sw.reviveAngle ?? (sw.role === 'MINUTE' ? -Math.PI / 2 : Math.PI / 2)) + angVel * dt;
+        const orbitR = (sw.role === 'MINUTE' ? 124 : 100) - u * 26;
+        sw.x = boss.x + Math.cos(sw.reviveAngle) * orbitR;
+        sw.y = boss.y + Math.sin(sw.reviveAngle) * orbitR;
+        sw.angle = sw.reviveAngle;
+        sw.auraProgress = 0.55 + 0.40 * Math.sin((p3?.reviveElapsed || 0) * 14);
+        sw.trail.push({ x: sw.x, y: sw.y, angle: sw.angle, alpha: 0.78 });
+        if (sw.trail.length > 10) sw.trail.shift();
+        if (Math.random() < 0.75) {
+          const toBossA = Math.atan2(boss.y - sw.y, boss.x - sw.x);
+          state.particles.push({
+            x: sw.x,
+            y: sw.y,
+            vx: Math.cos(toBossA) * 210,
+            vy: Math.sin(toBossA) * 210,
+            size: 3,
+            color: sw.role === 'HOUR' ? '#ff3864' : '#ffd54a',
+            life: 0.28 + Math.random() * 0.14
+          });
+        }
+        continue;
+      }
+
+      if (p3?.phase === 'EXECUTING') {
+        continue;
+      }
+
+      if (state.chronoTimeStop) {
+        sw.state = 'TIMESTOP_CAGE';
+        const tx = 440;
+        const ty = sw.side < 0 ? 128 : CONFIG.CANVAS_HEIGHT - 128;
+        sw.x += (tx - sw.x) * Math.min(1, dt * 8);
+        sw.y += (ty - sw.y) * Math.min(1, dt * 8);
+        const aimP = p ? Math.atan2(p.y - sw.y, p.x - sw.x) : Math.PI;
+        sw.angle = aimP;
+        continue;
+      }
+
+      if (stopped) continue;
+
+      if (sw.state === 'TIMESTOP_CAGE') {
+        sw.state = 'THRUST_RETURN';
+        sw.stateTimer = 0.55;
+      }
+
+      if (sw.state === 'ORBIT') {
+        sw.auraProgress = Math.max(0, (sw.auraProgress || 0) - dt * 4);
+        const home = getTier14SwordHomePose(boss, sw);
+        const orbitBlend = p3?.phase === 'COMBAT' ? Math.min(1, dt * 14) : Math.min(1, dt * 10 * swSpd);
+        sw.x += (home.x - sw.x) * orbitBlend;
+        sw.y += (home.y - sw.y) * orbitBlend;
+        let diff = home.angle - sw.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        sw.angle += diff * orbitBlend;
+        if (p3?.phase === 'COMBAT' && sw.role === 'MINUTE' && Math.hypot(sw.x - sw.prevX, sw.y - sw.prevY) >= 2.2) {
+          sw.trail.push({ x: sw.x, y: sw.y, angle: sw.angle, alpha: 0.42 });
+          if (sw.trail.length > 5) sw.trail.shift();
+        }
+      } else if (sw.state === 'THRUST_WARN') {
+        sw.stateTimer -= swTimerDt;
+        const prog = Math.max(0, Math.min(1, 1 - sw.stateTimer / 0.68));
+        const glideU = p3?.phase === 'COMBAT' ? Math.min(1, prog / 0.35) : 1;
+        const baseX = (sw.startX ?? sw.anchorX) + (sw.anchorX - (sw.startX ?? sw.anchorX)) * glideU;
+        const baseY = (sw.startY ?? sw.anchorY) + (sw.anchorY - (sw.startY ?? sw.anchorY)) * glideU;
+        const surge = Math.min(1, prog / 0.25);
+        const pull = prog <= 0.25 ? -10 * surge : ((prog - 0.25) / 0.75) * 26;
+        const shakeLat = prog > 0.3 ? Math.sin((boss.age || 0) * 56) * 2.0 * prog : 0;
+        sw.x = baseX - Math.cos(sw.angle) * pull - Math.sin(sw.angle) * shakeLat;
+        sw.y = baseY - Math.sin(sw.angle) * pull + Math.cos(sw.angle) * shakeLat;
+        if (sw.stateTimer <= 0) {
+          const baseDashSpeed = sw.role === 'HOUR'
+            ? (CONFIG.TIER14_SWORD_DASH_SPEED_HOUR || 1440)
+            : (CONFIG.TIER14_SWORD_DASH_SPEED_MINUTE || 1520);
+          const dashSpeed = baseDashSpeed * swSpd;
+          sw.state = 'THRUST_DASH';
+          sw.stateTimer = 1.6;
+          sw.vx = Math.cos(sw.angle) * dashSpeed;
+          sw.vy = Math.sin(sw.angle) * dashSpeed;
+          spawnExplosion(sw.x, sw.y, '#ffd54a', 14);
+          triggerCameraShake(0.16, 4);
+        }
+      } else if (sw.state === 'THRUST_DASH') {
+        sw.trail.push({ x: sw.x, y: sw.y, angle: sw.angle, alpha: 0.75 });
+        if (sw.trail.length > 8) sw.trail.shift();
+        sw.x += sw.vx * dt;
+        sw.y += sw.vy * dt;
+        sw.stateTimer -= dt;
+
+        if (p && p.hp > 0 && !sw.damageDealt) {
+          const hitR = 20 + p.hitboxRadius;
+          if (distSqPointToSegment(p.x, p.y, sw.prevX, sw.prevY, sw.x, sw.y) <= hitR * hitR) {
+            if (damagePlayer(CONFIG.TIER14_SWORD_DAMAGE, 'CHRONO SWORD DASH')) {
+              sw.damageDealt = true;
+            }
+          }
+        }
+        if (sw.stateTimer <= 0 || sw.x < -120 || sw.x > CONFIG.CANVAS_WIDTH + 120 || sw.y < -120 || sw.y > CONFIG.CANVAS_HEIGHT + 120) {
+          sw.state = 'THRUST_WRAP';
+          sw.stateTimer = 0.20;
+          sw.vx = 0;
+          sw.vy = 0;
+          sw.trail = [];
+        }
+      } else if (sw.state === 'THRUST_WRAP') {
+        sw.stateTimer -= swTimerDt;
+        if (sw.stateTimer <= 0) {
+          const home = getTier14SwordHomePose(boss, sw);
+          sw.x = CONFIG.CANVAS_WIDTH + 95;
+          sw.y = home.y;
+          sw.prevX = sw.x;
+          sw.prevY = sw.y;
+          sw.angle = Math.PI;
+          sw.state = 'THRUST_RETURN';
+          sw.stateTimer = 0.72;
+        }
+      } else if (sw.state === 'SLASH_CHARGE') {
+        sw.stateTimer -= swTimerDt;
+        const totalCharge = sw.chargeDuration || 1.35;
+        const prog = Math.max(0, Math.min(1, 1 - sw.stateTimer / totalCharge));
+        sw.x += (sw.anchorX - sw.x) * Math.min(1, dt * 12.0 * swSpd);
+        sw.y += (sw.anchorY - sw.y) * Math.min(1, dt * 12.0 * swSpd);
+        let diff = sw.slashStartAngle - sw.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        sw.angle += diff * Math.min(1, dt * 13 * swSpd);
+        sw.auraProgress = Math.min(1, 0.25 + (prog / 0.35) * 0.75);
+        if (sw.stateTimer <= 0) {
+          sw.state = 'SLASH_SWEEP';
+          sw.stateTimer = sw.slashDuration || 0.34;
+          sw.x = sw.anchorX;
+          sw.y = sw.anchorY;
+          sw.angle = sw.slashStartAngle;
+          sw.prevAngle = sw.slashStartAngle;
+          sw.auraProgress = 1.0;
+          sw.damageDealt = false;
+          triggerCameraShake(0.18, 4.5);
+        }
+      } else if (sw.state === 'SLASH_SWEEP') {
+        sw.stateTimer -= swTimerDt;
+        const totalDur = sw.slashDuration || 0.26;
+        const rawU = Math.max(0, Math.min(1, 1 - sw.stateTimer / totalDur));
+        const eased = 1 - Math.pow(1 - rawU, 3);
+        const startA = sw.prevAngle;
+        const endA = sw.slashStartAngle + (sw.slashEndAngle - sw.slashStartAngle) * eased;
+        sw.angle = endA;
+        sw.auraProgress = 1.0;
+
+        const baseLen = sw.role === 'HOUR' ? 62 : 82;
+        const reach = baseLen + (sw.auraMaxReach - baseLen) * 1.0;
+        const hub = getTier14SwordHub(sw, sw.angle);
+        sw.slashArcTrail.push({
+          hx: hub.x,
+          hy: hub.y,
+          angle: sw.angle,
+          reach,
+          alpha: 0.92
+        });
+        if (sw.slashArcTrail.length > 12) sw.slashArcTrail.shift();
+
+        if (Math.random() < 0.75) {
+          const sparkX = hub.x + Math.cos(sw.angle) * reach;
+          const sparkY = hub.y + Math.sin(sw.angle) * reach;
+          spawnExplosion(sparkX, sparkY, '#ffd54a', 3);
+        }
+
+        // Sub-step swept blade collision across angular arc so high-speed sweeps never tunnel
+        if (p && p.hp > 0 && !sw.damageDealt) {
+          const hitR = 16 + p.hitboxRadius;
+          const subSteps = 4;
+          for (let st = 0; st <= subSteps; st++) {
+            const subAng = startA + (endA - startA) * (st / subSteps);
+            const subHub = getTier14SwordHub(sw, subAng);
+            const tipX = subHub.x + Math.cos(subAng) * reach;
+            const tipY = subHub.y + Math.sin(subAng) * reach;
+            if (distSqPointToSegment(p.x, p.y, subHub.x, subHub.y, tipX, tipY) <= hitR * hitR) {
+              if (damagePlayer(CONFIG.TIER14_SWORD_DAMAGE, 'CHRONO AURA SLASH')) {
+                sw.damageDealt = true;
+              }
+              break;
+            }
+          }
+        }
+
+        if (sw.stateTimer <= 0) {
+          sw.state = 'SLASH_RECOVER';
+          sw.stateTimer = 0.42;
+        }
+      } else if (sw.state === 'SLASH_RECOVER' || sw.state === 'THRUST_RETURN') {
+        sw.stateTimer = Math.max(0, sw.stateTimer - swTimerDt);
+        sw.auraProgress = Math.max(0, (sw.auraProgress || 0) - dt * 2.8);
+        const home = getTier14SwordHomePose(boss, sw);
+        sw.x += (home.x - sw.x) * Math.min(1, dt * 8.5 * swSpd);
+        sw.y += (home.y - sw.y) * Math.min(1, dt * 8.5 * swSpd);
+        let diff = home.angle - sw.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        sw.angle += diff * Math.min(1, dt * 9.5 * swSpd);
+        if (sw.stateTimer <= 0 || Math.hypot(sw.x - home.x, sw.y - home.y) < 8) {
+          sw.state = 'ORBIT';
+          sw.auraProgress = 0;
+          sw.x = home.x;
+          sw.y = home.y;
+          sw.angle = home.angle;
+        }
+      }
+    }
+  }
+
+  function renderTier14Swords(boss) {
+    if (!boss?.chronosSwords) return;
+    if (boss?.tier14P3?.phase === 'EXECUTING') return;
+    for (const sw of boss.chronosSwords) {
+      if (sw.state === 'SHATTERED' || sw.state === 'THRUST_WRAP') continue;
+      // Trail afterimages during dash & Phase 3 revival spin
+      const trailTint = (sw.state === 'REVIVE_SPIN' && sw.role === 'HOUR') ? '#ff3864' : '#ffd54a';
+      for (const tr of sw.trail) {
+        drawTintedSprite(sw.path, tr.x, tr.y, sw.spec.size, sw.scale, tr.angle + Math.PI / 2, trailTint, tr.alpha * 0.65);
+      }
+
+      // Smooth Circular Yellow-Aura Crescent Wave Trail (mathematically concentric with sword pivot)
+      if (sw.slashArcTrail && sw.slashArcTrail.length >= 2) {
+        const cxPivot = Math.round(sw.anchorX);
+        const cyPivot = Math.round(sw.anchorY);
+        const ccw = (sw.slashDir || 1) < 0;
+        ctx.save();
+        for (let i = 1; i < sw.slashArcTrail.length; i++) {
+          const prev = sw.slashArcTrail[i - 1];
+          const cur = sw.slashArcTrail[i];
+          const a = Math.max(0, Math.min(1, cur.alpha));
+          const rOuter = Math.max(40, cur.reach - 15);
+          const rInner = rOuter * 0.50;
+
+          ctx.fillStyle = `rgba(255, 200, 36, ${(a * 0.34).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(cxPivot, cyPivot, rOuter + 6, prev.angle, cur.angle, ccw);
+          ctx.arc(cxPivot, cyPivot, rInner * 0.90, cur.angle, prev.angle, !ccw);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(255, 232, 95, ${(a * 0.62).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(cxPivot, cyPivot, rOuter, prev.angle, cur.angle, ccw);
+          ctx.arc(cxPivot, cyPivot, rInner, cur.angle, prev.angle, !ccw);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = `rgba(255, 255, 224, ${(a * 0.92).toFixed(2)})`;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(cxPivot, cyPivot, rOuter, prev.angle, cur.angle, ccw);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Clock-Hand Beam in Phase 3
+      if (sw.handBeam) {
+        const hb = sw.handBeam;
+        const ex = hb.ox + Math.cos(hb.angle) * hb.length;
+        const ey = hb.oy + Math.sin(hb.angle) * hb.length;
+        ctx.save();
+        if (hb.phase === 'WARN') {
+          ctx.strokeStyle = 'rgba(255, 213, 74, 0.72)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 7]);
+          ctx.beginPath();
+          ctx.moveTo(hb.ox, hb.oy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.strokeStyle = 'rgba(56, 246, 255, 0.42)';
+          ctx.lineWidth = 22;
+          ctx.beginPath();
+          ctx.moveTo(hb.ox, hb.oy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffd54a';
+          ctx.lineWidth = 10;
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Fleet-style Dash Corridor Warning
+      if (sw.state === 'THRUST_WARN') {
+        const blink = Math.floor((boss.age || 0) * 20) % 2 === 0;
+        const lx = sw.x + Math.cos(sw.angle) * 1180;
+        const ly = sw.y + Math.sin(sw.angle) * 1180;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 213, 74, 0.22)';
+        ctx.lineWidth = 32;
+        ctx.beginPath();
+        ctx.moveTo(sw.x, sw.y);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+
+        ctx.strokeStyle = blink ? '#ffe875' : '#ff9b3d';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath();
+        ctx.moveTo(sw.x, sw.y);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Aura Slash Telegraph Sector during SLASH_CHARGE
+      const hub = getTier14SwordHub(sw, sw.angle);
+      if (sw.state === 'SLASH_CHARGE') {
+        const totalCharge = sw.chargeDuration || 1.35;
+        const chargeProg = Math.max(0, Math.min(1, 1 - sw.stateTimer / totalCharge));
+        const rSector = sw.auraMaxReach || 290;
+        const aMin = Math.min(sw.slashStartAngle, sw.slashEndAngle);
+        const aMax = Math.max(sw.slashStartAngle, sw.slashEndAngle);
+        const pulse = 0.5 + 0.5 * Math.sin((boss.age || 0) * 18);
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 213, 74, ${(0.07 + pulse * 0.06 + chargeProg * 0.08).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(hub.x, hub.y);
+        ctx.arc(hub.x, hub.y, rSector, aMin, aMax);
+        ctx.closePath();
+        ctx.fill();
+
+        // Advancing golden charge fill arc sweeping along the sector edge
+        ctx.strokeStyle = 'rgba(255, 240, 145, 0.85)';
+        ctx.lineWidth = 3;
+        const progAngle = sw.slashStartAngle + (sw.slashEndAngle - sw.slashStartAngle) * chargeProg;
+        ctx.beginPath();
+        ctx.arc(hub.x, hub.y, rSector - 3, Math.min(sw.slashStartAngle, progAngle), Math.max(sw.slashStartAngle, progAngle));
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 224, 90, ${(0.45 + pulse * 0.35).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(hub.x, hub.y, rSector, aMin, aMax);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Bright ready glint star during final 0.28s before release
+        if (sw.stateTimer <= 0.28) {
+          const glintScale = 14 + Math.sin((boss.age || 0) * 32) * 5;
+          ctx.translate(Math.round(hub.x), Math.round(hub.y));
+          ctx.fillStyle = '#ffffff';
+          for (let k = 0; k < 4; k++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(-2.5, 0);
+            ctx.lineTo(0, -glintScale);
+            ctx.lineTo(2.5, 0);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Glowing Yellow-Gold Energy Aura Extending Sword Blade Reach
+      if (sw.auraProgress > 0.02) {
+        const baseLen = sw.role === 'HOUR' ? 62 : 82;
+        const reach = baseLen + ((sw.auraMaxReach || 290) - baseLen) * Math.min(1, sw.auraProgress);
+        const bladeAlpha = Math.min(1, sw.auraProgress);
+        ctx.save();
+        ctx.translate(hub.x, hub.y);
+        ctx.rotate(sw.angle);
+
+        // Outer translucent golden energy blade
+        ctx.fillStyle = `rgba(255, 195, 36, ${(bladeAlpha * 0.36).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(8, -14);
+        ctx.lineTo(reach * 0.78, -10);
+        ctx.lineTo(reach + 10, 0);
+        ctx.lineTo(reach * 0.78, 10);
+        ctx.lineTo(8, 14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vivid mid yellow aura sword body
+        ctx.fillStyle = `rgba(255, 232, 95, ${(bladeAlpha * 0.72).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(12, -8);
+        ctx.lineTo(reach * 0.80, -6);
+        ctx.lineTo(reach + 3, 0);
+        ctx.lineTo(reach * 0.80, 6);
+        ctx.lineTo(12, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Seething white-hot cutting core
+        ctx.fillStyle = `rgba(255, 255, 235, ${(bladeAlpha * 0.92).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(14, -3);
+        ctx.lineTo(reach * 0.84, -2.5);
+        ctx.lineTo(reach, 0);
+        ctx.lineTo(reach * 0.84, 2.5);
+        ctx.lineTo(14, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Glowing rune ring anchored behind the Sword's crossguard hub (15.5, 29.0)
+      ctx.save();
+      ctx.strokeStyle = sw.auraProgress > 0.1
+        ? 'rgba(255, 232, 95, 0.88)'
+        : (sw.state === 'THRUST_RETURN' || sw.state === 'SLASH_RECOVER' ? 'rgba(56, 246, 255, 0.65)' : 'rgba(255, 213, 74, 0.55)');
+      ctx.lineWidth = sw.auraProgress > 0.1 ? 2.2 : 1.6;
+      const rRing = (sw.auraProgress > 0.1 ? 20 : 15) + Math.sin((boss.age || 0) * 4 + sw.side) * 2.5;
+      ctx.beginPath();
+      ctx.arc(Math.round(hub.x), Math.round(hub.y), rRing, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = sw.role === 'HOUR' ? 'rgba(56, 246, 255, 0.75)' : 'rgba(255, 213, 74, 0.85)';
+      ctx.beginPath();
+      ctx.arc(Math.round(hub.x), Math.round(hub.y), 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      drawRotatedSprite(sw.path, sw.x, sw.y, sw.spec.size, sw.scale, sw.angle + Math.PI / 2, boss.hitFlash > 0);
+    }
+  }
+
+  function initTier14Boss(boss) {
+    boss.gearPhase = 0;
+    boss.gearSpeed = 2.1;
+    boss.gearsDetached = false;
+    boss.p2EdgeFade = 0;
+    boss.p2RewindNext = 'BULLET';
+    boss.rewindJerkTimer = 0;
+    boss.attackTimer = 1.1;
+    boss.chronoPattern = 0;
+    boss.zoneCooldown = 2.2;
+    boss.zoneFlip = 0;
+    boss.swordCooldown = 3.8;
+    boss.nextSwordSide = -1;
+    boss.nextSwordMode = 'SLASH';
+    boss.timeStopCooldown = 999;
+    boss.rewindCooldown = 7.2;
+    boss.timelineSampleAcc = 0;
+    boss.tier14P3 = null;
+    boss.tier14P3Complete = false;
+    initTier14Swords(boss);
+  }
+
+  function cloneChronoBulletSnapshot(eb) {
+    return {
+      ...eb,
+      size: Array.isArray(eb.size) ? [...eb.size] : eb.size,
+      sheetSize: Array.isArray(eb.sheetSize) ? [...eb.sheetSize] : eb.sheetSize,
+      collision: eb.collision ? { ...eb.collision } : eb.collision
+    };
+  }
+
+  function recordChronoTimelineSnapshot(dt) {
+    const boss = state.boss;
+    const p = state.player;
+    if (!boss || boss.tier !== 14 || boss.entering || !p) return;
+    if (boss.tier14P3 && boss.tier14P3.phase !== 'COMBAT') return;
+    state.chronoTimelineClock += dt;
+    boss.timelineSampleAcc = (boss.timelineSampleAcc || 0) + dt;
+    if (state.chronoTimeline.length === 0 || boss.timelineSampleAcc >= 0.05) {
+      boss.timelineSampleAcc = 0;
+      state.chronoTimeline.push({
+        t: state.chronoTimelineClock,
+        player: { x: p.x, y: p.y },
+        bullets: state.enemyBullets.map(cloneChronoBulletSnapshot)
+      });
+      const keepWindow = (CONFIG.TIER14_REWIND_SECONDS || 5.0) + 1.5;
+      const minKeepTime = state.chronoTimelineClock - keepWindow;
+      while (state.chronoTimeline.length > 2 && state.chronoTimeline[0].t < minKeepTime) {
+        state.chronoTimeline.shift();
+      }
+    }
+  }
+
+  function getChronoSnapshotAt(secondsAgo = CONFIG.TIER14_REWIND_SECONDS || 5.0) {
+    if (!state.chronoTimeline || state.chronoTimeline.length === 0) return null;
+    const targetTime = state.chronoTimelineClock - secondsAgo;
+    let best = state.chronoTimeline[0];
+    let bestDiff = Math.abs(best.t - targetTime);
+    for (let i = 1; i < state.chronoTimeline.length; i++) {
+      const cand = state.chronoTimeline[i];
+      const diff = Math.abs(cand.t - targetTime);
+      if (diff <= bestDiff) {
+        best = cand;
+        bestDiff = diff;
+      }
+    }
+    return best;
+  }
+
+  function startTier14TimeStop(boss) {
+    if (!boss || boss.tier !== 14 || state.chronoTimeStop) return null;
+    state.chronoRewind = null;
+    state.chronoTimeStop = {
+      phase: 'WARN',
+      timer: 0.45,
+      activeDuration: CONFIG.TIER14_TIME_STOP_DURATION,
+      bossId: boss.id
+    };
+    state.floatingTexts.push({
+      text: 'TIME STOP · 시간 정지!',
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 215,
+      color: '#38f6ff',
+      timer: 1.5
+    });
+    return state.chronoTimeStop;
+  }
+
+  function plantChronoTimeStopArrows(boss) {
+    const px = state.player ? state.player.x : 300;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    state.chronoArrows = [];
+    const count = 6;
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2 + (boss.age || 0) * 0.35;
+      const dist = 195;
+      const ax = Math.max(70, Math.min(820, px + Math.cos(ang) * dist));
+      const ay = Math.max(90, Math.min(CONFIG.CANVAS_HEIGHT - 60, py + Math.sin(ang) * dist));
+      const fireAngle = Math.atan2(py - ay, px - ax);
+      state.chronoArrows.push({ x: ax, y: ay, angle: fireAngle, age: 0, speed: 445 });
+    }
+  }
+
+  function releaseChronoTimeStopArrows() {
+    for (const ar of state.chronoArrows) {
+      spawnChronoBullet(ar.x, ar.y, Math.cos(ar.angle) * ar.speed, Math.sin(ar.angle) * ar.speed, 'arrow');
+      spawnExplosion(ar.x, ar.y, '#ff3864', 7);
+    }
+    state.chronoArrows = [];
+  }
+
+  function updateChronosTimeStop(dt) {
+    const ts = state.chronoTimeStop;
+    if (!ts) return false;
+    ts.timer -= dt;
+    for (const ar of state.chronoArrows) ar.age += dt;
+    if (ts.phase === 'WARN') {
+      if (ts.timer <= 0) {
+        ts.phase = 'ACTIVE';
+        ts.timer = ts.activeDuration;
+        if (state.boss) plantChronoTimeStopArrows(state.boss);
+        triggerCameraShake(0.16, 4);
+      }
+      return false;
+    }
+    if (ts.phase === 'ACTIVE') {
+      if (ts.timer <= 0) {
+        state.chronoTimeStop = null;
+        releaseChronoTimeStopArrows();
+        state.floatingTexts.push({
+          text: '시간이 다시 흐른다!',
+          x: CONFIG.CANVAS_WIDTH / 2,
+          y: 235,
+          color: '#ffd54a',
+          timer: 1.3
+        });
+        triggerCameraShake(0.22, 5.5);
+        return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function startTier14BulletRewind(boss) {
+    if (!boss || boss.tier !== 14 || state.chronoRewind) return null;
+    state.chronoTimeStop = null;
+    state.chronoArrows = [];
+    const buffed = !!boss.tier14P3?.rewindBuffActive;
+    state.chronoRewind = {
+      mode: 'BULLET_REWIND',
+      phase: 'WARN',
+      timer: buffed ? 0.42 : 0.55,
+      maxWarn: buffed ? 0.42 : 0.55,
+      activeDuration: buffed ? 3.0 : (CONFIG.TIER14_REWIND_DURATION || 2.6),
+      feedTimer: buffed ? 0.10 : 0.14,
+      feedInterval: buffed ? 0.15 : 0.24,
+      buffed,
+      bossId: boss.id
+    };
+    state.floatingTexts.push({
+      text: buffed ? '«« OVERCLOCK BULLET REWIND · 탄환 역행 강화!' : '«« BULLET REWIND · 탄환 역행!',
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 238,
+      color: '#ff3864',
+      timer: 1.5
+    });
+    return state.chronoRewind;
+  }
+
+  function activateChronosBulletRewind(boss) {
+    const buffed = !!state.chronoRewind?.buffed || !!boss?.tier14P3?.rewindBuffActive;
+    const revMult = buffed ? 1.42 : 1.15;
+    for (const eb of state.enemyBullets) {
+      if (!eb.rewinding) {
+        eb.vx = -eb.vx * revMult;
+        eb.vy = -eb.vy * revMult;
+        eb.angle = Math.atan2(eb.vy, eb.vx);
+        eb.rewinding = true;
+        eb.rewindFlash = buffed ? 0.58 : 0.45;
+      }
+    }
+    const targetX = boss ? boss.x : 1020;
+    const targetY = boss ? boss.y : CONFIG.CANVAS_HEIGHT / 2;
+    const recallCount = buffed ? 12 : 8;
+    const sample = state.chronoRewindBuffer.splice(0, Math.min(recallCount, state.chronoRewindBuffer.length));
+    for (const rec of sample) {
+      const ang = Math.atan2(targetY - rec.y, targetX - rec.x);
+      const spd = buffed
+        ? Math.max(330, Math.min(430, (rec.speed || 310) * 1.25))
+        : Math.max(240, Math.min(360, rec.speed || 290));
+      spawnChronoBullet(rec.x, rec.y, Math.cos(ang) * spd, Math.sin(ang) * spd, 'needle', {
+        rewinding: true,
+        rewindFlash: buffed ? 0.58 : 0.45
+      });
+    }
+  }
+
+  function startTier14Rewind(boss) {
+    if (!boss || boss.tier !== 14 || state.chronoRewind) return null;
+    state.chronoTimeStop = null;
+    state.chronoArrows = [];
+    const buffed = !!boss.tier14P3?.rewindBuffActive;
+    const warnTime = buffed ? 0.56 : 0.78;
+    const rewindSec = CONFIG.TIER14_REWIND_SECONDS || 5.0;
+    state.chronoRewind = {
+      mode: 'SNAP_5S',
+      phase: 'WARN',
+      timer: warnTime,
+      maxWarn: warnTime,
+      tap1Fired: false,
+      buffed,
+      rewindSeconds: rewindSec,
+      bossId: boss.id
+    };
+    state.floatingTexts.push({
+      text: buffed
+        ? `«« OVERCLOCK SNAP · ${Math.round(rewindSec)}초 전 초강화 역행!`
+        : `«« TIME SNAP · ${Math.round(rewindSec)}초 전으로 역행!`,
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 238,
+      color: '#ff4d84',
+      timer: 1.45
+    });
+    return state.chronoRewind;
+  }
+  const startTier14SnapRewind = startTier14Rewind;
+
+  function executeTier14RewindSnap(boss) {
+    const p = state.player;
+    const targetBoss = boss || state.boss;
+    const rewindSec = state.chronoRewind?.rewindSeconds || CONFIG.TIER14_REWIND_SECONDS || 5.0;
+    const buffed = !!state.chronoRewind?.buffed || !!targetBoss?.tier14P3?.rewindBuffActive;
+    const snap = getChronoSnapshotAt(rewindSec);
+    const fromX = p ? p.x : 220;
+    const fromY = p ? p.y : CONFIG.CANVAS_HEIGHT / 2;
+
+    // Crimson sparks where present-timeline bullets vanish
+    let sparkCount = 0;
+    for (const eb of state.enemyBullets) {
+      if (sparkCount < 18) {
+        spawnExplosion(eb.x, eb.y, '#ff3864', 3);
+        sparkCount++;
+      }
+    }
+
+    let toX = fromX;
+    let toY = fromY;
+    if (snap && p) {
+      const pBounds = getRotatedBounds(p.x, p.y, p.spec, true, p.scale);
+      const halfW = pBounds.width / 2;
+      const halfH = pBounds.height / 2;
+      const rightLimit = isPlayerSectorRestricted() ? CONFIG.PLAYER_MAX_RIGHT_X - (pBounds.right - p.x) : CONFIG.CANVAS_WIDTH - 24 - halfW;
+      toX = Math.max(24 + halfW, Math.min(rightLimit, snap.player.x));
+      toY = Math.max(54 + halfH, Math.min(CONFIG.CANVAS_HEIGHT - 16 - halfH, snap.player.y));
+      p.x = toX;
+      p.y = toY;
+      p.prevX = toX;
+      p.prevY = toY;
+      p.invulnTimer = Math.max(p.invulnTimer, 0.45);
+    }
+
+    if (snap) {
+      state.enemyBullets = snap.bullets.map(b => {
+        const cloned = cloneChronoBulletSnapshot(b);
+        if (buffed) {
+          cloned.vx *= 1.14;
+          cloned.vy *= 1.14;
+          cloned.angle = Math.atan2(cloned.vy, cloned.vx);
+        }
+        cloned.rewindFlash = buffed ? 0.62 : 0.48;
+        return cloned;
+      });
+    } else {
+      for (const eb of state.enemyBullets) {
+        eb.vx = -eb.vx * (buffed ? 1.14 : 1.0);
+        eb.vy = -eb.vy * (buffed ? 1.14 : 1.0);
+        eb.angle = Math.atan2(eb.vy, eb.vx);
+        eb.rewindFlash = buffed ? 0.62 : 0.48;
+      }
+    }
+
+    // Rewind scrolling background by exact configured seconds (5.0s)!
+    const bgJump = CONFIG.BG_SCROLL_SPEED * rewindSec;
+    state.bgScrollX = ((state.bgScrollX - bgJump) % CONFIG.BG_TOTAL_WIDTH + CONFIG.BG_TOTAL_WIDTH) % CONFIG.BG_TOTAL_WIDTH;
+
+    if (targetBoss) {
+      targetBoss.gearPhase = (targetBoss.gearPhase || 0) - 2.4;
+      targetBoss.rewindJerkTimer = 0.62;
+      spawnExplosion(targetBoss.x, targetBoss.y, '#ff3864', 24);
+    }
+
+    spawnExplosion(fromX, fromY, '#ff3864', 18);
+    spawnExplosion(toX, toY, '#38f6ff', 20);
+    spawnExplosion(toX, toY, '#ffd54a', 22);
+    spawnExplosion(toX, toY, '#ffffff', 12);
+    triggerCameraShake(0.28, 7.0);
+
+    state.chronoRewindFx = {
+      elapsed: 0,
+      duration: 1.05,
+      fromX,
+      fromY,
+      toX,
+      toY,
+      rewindSeconds: rewindSec,
+      buffed
+    };
+    state.chronoRewind = null;
+    return snap;
+  }
+
+  function updateChronosRewind(dt) {
+    const rw = state.chronoRewind;
+    if (!rw) return;
+    rw.timer -= dt;
+    if (rw.mode === 'BULLET_REWIND') {
+      if (rw.phase === 'WARN') {
+        if (rw.timer <= 0) {
+          rw.phase = 'ACTIVE';
+          rw.timer = rw.activeDuration || (CONFIG.TIER14_REWIND_DURATION || 2.6);
+          activateChronosBulletRewind(state.boss);
+          triggerCameraShake(0.18, 4.5);
+        }
+        return;
+      }
+      if (rw.phase === 'ACTIVE') {
+        rw.feedTimer -= dt;
+        if (rw.feedTimer <= 0 && state.chronoRewindBuffer.length > 0 && state.boss) {
+          rw.feedTimer = rw.feedInterval || 0.24;
+          const rec = state.chronoRewindBuffer.shift();
+          if (rec) {
+            const ang = Math.atan2(state.boss.y - rec.y, state.boss.x - rec.x);
+            const recallSpd = rw.buffed ? 355 : 285;
+            spawnChronoBullet(rec.x, rec.y, Math.cos(ang) * recallSpd, Math.sin(ang) * recallSpd, 'needle', {
+              rewinding: true,
+              rewindFlash: rw.buffed ? 0.56 : 0.42
+            });
+          }
+        }
+        if (rw.timer <= 0) {
+          state.chronoRewind = null;
+        }
+      }
+      return;
+    }
+
+    // mode === 'SNAP_5S'
+    if (rw.phase === 'WARN') {
+      if (!rw.tap1Fired && rw.timer <= Math.min(0.24, (rw.maxWarn || 0.78) * 0.35)) {
+        rw.tap1Fired = true;
+        const p = state.player;
+        const snap = getChronoSnapshotAt(rw.rewindSeconds || CONFIG.TIER14_REWIND_SECONDS || 5.0);
+        if (p) spawnExplosion(p.x, p.y, '#38f6ff', 6);
+        if (snap) spawnExplosion(snap.player.x, snap.player.y, '#ff3864', 10);
+      }
+      if (rw.timer <= 0) {
+        executeTier14RewindSnap(state.boss);
+      }
+    }
+  }
+
+  function updateChronoRewindFx(dt) {
+    const fx = state.chronoRewindFx;
+    if (!fx) return;
+    fx.elapsed += dt;
+    if (fx.elapsed >= fx.duration) {
+      state.chronoRewindFx = null;
+    }
+  }
+
+  function fireTier14BossPattern(boss) {
+    const step = boss.chronoPattern++;
+    const p3Mult = getTier14Phase3Multipliers(boss);
+    const spdScale = p3Mult.bulletSpeedMult;
+    const extra = p3Mult.extraBullets;
+    const px = state.player ? state.player.x : 200;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const muzzles = getWorldMuzzles(boss.x, boss.y, boss.spec, false, boss.scale);
+    const mCore = muzzles[0] || { x: boss.x - 36, y: boss.y };
+    const aim = Math.atan2(py - mCore.y, px - mCore.x);
+
+    if (step % 3 === 0) {
+      // 12-hour Clockwork Sniper Ring using Needle as basic bullet
+      const count = (boss.phase2Triggered ? 12 : 10) + extra * 2;
+      const phase = (boss.age || 0) * 0.55;
+      for (let i = 0; i < count; i++) {
+        const ang = phase + (i / count) * Math.PI * 2;
+        const spd = 265 * spdScale;
+        spawnChronoBullet(mCore.x, mCore.y, Math.cos(ang) * spd, Math.sin(ang) * spd, 'needle');
+      }
+    } else if (step % 3 === 1) {
+      // High-velocity Aimed Sniper Needle Fan
+      const count = (boss.phase2Triggered ? 5 : 3) + extra;
+      const arcStep = Math.max(0.11, 0.16 - extra * 0.01);
+      for (let i = 0; i < count; i++) {
+        const off = (i - (count - 1) / 2) * arcStep;
+        const ang = aim + off;
+        const spd = 365 * spdScale;
+        spawnChronoBullet(mCore.x, mCore.y, Math.cos(ang) * spd, Math.sin(ang) * spd, 'needle');
+      }
+    } else {
+      // Staggered Time-Hitch Sniper Needle Volley
+      const count = (boss.phase2Triggered ? 7 : 5) + extra;
+      const arcStep = Math.max(0.13, 0.19 - extra * 0.01);
+      for (let i = 0; i < count; i++) {
+        const off = (i - (count - 1) / 2) * arcStep;
+        const ang = aim + off;
+        const spd = 255 * spdScale;
+        spawnChronoBullet(mCore.x, mCore.y, Math.cos(ang) * spd, Math.sin(ang) * spd, 'needle', {
+          hitchDelay: 0.42,
+          hitchDuration: 0.28,
+          postHitchSpeedMult: 1.55
+        });
+      }
+    }
+
+    // Orbiting swords fire crisp synchronized flank sniper needles
+    if (boss.chronosSwords) {
+      for (const sw of boss.chronosSwords) {
+        if (sw.state !== 'ORBIT') continue;
+        const tip = getTier13LocalRotatedPoint({ x: sw.x, y: sw.y, spec: sw.spec, scale: sw.scale, rotation: sw.angle + Math.PI / 2 }, 15.5, sw.role === 'HOUR' ? 10 : 2);
+        const sAim = Math.atan2(py - tip.y, px - tip.x);
+        const sSpd = 320 * spdScale;
+        spawnChronoBullet(tip.x, tip.y, Math.cos(sAim) * sSpd, Math.sin(sAim) * sSpd, 'needle');
+      }
+    }
+  }
+
+  function enterTier14Phase2(boss) {
+    if (!boss || boss.tier !== 14) return;
+    boss.phase2Triggered = true;
+    boss.phase2Active = true;
+    boss.gearSpeed = -3.4;
+    boss.p2EdgeFade = 0;
+    boss.p2RewindNext = 'BULLET';
+    boss.rewindCooldown = 2.4;
+    spawnExplosion(boss.x, boss.y, '#ff3864', 28);
+    spawnExplosion(boss.x, boss.y, '#ffd54a', 18);
+    triggerCameraShake(0.32, 6);
+    state.floatingTexts.push({
+      text: 'PHASE 2 · CRIMSON REWIND (탄환 & 시간 역행)',
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 240,
+      color: '#ff4872',
+      timer: 2.3
+    });
+  }
+
+  function spawnChronoEchoBomb(x, y) {
+    if (state.chronoEchoBombs.length >= 4) state.chronoEchoBombs.shift();
+    state.chronoEchoBombs.push({
+      x,
+      y,
+      age: 0,
+      fuse: 1.35,
+      radius: 48,
+      damage: 1
+    });
+  }
+
+  function updateChronoEchoBombs(dt) {
+    const p = state.player;
+    const stopped = state.chronoTimeStop?.phase === 'ACTIVE';
+    for (let i = state.chronoEchoBombs.length - 1; i >= 0; i--) {
+      const eb = state.chronoEchoBombs[i];
+      if (!stopped) {
+        eb.age += dt;
+        eb.fuse -= dt;
+      }
+      if (eb.fuse <= 0) {
+        spawnExplosion(eb.x, eb.y, '#ff3864', 18);
+        spawnExplosion(eb.x, eb.y, '#ffd54a', 8);
+        if (p && p.hp > 0 && Math.hypot(p.x - eb.x, p.y - eb.y) <= eb.radius + p.hitboxRadius) {
+          damagePlayer(eb.damage || 1, 'PAST ECHO');
+        }
+        state.chronoEchoBombs.splice(i, 1);
+      }
+    }
+  }
+
+  function renderChronoEchoBombs() {
+    for (const eb of state.chronoEchoBombs) {
+      const urg = eb.fuse < 0.35;
+      ctx.save();
+      ctx.fillStyle = urg ? 'rgba(255, 56, 100, 0.24)' : 'rgba(255, 213, 74, 0.12)';
+      ctx.beginPath();
+      ctx.arc(Math.round(eb.x), Math.round(eb.y), eb.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = urg ? '#ff3864' : 'rgba(255, 213, 74, 0.72)';
+      ctx.lineWidth = urg ? 2.5 : 1.5;
+      ctx.stroke();
+
+      const drawn = drawSpriteSheetFrame('effects/Chronos_Time/Echo_Afterimage_Bomb_Sheet.png', eb.age * 10, 16, 16, eb.x, eb.y, CONFIG.SHIP_SCALE, 0, 0.95);
+      if (!drawn) {
+        ctx.fillStyle = '#ffd54a';
+        ctx.fillRect(Math.round(eb.x - 8), Math.round(eb.y - 8), 16, 16);
+      }
+      ctx.fillStyle = urg ? '#ff8fa8' : '#ffd54a';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(eb.fuse.toFixed(1), Math.round(eb.x), Math.round(eb.y - eb.radius - 6));
+      ctx.restore();
+    }
+  }
+
+  function renderChronoArrows() {
+    for (const ar of state.chronoArrows) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 56, 100, 0.52)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(ar.x, ar.y);
+      ctx.lineTo(ar.x + Math.cos(ar.angle) * 280, ar.y + Math.sin(ar.angle) * 280);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const drawn = drawSpriteSheetFrame('effects/Chronos_Time/Time_Stop_Arrow_Sheet.png', ar.age * 12, 15, 9, ar.x, ar.y, CONFIG.BULLET_SCALE, ar.angle, 0.96);
+      if (!drawn) {
+        ctx.translate(Math.round(ar.x), Math.round(ar.y));
+        ctx.rotate(ar.angle);
+        ctx.fillStyle = '#38f6ff';
+        ctx.fillRect(-12, -4, 24, 8);
+      }
+      ctx.restore();
+    }
+  }
+
+  function renderChronoRewindGhost() {
+    const boss = state.boss;
+    const p = state.player;
+    if (!boss || boss.tier !== 14 || !boss.phase2Triggered || !p) return;
+    const rewindSec = CONFIG.TIER14_REWIND_SECONDS || 5.0;
+    const snap = getChronoSnapshotAt(rewindSec);
+    if (!snap) return;
+
+    const rw = state.chronoRewind;
+    const gx = Math.round(snap.player.x);
+    const gy = Math.round(snap.player.y);
+    const isSnapWarn = rw?.mode === 'SNAP_5S' && rw.phase === 'WARN';
+    const warnProg = isSnapWarn ? Math.max(0, Math.min(1, 1 - rw.timer / (rw.maxWarn || 0.78))) : 0;
+    const ghostAlpha = isSnapWarn ? (0.48 + warnProg * 0.36) : 0.20;
+
+    ctx.save();
+    // Tether line & flowing chevrons during active 5.0s snap warning
+    if (isSnapWarn && Math.hypot(p.x - gx, p.y - gy) > 12) {
+      ctx.strokeStyle = `rgba(56, 246, 255, ${(0.35 + warnProg * 0.45).toFixed(2)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(gx, gy);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(255, 56, 100, ${(0.55 + warnProg * 0.40).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let s = 1; s <= 3; s++) {
+        const u = ((s / 4) + warnProg * 0.5) % 1;
+        const cx = p.x + (gx - p.x) * u;
+        const cy = p.y + (gy - p.y) * u;
+        const ang = Math.atan2(gy - p.y, gx - p.x);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.strokeStyle = '#ffd54a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.lineTo(4, 0);
+        ctx.lineTo(-4, 5);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    drawTintedSprite(p.path, gx, gy, p.spec.size, p.scale, Math.PI / 2, isSnapWarn ? '#ff3864' : '#ff7092', ghostAlpha);
+
+    // Anchor reticle + Holographic 12-hour lock dial during SNAP_5S WARN
+    const r = isSnapWarn ? (42 - warnProg * 14) : 21;
+    if (isSnapWarn) {
+      const holoR = r + 14;
+      ctx.strokeStyle = `rgba(56, 246, 255, ${(0.45 + warnProg * 0.45).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(gx, gy, holoR, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let t = 0; t < 12; t++) {
+        const a = -warnProg * 1.4 + (t / 12) * Math.PI * 2;
+        const rIn = t % 3 === 0 ? holoR - 8 : holoR - 4;
+        ctx.beginPath();
+        ctx.moveTo(gx + Math.cos(a) * rIn, gy + Math.sin(a) * rIn);
+        ctx.lineTo(gx + Math.cos(a) * holoR, gy + Math.sin(a) * holoR);
+        ctx.stroke();
+      }
+      // Counterclockwise sweeping lock hand
+      const handAng = -Math.PI / 2 - warnProg * Math.PI * 2;
+      ctx.strokeStyle = '#ffd54a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + Math.cos(handAng) * (holoR - 5), gy + Math.sin(handAng) * (holoR - 5));
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = isSnapWarn ? '#ff3864' : 'rgba(255, 72, 114, 0.55)';
+    ctx.lineWidth = isSnapWarn ? 2.4 : 1.3;
+    ctx.beginPath();
+    ctx.arc(gx, gy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = isSnapWarn ? '#ffd54a' : 'rgba(255, 156, 180, 0.72)';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`-${rewindSec.toFixed(1)}s`, gx, gy - r - (isSnapWarn ? 18 : 6));
+    ctx.restore();
+  }
+
+  function renderChronosScreenEffect() {
+    const ts = state.chronoTimeStop;
+    const rw = state.chronoRewind;
+    const fx = state.chronoRewindFx;
+    const rewindSec = rw?.rewindSeconds ?? fx?.rewindSeconds ?? CONFIG.TIER14_REWIND_SECONDS ?? 5.0;
+    const secLabel = `-${rewindSec.toFixed(1)}s`;
+    const W = CONFIG.CANVAS_WIDTH, H = CONFIG.CANVAS_HEIGHT;
+    if (ts) {
+      ctx.save();
+      const alpha = ts.phase === 'WARN' ? 0.14 : 0.28;
+      ctx.fillStyle = `rgba(18, 28, 48, ${alpha})`;
+      ctx.fillRect(0, 50, W, H - 50);
+      ctx.strokeStyle = 'rgba(56, 246, 255, 0.72)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 52, W - 8, H - 56);
+      ctx.fillStyle = '#c8f8ff';
+      ctx.font = 'bold 16px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ts.phase === 'ACTIVE' ? `TIME STOPPED · ${ts.timer.toFixed(1)}s` : 'CHRONO STOP...', W / 2, H - 22);
+      ctx.restore();
+    } else if (rw?.mode === 'BULLET_REWIND') {
+      ctx.save();
+      ctx.fillStyle = rw.phase === 'ACTIVE' ? 'rgba(42, 8, 24, 0.18)' : 'rgba(42, 8, 24, 0.10)';
+      ctx.fillRect(0, 50, W, H - 50);
+      ctx.fillStyle = 'rgba(255, 56, 100, 0.08)';
+      for (let y = 54; y < H; y += 18) ctx.fillRect(0, y, W, 2);
+      ctx.strokeStyle = 'rgba(255, 56, 100, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, 52, W - 8, H - 56);
+      ctx.fillStyle = '#ff9cb4';
+      ctx.font = 'bold 15px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(rw.phase === 'ACTIVE' ? `<< BULLET REWIND · ${rw.timer.toFixed(1)}s` : '<< PREPARING BULLET REWIND...', W / 2, H - 22);
+      ctx.restore();
+    } else if (rw?.mode === 'SNAP_5S') {
+      const prog = Math.max(0, Math.min(1, 1 - rw.timer / (rw.maxWarn || 0.78)));
+      ctx.save();
+      ctx.fillStyle = `rgba(22, 6, 28, ${(0.08 + prog * 0.14).toFixed(2)})`;
+      ctx.fillRect(0, 50, W, H - 50);
+
+      // Dedicated Film-Strip Sprocket Borders sliding backward along top & bottom edges
+      ctx.fillStyle = `rgba(255, 48, 92, ${(0.28 + prog * 0.40).toFixed(2)})`;
+      ctx.fillRect(0, 50, W, 12);
+      ctx.fillRect(0, H - 14, W, 14);
+      const sprocketOffset = Math.round(prog * 140) % 28;
+      ctx.fillStyle = '#080e1c';
+      for (let sx = -sprocketOffset; sx < W; sx += 28) {
+        ctx.fillRect(sx, 53, 14, 6);
+        ctx.fillRect(sx, H - 11, 14, 7);
+      }
+
+      ctx.strokeStyle = `rgba(56, 246, 255, ${(0.35 + prog * 0.55).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(3, 62, W - 6, H - 76);
+
+      ctx.fillStyle = rw.tap1Fired ? '#ffd54a' : '#7bfaff';
+      ctx.font = 'bold 15px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(rw.tap1Fired ? `<< ${secLabel} TIME SNAP READY <<` : `<< LOCKING ${secLabel} TIMELINE <<`, W / 2, H - 24);
+      ctx.restore();
+    }
+
+    // Dedicated "-5.0s" Instant Time Snap Burst FX: Time-Cut Sweep Line + Shattered Clock Hologram + Double-Tap Ripple
+    if (fx) {
+      const u = Math.max(0, Math.min(1, fx.elapsed / fx.duration));
+      const fade = 1 - u;
+      const p = state.player;
+      ctx.save();
+
+      // 1. Chromatic cyan/crimson flash & shifted tear scanlines
+      ctx.fillStyle = `rgba(255, 32, 74, ${(Math.max(0, 0.22 - u * 0.34)).toFixed(2)})`;
+      ctx.fillRect(0, 50, W, H - 50);
+      ctx.fillStyle = `rgba(56, 246, 255, ${(Math.max(0, 0.14 - u * 0.26)).toFixed(2)})`;
+      ctx.fillRect(0, 50, W, H - 50);
+      ctx.fillStyle = `rgba(255, 86, 128, ${(fade * 0.24).toFixed(2)})`;
+      for (let y = 58; y < H; y += 20) {
+        const barShift = ((y * 17) % 54) - 27;
+        ctx.fillRect(barShift, y, W, 2);
+      }
+
+      // 2. Razor-bright vertical Time-Cut Sweep Line slicing right -> left across screen
+      const cutX = Math.round(W * (1 - u * 1.35));
+      if (cutX >= -60 && cutX <= W + 60) {
+        ctx.fillStyle = `rgba(56, 246, 255, ${(fade * 0.22).toFixed(2)})`;
+        ctx.fillRect(cutX, 50, 54, H - 50);
+        ctx.fillStyle = `rgba(255, 56, 100, ${(fade * 0.35).toFixed(2)})`;
+        ctx.fillRect(cutX - 6, 50, 12, H - 50);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(fade * 0.92).toFixed(2)})`;
+        ctx.fillRect(cutX - 1, 50, 3, H - 50);
+      }
+
+      // 3. Player warp-chain afterimages from present -> 5.0s past
+      if (p) {
+        for (let i = 0; i < 6; i++) {
+          const tPos = i / 5;
+          const ax = fx.fromX + (fx.toX - fx.fromX) * tPos;
+          const ay = fx.fromY + (fx.toY - fx.fromY) * tPos;
+          const chainAlpha = fade * (0.20 + tPos * 0.45);
+          drawTintedSprite(p.path, ax, ay, p.spec.size, p.scale, Math.PI / 2, i % 2 === 0 ? '#38f6ff' : '#ff3864', chainAlpha);
+        }
+      }
+
+      // 4. Expanding holographic clock lock ring at rewind destination
+      const destR = 28 + u * 175;
+      ctx.strokeStyle = `rgba(56, 246, 255, ${(fade * 0.88).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.5, 4.5 * fade);
+      ctx.beginPath();
+      ctx.arc(Math.round(fx.toX), Math.round(fx.toY), destR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 5. Expanding 12-Hour Hologram Clock Dial & Double-Tap Animated Ripple Emblem ("‹ ‹ ‹ / -5.0s")
+      const ex = Math.round(W * 0.42);
+      const ey = Math.round(H * 0.50);
+      const dialR = 66 + u * 185;
+      const ripple2 = 34 + Math.max(0, u - 0.07) * 195;
+      const haloGrad = makeSafeRadialGradient(ex, ey, 16, ex, ey, dialR, [
+        [0, `rgba(255, 36, 74, ${(fade * 0.34).toFixed(2)})`],
+        [0.58, `rgba(56, 246, 255, ${(fade * 0.14).toFixed(2)})`],
+        [1, 'rgba(120, 0, 30, 0)']
+      ]);
+      ctx.fillStyle = haloGrad || `rgba(255, 36, 74, ${(fade * 0.22).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(ex, ey, dialR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 12-hour holographic bezel & counterclockwise spinning clock hands
+      ctx.strokeStyle = `rgba(56, 246, 255, ${(fade * 0.72).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.2, 2.5 * fade);
+      ctx.beginPath();
+      ctx.arc(ex, ey, dialR * 0.86, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let h = 0; h < 12; h++) {
+        const ha = -u * 1.8 + (h / 12) * Math.PI * 2;
+        const tickIn = dialR * (h % 3 === 0 ? 0.72 : 0.80);
+        ctx.beginPath();
+        ctx.moveTo(ex + Math.cos(ha) * tickIn, ey + Math.sin(ha) * tickIn);
+        ctx.lineTo(ex + Math.cos(ha) * (dialR * 0.86), ey + Math.sin(ha) * (dialR * 0.86));
+        ctx.stroke();
+      }
+      const revHand = -Math.PI / 2 - u * Math.PI * 4.5;
+      ctx.strokeStyle = `rgba(255, 213, 74, ${(fade * 0.82).toFixed(2)})`;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex + Math.cos(revHand) * (dialR * 0.68), ey + Math.sin(revHand) * (dialR * 0.68));
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(255, 72, 114, ${(fade * 0.88).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.5, 4.2 * fade);
+      ctx.beginPath();
+      ctx.arc(ex, ey, dialR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(255, 213, 74, ${(fade * 0.76).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1, 2.5 * fade);
+      ctx.beginPath();
+      ctx.arc(ex, ey, ripple2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Triple cascading YouTube left-pointing rewind chevrons centered cleanly above "-5.0s"
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        const chevPhase = (u * 2.6 + cIdx * 0.28) % 1;
+        const chevAlpha = fade * (0.48 + 0.52 * Math.sin(chevPhase * Math.PI));
+        const cx = ex - 22 + cIdx * 22 - u * 10;
+        ctx.strokeStyle = cIdx === 0 ? `rgba(255, 255, 255, ${chevAlpha.toFixed(2)})` : `rgba(56, 246, 255, ${chevAlpha.toFixed(2)})`;
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + 8, ey - 36);
+        ctx.lineTo(cx - 5, ey - 23);
+        ctx.lineTo(cx + 8, ey - 10);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = `rgba(255, 244, 248, ${fade.toFixed(2)})`;
+      ctx.font = 'bold 26px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(secLabel, ex, ey + 18);
+      ctx.fillStyle = `rgba(255, 213, 74, ${fade.toFixed(2)})`;
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(fx.buffed ? 'OVERCLOCK TIME SNAP' : 'TIME SNAP REWIND', ex, ey + 40);
+      ctx.restore();
+    }
+
+    if (state.boss?.tier === 14 && state.boss.tier14P3?.phase === 'COMBAT' && !state.chronosExecution) {
+      renderTier14Phase3EdgeUrgency(state.boss);
+    }
+  }
+
+  function renderTier14Phase3EdgeUrgency(boss) {
+    const p3 = boss?.tier14P3;
+    if (!boss || boss.tier !== 14 || !p3 || p3.phase !== 'COMBAT' || state.chronosExecution) return;
+    const W = CONFIG.CANVAS_WIDTH, H = CONFIG.CANVAS_HEIGHT;
+    const hours = Math.max(0, Math.min(12, p3.clockHours || 0));
+    const u = hours / 12;
+    const fadeIn = Math.max(0.22, Math.min(1, hours / 0.65));
+    const elapsed = p3.elapsed || 0;
+
+    // Color escalates smoothly from warm amber gold -> crimson -> dread midnight crimson-violet
+    let r = 255, g = 196, b = 64;
+    if (hours >= 9) {
+      const k = Math.min(1, (hours - 9) / 3);
+      r = Math.round(255 - k * 25);
+      g = Math.round(48 - k * 14);
+      b = Math.round(86 + k * 74);
+    } else if (hours >= 6) {
+      const k = Math.min(1, (hours - 6) / 3);
+      r = 255;
+      g = Math.round(112 - k * 64);
+      b = Math.round(58 + k * 28);
+    } else if (hours >= 3) {
+      const k = Math.min(1, (hours - 3) / 3);
+      r = 255;
+      g = Math.round(196 - k * 84);
+      b = Math.round(64 - k * 6);
+    }
+    const rgb = `${r}, ${g}, ${b}`;
+
+    // Accelerating double-peak heartbeat clock pulse as 12:00 approaches
+    const freq = 1.05 + u * 2.95;
+    const beatPhase = (elapsed * freq) % 1;
+    const heartbeat = Math.max(
+      Math.exp(-Math.pow((beatPhase - 0.14) * 9, 2)),
+      0.70 * Math.exp(-Math.pow((beatPhase - 0.36) * 10, 2))
+    );
+    const tickBoost = p3.hourPulseTimer > 0 ? Math.min(1, p3.hourPulseTimer / 1.35) * 0.45 : 0;
+
+    ctx.save();
+    // Clip strictly below top HUD bar while leaving generous overscan on edges for camera shake
+    ctx.beginPath();
+    ctx.rect(-24, 50, W + 48, H - 26);
+    ctx.clip();
+
+    // 1. Creeping Perimeter Vignette (top below HUD, bottom, left, right)
+    const depth = Math.round(20 + u * 68);
+    const edgeAlpha = Math.min(0.46, (0.045 + u * 0.28 + heartbeat * (0.03 + u * 0.14) + tickBoost * 0.22) * fadeIn);
+    const edgeCol = `rgba(${rgb}, ${edgeAlpha.toFixed(2)})`;
+    const edgeZero = `rgba(${rgb}, 0)`;
+    const edgeFallback = `rgba(${rgb}, ${(edgeAlpha * 0.4).toFixed(2)})`;
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [
+      [0, 50, 0, 50 + depth, -20, 50, W + 40, depth],
+      [0, H, 0, H - depth, -20, H - depth, W + 40, depth + 20],
+      [0, 0, depth, 0, -20, 50, depth + 20, H - 30],
+      [W, 0, W - depth, 0, W - depth, 50, depth + 20, H - 30]
+    ]) {
+      ctx.fillStyle = makeSafeLinearGradient(x0, y0, x1, y1, [[0, edgeCol], [1, edgeZero]]) || edgeFallback;
+      ctx.fillRect(rx, ry, rw, rh);
+    }
+
+    // 2. Pulsing Double Perimeter Line + Running Ticking Marks along Top/Bottom Arena Edges
+    const borderAlpha = Math.min(0.86, (0.14 + u * 0.44 + heartbeat * 0.22 + tickBoost * 0.25) * fadeIn);
+    ctx.strokeStyle = `rgba(${rgb}, ${borderAlpha.toFixed(2)})`;
+    ctx.lineWidth = 1.6 + u * 2.2 + heartbeat * 1.1;
+    ctx.strokeRect(2, 52, W - 4, H - 54);
+
+    if (hours >= 1.5) {
+      const tickShift = Math.round((elapsed * (28 + u * 96)) % 44);
+      ctx.fillStyle = `rgba(255, 224, 130, ${(borderAlpha * 0.68).toFixed(2)})`;
+      for (let tx = -tickShift; tx < W; tx += 44) {
+        ctx.fillRect(tx, 52, 10, 3);
+        ctx.fillRect(W - tx - 10, H - 5, 10, 3);
+      }
+      for (let ty = 64 + (tickShift % 44); ty < H - 10; ty += 44) {
+        ctx.fillRect(2, ty, 3, 10);
+        ctx.fillRect(W - 5, H - ty + 40, 3, 10);
+      }
+    }
+
+    // 3. Corner Clockwork Gear-Arcs tucked into the 4 corners (grow & spin faster with each passing hour)
+    const cornerAlpha = Math.min(0.68, (0.12 + u * 0.44 + heartbeat * 0.14) * fadeIn);
+    const corners = [
+      { x: 0, y: 50, a0: 0, a1: Math.PI / 2, dir: 1 },
+      { x: W, y: 50, a0: Math.PI / 2, a1: Math.PI, dir: -1 },
+      { x: W, y: H, a0: Math.PI, a1: Math.PI * 1.5, dir: 1 },
+      { x: 0, y: H, a0: Math.PI * 1.5, a1: Math.PI * 2, dir: -1 }
+    ];
+    for (let c = 0; c < corners.length; c++) {
+      const cn = corners[c];
+      const rIn = 42 + u * 34;
+      const rOut = 64 + u * 46;
+      ctx.save();
+      ctx.strokeStyle = `rgba(${rgb}, ${cornerAlpha.toFixed(2)})`;
+      ctx.lineWidth = 2.0 + u * 1.4;
+      ctx.beginPath();
+      ctx.arc(cn.x, cn.y, rIn, cn.a0, cn.a1);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(255, 224, 138, ${(cornerAlpha * 0.72).toFixed(2)})`;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.arc(cn.x, cn.y, rOut, cn.a0, cn.a1);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Moving notch ticks riding inside each corner quarter-dial
+      const notchPhase = (elapsed * (0.4 + u * 1.4) * cn.dir);
+      for (let n = 0; n < 5; n++) {
+        const na = cn.a0 + (((n / 5 + notchPhase) % 1 + 1) % 1) * (Math.PI / 2);
+        ctx.strokeStyle = n % 2 === 0 ? `rgba(255, 240, 185, ${cornerAlpha.toFixed(2)})` : `rgba(${rgb}, ${cornerAlpha.toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cn.x + Math.cos(na) * (rIn - 5), cn.y + Math.sin(na) * (rIn - 5));
+        ctx.lineTo(cn.x + Math.cos(na) * (rIn + 7), cn.y + Math.sin(na) * (rIn + 7));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. High-Urgency Border Chrono-Lightning Bolts along arena perimeter (Hours 6+)
+    if (hours >= 6) {
+      const boltCount = hours >= 11 ? 6 : (hours >= 9 ? 4 : 2);
+      const stepSeed = Math.floor(elapsed * (11 + u * 15));
+      for (let bi = 0; bi < boltCount; bi++) {
+        const edge = (bi + stepSeed) % 4;
+        const n0 = Math.abs(Math.sin((bi + 1) * 19.3 + stepSeed * 7.1));
+        const len = 110 + u * 155;
+        ctx.beginPath();
+        if (edge === 0) {
+          const sx = 80 + n0 * (W - 300);
+          ctx.moveTo(sx, 53);
+          for (let s = 1; s <= 6; s++) {
+            const jx = sx + (len / 6) * s;
+            const jy = 55 + Math.abs(Math.sin(stepSeed * 3.7 + bi * 11 + s * 5.3)) * (14 + u * 16);
+            ctx.lineTo(jx, jy);
+          }
+        } else if (edge === 1) {
+          const sx = 80 + n0 * (W - 300);
+          ctx.moveTo(sx, H - 3);
+          for (let s = 1; s <= 6; s++) {
+            const jx = sx + (len / 6) * s;
+            const jy = H - 5 - Math.abs(Math.sin(stepSeed * 4.1 + bi * 13 + s * 6.1)) * (14 + u * 16);
+            ctx.lineTo(jx, jy);
+          }
+        } else if (edge === 2) {
+          const sy = 90 + n0 * (H - 280);
+          ctx.moveTo(3, sy);
+          for (let s = 1; s <= 6; s++) {
+            const jx = 5 + Math.abs(Math.sin(stepSeed * 5.3 + bi * 7 + s * 4.9)) * (14 + u * 16);
+            const jy = sy + (len / 6) * s;
+            ctx.lineTo(jx, jy);
+          }
+        } else {
+          const sy = 90 + n0 * (H - 280);
+          ctx.moveTo(W - 3, sy);
+          for (let s = 1; s <= 6; s++) {
+            const jx = W - 5 - Math.abs(Math.sin(stepSeed * 6.1 + bi * 9 + s * 3.7)) * (14 + u * 16);
+            const jy = sy + (len / 6) * s;
+            ctx.lineTo(jx, jy);
+          }
+        }
+        ctx.strokeStyle = hours >= 11 ? 'rgba(255, 240, 246, 0.88)' : `rgba(255, 92, 136, ${(0.55 + u * 0.35).toFixed(2)})`;
+        ctx.lineWidth = hours >= 11 ? 2.4 : 1.8;
+        ctx.stroke();
+      }
+    }
+
+    // 5. Final Hour (11:00 -> 12:00) Midnight Imminent Corner Chevrons & XII Alert Ticks
+    if (hours >= 11) {
+      const strobe = 0.55 + 0.45 * Math.sin(elapsed * 16);
+      ctx.strokeStyle = `rgba(255, 56, 100, ${strobe.toFixed(2)})`;
+      ctx.lineWidth = 3.2;
+      ctx.strokeRect(6, 56, W - 12, H - 62);
+      ctx.fillStyle = `rgba(255, 213, 74, ${(0.65 + 0.35 * strobe).toFixed(2)})`;
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('! XII', 14, 74);
+      ctx.fillText('! XII', 14, H - 14);
+      ctx.textAlign = 'right';
+      ctx.fillText('XII !', W - 14, 74);
+      ctx.fillText('XII !', W - 14, H - 14);
+    }
+
+    ctx.restore();
+  }
+
+  function pushChronoAnnouncement(text, color, timer = 2.2) {
+    state.floatingTexts = state.floatingTexts.filter(ft => !ft.isChronoAnnouncement);
+    state.floatingTexts.push({
+      text,
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 226,
+      color,
+      timer,
+      stationary: true,
+      isChronoAnnouncement: true
+    });
+  }
+
+  function enterTier14Phase3(boss) {
+    if (!boss || boss.tier !== 14 || boss.tier14P3) return false;
+    clearAllCombatHazards();
+    state.supplies = [];
+    state.meteorSpawnTimer = 1e6;
+
+    const reviveHp = Math.round((BOSS_HP_TABLE[14] || 11500) * (CONFIG.TIER14_P3_REVIVE_HP_MULT || 1.2));
+    boss.maxHp = reviveHp;
+    boss.hp = 1;
+    boss.entering = false;
+    boss.exemptFromRightThird = false;
+    boss.phase2Triggered = true;
+    boss.phase2Active = true;
+    boss.gearsDetached = false;
+    boss.p2EdgeFade = 0;
+    boss.rewindJerkTimer = 0;
+    boss.attackTimer = 1.0;
+    boss.zoneCooldown = 2.0;
+    boss.swordCooldown = 2.8;
+    boss.rewindCooldown = 4.6;
+    if (!boss.chronosSwords || boss.chronosSwords.length === 0) initTier14Swords(boss);
+
+    boss.tier14P3 = {
+      phase: 'REVIVING', // 'REVIVING' | 'COMBAT' | 'EXECUTING'
+      reviveElapsed: 0,
+      reviveDuration: CONFIG.TIER14_P3_REVIVE_DURATION || 2.4,
+      elapsed: 0,
+      secondsPerHour: CONFIG.TIER14_P3_SECONDS_PER_HOUR || 7.0,
+      clockHours: 0,
+      lastHourTriggered: 0,
+      normalBuffStacks: 0,
+      zoneDoubleActive: false,
+      rewindBuffActive: false,
+      arenaWarpActive: false,
+      hourAngle: -Math.PI / 2,
+      minuteAngle: -Math.PI / 2,
+      hourPulseTimer: 0,
+      hourPulseColor: '#ffd54a',
+      hourPulseRoman: '',
+      warpAppear: 0,
+      auraParticleAcc: 0,
+      lastMilestoneHour: 0,
+      lastMilestoneText: '',
+      milestoneBannerTimer: 0
+    };
+
+    for (const sw of boss.chronosSwords) {
+      sw.state = 'REVIVE_SPIN';
+      sw.reviveAngle = sw.role === 'MINUTE' ? -Math.PI / 2 : Math.PI / 2;
+      sw.handBeam = null;
+      sw.trail = [];
+      sw.slashArcTrail = [];
+      sw.auraProgress = 0.75;
+    }
+
+    playChronosBellSound('REVIVE');
+    spawnExplosion(boss.x, boss.y, '#ffd54a', 32);
+    spawnExplosion(boss.x, boss.y, '#ff3864', 28);
+    triggerCameraShake(0.38, 7.5);
+    pushChronoAnnouncement('PHASE 3 · 시침과 분침이 크로노스를 부활시킨다!', '#ffd54a', 2.4);
+    updateHudBadges();
+    return true;
+  }
+
+  function updateTier14Phase3Revival(boss, dt) {
+    const p3 = boss?.tier14P3;
+    if (!p3 || p3.phase !== 'REVIVING') return;
+    p3.reviveElapsed += dt;
+    const u = Math.min(1, p3.reviveElapsed / Math.max(0.01, p3.reviveDuration));
+    const ease = u * u * (3 - 2 * u);
+
+    boss.x += (boss.homeX - boss.x) * Math.min(1, dt * 4.5);
+    boss.y += (boss.homeY - boss.y) * Math.min(1, dt * 4.5);
+    enforceRightThirdBound(boss);
+
+    boss.hp = Math.max(1, Math.round(boss.maxHp * ease));
+    boss.gearPhase = (boss.gearPhase || 0) - (10 + u * 16) * dt;
+    p3.minuteAngle -= 16 * dt;
+    p3.hourAngle -= 9 * dt;
+
+    updateTier14Swords(boss, dt);
+
+    if (p3.reviveElapsed >= p3.reviveDuration) {
+      p3.phase = 'COMBAT';
+      boss.hp = boss.maxHp;
+      p3.hourAngle = -Math.PI / 2;
+      p3.minuteAngle = -Math.PI / 2;
+      for (const sw of boss.chronosSwords || []) {
+        sw.state = 'ORBIT';
+        sw.auraProgress = 0;
+        sw.trail = [];
+        const home = getTier14SwordHomePose(boss, sw);
+        sw.x = home.x;
+        sw.y = home.y;
+        sw.angle = home.angle;
+      }
+      playChronosBellSound('HOUR');
+      spawnExplosion(boss.x, boss.y, '#ffd54a', 30);
+      spawnExplosion(boss.x, boss.y, '#ff3864', 26);
+      spawnExplosion(boss.x, boss.y, '#ffffff', 14);
+      triggerCameraShake(0.32, 6.5);
+      pushChronoAnnouncement('DOOMSDAY CLOCK START · 12시 전까지 격파하라!', '#ffd54a', 2.5);
+      updateHudBadges();
+    }
+  }
+
+  function applyTier14Phase3HourBuff(boss, hour) {
+    const p3 = boss?.tier14P3;
+    if (!p3) return;
+    const romanList = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    p3.hourPulseTimer = 1.35;
+    p3.hourPulseRoman = romanList[hour] || String(hour);
+    p3.hourPulseColor = hour === 3 ? '#38f6ff'
+      : (hour === 6 ? '#ff3864'
+        : (hour === 9 ? '#c56bff'
+          : (hour >= 10 ? '#ff3864' : (hour >= 7 ? '#ff8a3d' : '#ffd54a'))));
+    p3.lastMilestoneHour = hour;
+    p3.milestoneBannerTimer = 2.6;
+
+    if (hour === 3) {
+      p3.zoneDoubleActive = true;
+      p3.lastMilestoneText = 'III (3시) · 시공간 장판 생성 2배 증가 (4개)!';
+      spawnRandomBossChronoZones(boss, 4);
+      boss.zoneCooldown = 10.0;
+      playChronosBellSound('HOUR');
+      spawnExplosion(boss.x, boss.y, '#38f6ff', 24);
+      triggerCameraShake(0.22, 4.5);
+      pushChronoAnnouncement(p3.lastMilestoneText, '#38f6ff', 2.2);
+    } else if (hour === 6) {
+      p3.rewindBuffActive = true;
+      p3.lastMilestoneText = 'VI (6시) · 탄환 역행 & 5초 시간역행 초강화!';
+      boss.rewindCooldown = Math.min(boss.rewindCooldown || 99, 1.4);
+      playChronosBellSound('HOUR');
+      spawnExplosion(boss.x, boss.y, '#ff3864', 26);
+      triggerCameraShake(0.24, 5.0);
+      pushChronoAnnouncement(p3.lastMilestoneText, '#ff4872', 2.2);
+    } else if (hour === 9) {
+      p3.arenaWarpActive = true;
+      p3.warpAppear = 0;
+      state.chronoZones = [];
+      p3.lastMilestoneText = 'IX (9시) · 기존 장판 소멸 & 거대 원형 시공간 역장 전개!';
+      playChronosBellSound('MIDNIGHT_ECHO');
+      const cxP = Math.round(CONFIG.PLAYER_MAX_RIGHT_X * 0.5);
+      const cyP = Math.round((50 + CONFIG.CANVAS_HEIGHT) * 0.5);
+      spawnExplosion(boss.x, boss.y, '#ff3864', 28);
+      spawnExplosion(cxP, cyP, '#c56bff', 32);
+      spawnExplosion(cxP, cyP, '#ffd54a', 18);
+      triggerCameraShake(0.38, 7.5);
+      pushChronoAnnouncement(p3.lastMilestoneText, '#d28eff', 2.6);
+    } else if (hour === 12) {
+      p3.lastMilestoneText = 'XII (12시) · 자정의 종소리 — 처형!';
+      startTier14MidnightExecution(boss);
+    } else {
+      p3.normalBuffStacks += 1;
+      p3.lastMilestoneText = `${hour}시 · 보스 탄막 & 이동속도 증가 (Lv.${p3.normalBuffStacks})`;
+      playChronosBellSound('HOUR');
+      spawnExplosion(boss.x, boss.y, p3.hourPulseColor, 18);
+      pushChronoAnnouncement(p3.lastMilestoneText, '#ffd54a', 1.8);
+    }
+  }
+
+  function updateTier14Phase3Clock(boss, dt) {
+    const p3 = boss?.tier14P3;
+    if (!p3 || p3.phase !== 'COMBAT') return false;
+    const spHour = p3.secondsPerHour || CONFIG.TIER14_P3_SECONDS_PER_HOUR || 7.0;
+    p3.elapsed += dt;
+    p3.clockHours = Math.min(12, p3.elapsed / spHour);
+    p3.hourAngle = -Math.PI / 2 + (p3.clockHours / 12) * Math.PI * 2;
+    p3.minuteAngle = -Math.PI / 2 + p3.clockHours * Math.PI * 2;
+    if (p3.hourPulseTimer > 0) p3.hourPulseTimer = Math.max(0, p3.hourPulseTimer - dt);
+    if (p3.milestoneBannerTimer > 0) p3.milestoneBannerTimer = Math.max(0, p3.milestoneBannerTimer - dt);
+    if (p3.arenaWarpActive && (p3.warpAppear || 0) < 1) {
+      p3.warpAppear = Math.min(1, (p3.warpAppear || 0) + dt / 0.85);
+    }
+
+    const prog = Math.min(1, p3.clockHours / 12);
+    p3.auraParticleAcc = (p3.auraParticleAcc || 0) + dt * (2.5 + prog * 18);
+    if (state.particles.length < 220) {
+      while (p3.auraParticleAcc >= 1) {
+        p3.auraParticleAcc -= 1;
+        const a = Math.random() * Math.PI * 2;
+        const rSpawn = 34 + Math.random() * (34 + prog * 42);
+        const col = p3.clockHours >= 9
+          ? (Math.random() < 0.45 ? '#c56bff' : (Math.random() < 0.5 ? '#ff3864' : '#ffd54a'))
+          : (p3.clockHours >= 6
+            ? (Math.random() < 0.55 ? '#ff3864' : '#ffd54a')
+            : (Math.random() < 0.35 ? '#38f6ff' : '#ffd54a'));
+        state.particles.push({
+          x: boss.x + Math.cos(a) * rSpawn,
+          y: boss.y + Math.sin(a) * rSpawn,
+          vx: -Math.sin(a) * (24 + prog * 55) + (Math.random() - 0.5) * 20,
+          vy: Math.cos(a) * (24 + prog * 55) - (18 + prog * 34),
+          size: prog > 0.65 && Math.random() < 0.4 ? 4 : 3,
+          color: col,
+          life: 0.38 + Math.random() * 0.32
+        });
+      }
+    } else {
+      p3.auraParticleAcc = 0;
+    }
+
+    const targetHour = Math.min(12, Math.floor(p3.clockHours + 1e-9));
+    while (p3.lastHourTriggered < targetHour) {
+      p3.lastHourTriggered += 1;
+      applyTier14Phase3HourBuff(boss, p3.lastHourTriggered);
+      if (p3.phase === 'EXECUTING') return true;
+    }
+    return false;
+  }
+
+  function advanceTier14Phase3ToHour(boss, targetHour) {
+    if (!boss || boss.tier !== 14) return false;
+    if (!boss.tier14P3) enterTier14Phase3(boss);
+    const p3 = boss.tier14P3;
+    if (!p3) return false;
+
+    if (p3.phase === 'REVIVING') {
+      p3.phase = 'COMBAT';
+      p3.reviveElapsed = p3.reviveDuration;
+      boss.hp = boss.maxHp;
+      boss.x = boss.homeX;
+      boss.y = boss.homeY;
+      for (const sw of boss.chronosSwords || []) {
+        sw.state = 'ORBIT';
+        sw.auraProgress = 0;
+        sw.trail = [];
+        const home = getTier14SwordHomePose(boss, sw);
+        sw.x = home.x;
+        sw.y = home.y;
+        sw.angle = home.angle;
+      }
+    }
+
+    const clampedHour = Math.max(0, Math.min(12, Math.floor(targetHour)));
+    const spHour = p3.secondsPerHour || CONFIG.TIER14_P3_SECONDS_PER_HOUR || 7.0;
+    p3.elapsed = clampedHour * spHour;
+    p3.clockHours = clampedHour;
+    p3.hourAngle = -Math.PI / 2 + (clampedHour / 12) * Math.PI * 2;
+    p3.minuteAngle = -Math.PI / 2 + clampedHour * Math.PI * 2;
+
+    while (p3.lastHourTriggered < clampedHour) {
+      p3.lastHourTriggered += 1;
+      applyTier14Phase3HourBuff(boss, p3.lastHourTriggered);
+      if (p3.phase === 'EXECUTING') break;
+    }
+    if (p3.arenaWarpActive) p3.warpAppear = 1;
+    if (p3.phase === 'COMBAT') {
+      for (const sw of boss.chronosSwords || []) {
+        if (sw.state === 'ORBIT') {
+          const home = getTier14SwordHomePose(boss, sw);
+          sw.x = home.x;
+          sw.y = home.y;
+          sw.angle = home.angle;
+        }
+      }
+    }
+    updateHudBadges();
+    return true;
+  }
+
+  function startTier14MidnightExecution(boss = state.boss) {
+    const p = state.player;
+    if (!p || state.chronosExecution) return false;
+    state.enemyBullets = [];
+    state.chronoZones = [];
+    state.chronoArrows = [];
+    state.chronoEchoBombs = [];
+    state.floatingTexts = [];
+    state.chronoTimeStop = null;
+    state.chronoRewind = null;
+    state.chronoRewindFx = null;
+    state.playerBullets = [];
+    state.lasers = [];
+    p.skills.laser.remaining = 0;
+    p.skills.laser.pendingTicks = 0;
+    p.skills.shield.remaining = 0;
+    p.invulnTimer = 0;
+    if (boss?.tier14P3) boss.tier14P3.phase = 'EXECUTING';
+
+    const cx = Math.round(CONFIG.CANVAS_WIDTH / 2);
+    const cy = Math.round(CONFIG.CANVAS_HEIGHT / 2);
+    const startPx = p.x;
+    const startPy = p.y;
+    p.x = cx;
+    p.y = cy;
+    p.prevX = cx;
+    p.prevY = cy;
+    const px = cx;
+    const py = cy;
+
+    const swords = boss?.chronosSwords || [];
+    const minuteSw = swords[0] || { path: 'bosses/Tier_14/Sword.png', spec: SPRITE_SPECS['bosses/Tier_14/Sword.png'], scale: 3 };
+    const hourSw = swords[1] || { path: 'bosses/Tier_14/Sword_Short.png', spec: SPRITE_SPECS['bosses/Tier_14/Sword_Short.png'], scale: 3 };
+
+    // Anchor both giant execution blades symmetrically around dead-center (cx, cy) inside viewport bounds
+    const angleA = Math.PI - 0.72; // upper-right -> lower-left X cut
+    const angleB = Math.PI + 0.72; // lower-right -> upper-left X cut
+    const clampSword = (x, y) => [
+      Math.max(84, Math.min(CONFIG.CANVAS_WIDTH - 84, x)),
+      Math.max(92, Math.min(CONFIG.CANVAS_HEIGHT - 92, y))
+    ];
+    const [lockAX, lockAY] = clampSword(px - Math.cos(angleA) * 172, py - Math.sin(angleA) * 172);
+    const [lockBX, lockBY] = clampSword(px - Math.cos(angleB) * 165, py - Math.sin(angleB) * 165);
+    const [endAX, endAY] = clampSword(px + Math.cos(angleA) * 182, py + Math.sin(angleA) * 182);
+    const [endBX, endBY] = clampSword(px + Math.cos(angleB) * 175, py + Math.sin(angleB) * 175);
+    state.chronosExecution = {
+      elapsed: 0,
+      duration: CONFIG.TIER14_P3_EXECUTION_DURATION || 3.45,
+      cx,
+      cy,
+      px,
+      py,
+      startPx,
+      startPy,
+      pullDone: false,
+      bossX: boss ? boss.x : 1060,
+      bossY: boss ? boss.y : 362,
+      bell2Played: false,
+      slashed: false,
+      clockShards: [],
+      playerDust: [],
+      swordA: {
+        path: minuteSw.path,
+        spec: minuteSw.spec,
+        baseX: minuteSw.x ?? (boss ? boss.x : 1040),
+        baseY: minuteSw.y ?? 240,
+        lockX: lockAX,
+        lockY: lockAY,
+        endX: endAX,
+        endY: endAY,
+        angle: angleA,
+        curX: minuteSw.x ?? (boss ? boss.x : 1040),
+        curY: minuteSw.y ?? 240
+      },
+      swordB: {
+        path: hourSw.path,
+        spec: hourSw.spec,
+        baseX: hourSw.x ?? (boss ? boss.x : 1040),
+        baseY: hourSw.y ?? 484,
+        lockX: lockBX,
+        lockY: lockBY,
+        endX: endBX,
+        endY: endBY,
+        angle: angleB,
+        curX: hourSw.x ?? (boss ? boss.x : 1040),
+        curY: hourSw.y ?? 484
+      }
+    };
+
+    playChronosBellSound('MIDNIGHT');
+    triggerCameraShake(0.42, 9.5);
+    return true;
+  }
+
+  function updateChronosExecution(dt) {
+    const ex = state.chronosExecution;
+    const p = state.player;
+    if (!ex || !p) return;
+    p.x = ex.cx;
+    p.y = ex.cy;
+    ex.elapsed += dt;
+    const t = ex.elapsed;
+
+    if (!ex.pullDone && t >= 0.34) {
+      ex.pullDone = true;
+      spawnExplosion(ex.cx, ex.cy, '#ffd54a', 14);
+      spawnExplosion(ex.cx, ex.cy, '#ff3864', 12);
+      triggerCameraShake(0.18, 5.0);
+    }
+
+    if (state.boss) {
+      state.boss.gearPhase = (state.boss.gearPhase || 0) - 10.5 * dt;
+    }
+    if (state.cameraShake.timer > 0) {
+      state.cameraShake.timer = Math.max(0, state.cameraShake.timer - dt);
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    // Beat 2 trigger: Second deep toll + Twin Swords snap into X-scissor lock
+    if (!ex.bell2Played && t >= 0.95) {
+      ex.bell2Played = true;
+      playChronosBellSound('MIDNIGHT_ECHO');
+      triggerCameraShake(0.32, 7.0);
+    }
+
+    if (t < 1.82) {
+      const lockU = Math.max(0, Math.min(1, (t - 0.55) / 0.68));
+      const ease = lockU * lockU * (3 - 2 * lockU);
+      const jitter = t >= 1.25 ? Math.sin(t * 72) * 2.2 : 0;
+      for (const sw of [ex.swordA, ex.swordB]) {
+        sw.curX = sw.baseX + (sw.lockX - sw.baseX) * ease + jitter;
+        sw.curY = sw.baseY + (sw.lockY - sw.baseY) * ease + jitter;
+      }
+    }
+
+    // Beat 3 trigger: Razor X-Cross Midnight Execution Cleave + Clocktower Shatter
+    if (!ex.slashed && t >= 1.82) {
+      ex.slashed = true;
+      playChronosBellSound('SLASH');
+      triggerCameraShake(0.55, 13.0);
+      spawnExplosion(ex.px, ex.py, '#ffffff', 22);
+      spawnExplosion(ex.px, ex.py, '#ff3864', 32);
+      spawnExplosion(ex.px, ex.py, '#ffd54a', 28);
+
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+        const rStart = 45 + (i % 3) * 65;
+        const spd = 160 + (i % 5) * 75;
+        ex.clockShards.push({
+          x: ex.cx + Math.cos(a) * rStart,
+          y: ex.cy + Math.sin(a) * rStart,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          rot: a,
+          vrot: (i % 2 === 0 ? 1 : -1) * (3.5 + (i % 4) * 1.4),
+          w: 16 + (i % 4) * 8,
+          h: 6 + (i % 3) * 4,
+          color: i % 3 === 0 ? '#ffd54a' : (i % 3 === 1 ? '#ff3864' : '#fff2cf')
+        });
+      }
+      for (let i = 0; i < 48; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 25 + Math.random() * 145;
+        ex.playerDust.push({
+          x: ex.px + (Math.random() - 0.5) * 28,
+          y: ex.py + (Math.random() - 0.5) * 28,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 45,
+          size: 3 + (i % 3) * 2,
+          color: i % 3 === 0 ? '#ffd54a' : (i % 3 === 1 ? '#ff3864' : '#7bfaff'),
+          life: 1.4 + Math.random() * 0.4
+        });
+      }
+    }
+
+    if (ex.slashed) {
+      const slashU = Math.min(1, (t - 1.82) / 0.16);
+      const slashEase = 1 - Math.pow(1 - slashU, 3);
+      for (const sw of [ex.swordA, ex.swordB]) {
+        sw.curX = sw.lockX + (sw.endX - sw.lockX) * slashEase;
+        sw.curY = sw.lockY + (sw.endY - sw.lockY) * slashEase;
+      }
+      for (const sh of ex.clockShards) {
+        sh.x += sh.vx * dt;
+        sh.y += sh.vy * dt;
+        sh.rot += sh.vrot * dt;
+        sh.vx *= Math.max(0.85, 1 - dt * 0.7);
+        sh.vy *= Math.max(0.85, 1 - dt * 0.7);
+      }
+      for (const du of ex.playerDust) {
+        du.x += du.vx * dt;
+        du.y += du.vy * dt;
+        du.vy -= 28 * dt;
+        du.life = Math.max(0, du.life - dt);
+      }
+    }
+
+    if (ex.elapsed >= ex.duration) {
+      p.hp = 0;
+      p.invulnTimer = 0;
+      state.chronosExecution = null;
+      updateHudBadges();
+      triggerGameOver();
+    }
+  }
+
+  function renderChronosExecution() {
+    const ex = state.chronosExecution;
+    const p = state.player;
+    if (!ex || !p) return;
+    const W = CONFIG.CANVAS_WIDTH, H = CONFIG.CANVAS_HEIGHT;
+    const t = ex.elapsed;
+    const letterIn = Math.min(1, t / 0.34);
+    const barH = Math.round(58 * (1 - Math.pow(1 - letterIn, 3)));
+    const fadeOut = t > 2.75 ? Math.max(0, 1 - (t - 2.75) / (ex.duration - 2.75)) : 1;
+
+    ctx.save();
+    // 1. Deep crimson-obsidian twilight backdrop
+    ctx.fillStyle = `rgba(10, 4, 16, ${(Math.min(0.82, 0.45 + letterIn * 0.36)).toFixed(2)})`;
+    ctx.fillRect(0, 0, W, H);
+
+    const vignette = makeSafeRadialGradient(ex.cx, ex.cy, 80, ex.cx, ex.cy, 720, [
+      [0, 'rgba(255, 42, 82, 0.16)'],
+      [0.55, 'rgba(130, 12, 42, 0.22)'],
+      [1, 'rgba(6, 2, 12, 0.78)']
+    ]);
+    if (vignette) {
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 2. Cathedral 12-Hour Clocktower Face (intact before Beat 3 cleave, then shattered into flying shards)
+    const dialR = 236;
+    if (!ex.slashed) {
+      const bloomU = Math.min(1, t / 0.45);
+      const curR = dialR * (0.72 + 0.28 * bloomU);
+      ctx.save();
+      ctx.globalAlpha = bloomU * 0.92;
+
+      const dialGlow = makeSafeRadialGradient(ex.cx, ex.cy, 24, ex.cx, ex.cy, curR * 1.15, [
+        [0, 'rgba(255, 213, 74, 0.18)'],
+        [0.65, 'rgba(255, 48, 92, 0.14)'],
+        [1, 'rgba(80, 0, 24, 0)']
+      ]);
+      ctx.fillStyle = dialGlow || 'rgba(255, 48, 92, 0.12)';
+      ctx.beginPath();
+      ctx.arc(ex.cx, ex.cy, curR * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ornate double bezels & gear teeth notches
+      ctx.strokeStyle = 'rgba(255, 213, 74, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(ex.cx, ex.cy, curR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 56, 100, 0.78)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(ex.cx, ex.cy, curR - 18, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const roman = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let h = 0; h < 12; h++) {
+        const a = -Math.PI / 2 + (h / 12) * Math.PI * 2;
+        const rIn = h === 0 ? curR - 28 : curR - 14;
+        ctx.strokeStyle = h === 0 ? '#ffffff' : 'rgba(255, 213, 74, 0.75)';
+        ctx.lineWidth = h === 0 ? 3.5 : 2;
+        ctx.beginPath();
+        ctx.moveTo(ex.cx + Math.cos(a) * rIn, ex.cy + Math.sin(a) * rIn);
+        ctx.lineTo(ex.cx + Math.cos(a) * curR, ex.cy + Math.sin(a) * curR);
+        ctx.stroke();
+
+        const tx = ex.cx + Math.cos(a) * (curR - 42);
+        const ty = ex.cy + Math.sin(a) * (curR - 42);
+        ctx.fillStyle = h === 0 ? '#fff5cf' : 'rgba(255, 213, 74, 0.78)';
+        ctx.font = h === 0 ? 'bold 24px monospace' : 'bold 14px monospace';
+        ctx.fillText(roman[h], tx, ty);
+      }
+
+      // Slamming 12:00 Clock Hands with spring settle
+      const slamU = Math.min(1, t / 0.28);
+      const handAng = -Math.PI / 2 - (1 - slamU) * 0.55 + (slamU >= 1 ? Math.sin((t - 0.28) * 32) * 0.015 : 0);
+      ctx.strokeStyle = '#ffd54a';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(ex.cx, ex.cy);
+      ctx.lineTo(ex.cx + Math.cos(handAng) * (curR * 0.78), ex.cy + Math.sin(handAng) * (curR * 0.78));
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ff3864';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(ex.cx, ex.cy);
+      ctx.lineTo(ex.cx + Math.cos(handAng) * (curR * 0.48), ex.cy + Math.sin(handAng) * (curR * 0.48));
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(ex.cx, ex.cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      for (const sh of ex.clockShards) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fadeOut * 0.95);
+        ctx.translate(Math.round(sh.x), Math.round(sh.y));
+        ctx.rotate(sh.rot);
+        ctx.fillStyle = sh.color;
+        ctx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h);
+        ctx.restore();
+      }
+    }
+
+    // 3. Acoustic Golden-Crimson Cathedral Bell Shockwave Rings
+    const ringTimes = [0.0, 0.95];
+    for (let rIdx = 0; rIdx < ringTimes.length; rIdx++) {
+      const rt = t - ringTimes[rIdx];
+      if (rt >= 0 && rt < 1.35) {
+        for (let wave = 0; wave < 2; wave++) {
+          const ru = Math.min(1, Math.max(0, rt - wave * 0.14) / 1.15);
+          if (ru <= 0 || ru >= 1) continue;
+          const rr = 60 + ru * 760;
+          ctx.strokeStyle = wave === 0
+            ? `rgba(255, 213, 74, ${((1 - ru) * 0.85).toFixed(2)})`
+            : `rgba(255, 48, 92, ${((1 - ru) * 0.65).toFixed(2)})`;
+          ctx.lineWidth = Math.max(2, (1 - ru) * 9);
+          ctx.beginPath();
+          ctx.arc(ex.cx, ex.cy, rr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 4. Unconditional Pull-to-Center & Locked Player Ship + Binding Cage (before cleave), or Hourglass Dust (after cleave)
+    if (!ex.slashed) {
+      const pullU = Math.min(1, t / 0.34);
+      const pullEase = 1 - Math.pow(1 - pullU, 3);
+      const sx0 = ex.startPx ?? ex.px;
+      const sy0 = ex.startPy ?? ex.py;
+      const visX = t < 0.34 ? sx0 + (ex.cx - sx0) * pullEase : ex.px;
+      const visY = t < 0.34 ? sy0 + (ex.cy - sy0) * pullEase : ex.py;
+
+      // Temporal tether beam + warp afterimages pulling player cleanly into screen center
+      if (t < 0.50 && Math.hypot(ex.cx - sx0, ex.cy - sy0) > 8) {
+        const pullFade = t < 0.34 ? 1 : Math.max(0, 1 - (t - 0.34) / 0.16);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 72, 114, ${(pullFade * 0.72).toFixed(2)})`;
+        ctx.lineWidth = 3 * pullFade;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(sx0), Math.round(sy0));
+        ctx.lineTo(Math.round(visX), Math.round(visY));
+        ctx.stroke();
+
+        for (let gi = 0; gi < 5; gi++) {
+          const frac = gi / 4;
+          const gx = sx0 + (visX - sx0) * frac;
+          const gy = sy0 + (visY - sy0) * frac;
+          const ga = pullFade * (0.14 + frac * 0.32);
+          drawTintedSprite(p.path, gx, gy, p.spec.size, p.scale, Math.PI / 2, gi % 2 === 0 ? '#ff3864' : '#ffd54a', ga);
+        }
+        ctx.restore();
+      }
+
+      if (t < 0.42) {
+        const implR = Math.round(92 * (1 - pullEase * 0.65));
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 213, 74, ${(0.85 * Math.min(1, (0.42 - t) / 0.15)).toFixed(2)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(ex.cx, ex.cy, implR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const cageU = Math.min(1, t / 0.85);
+      const cageR = Math.round(78 - cageU * 26);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 56, 100, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const a = t * 1.4 + (k / 8) * Math.PI * 2;
+        const vx = visX + Math.cos(a) * cageR;
+        const vy = visY + Math.sin(a) * cageR;
+        if (k === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      drawRotatedSprite(p.path, visX, visY, p.spec.size, p.scale, Math.PI / 2, t > 1.35 && Math.floor(t * 24) % 2 === 0);
+
+      // X-scissor targeting cross beams converging on dead-center locked player during Beat 2
+      if (t >= 0.72) {
+        const lockAlpha = Math.min(1, (t - 0.72) / 0.35);
+        for (const sw of [ex.swordA, ex.swordB]) {
+          ctx.save();
+          ctx.translate(Math.round(ex.px), Math.round(ex.py));
+          ctx.rotate(sw.angle);
+          ctx.strokeStyle = `rgba(255, 56, 100, ${(lockAlpha * 0.78).toFixed(2)})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 6]);
+          ctx.beginPath();
+          ctx.moveTo(-780, 0);
+          ctx.lineTo(780, 0);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+      }
+    } else {
+      const vanishT = t - 1.82;
+      if (vanishT < 0.25) {
+        drawTintedSprite(p.path, ex.px, ex.py, p.spec.size, p.scale * (1 + vanishT * 1.4), Math.PI / 2, '#ffffff', (1 - vanishT / 0.25) * 0.9);
+      }
+      for (const du of ex.playerDust) {
+        if (du.life <= 0) continue;
+        ctx.fillStyle = du.color;
+        ctx.globalAlpha = Math.min(1, du.life / 0.8);
+        ctx.fillRect(Math.round(du.x), Math.round(du.y), du.size, du.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 5. Giant Execution Twin Swords + Blazing Judgment Aura Blades
+    const swordAppear = Math.min(1, Math.max(0, (t - 0.45) / 0.35));
+    if (swordAppear > 0.02) {
+      const auraLen = ex.slashed ? 430 : 280 + swordAppear * 90;
+      for (const sw of [ex.swordA, ex.swordB]) {
+        ctx.save();
+        ctx.globalAlpha = swordAppear * (ex.slashed ? Math.max(0.12, fadeOut) : 1);
+        const sx = Math.round(sw.curX);
+        const sy = Math.round(sw.curY);
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(sw.angle);
+        ctx.fillStyle = 'rgba(255, 42, 82, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(auraLen * 0.78, -12);
+        ctx.lineTo(auraLen + 20, 0);
+        ctx.lineTo(auraLen * 0.78, 12);
+        ctx.lineTo(0, 18);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 224, 95, 0.82)';
+        ctx.beginPath();
+        ctx.moveTo(4, -9);
+        ctx.lineTo(auraLen * 0.82, -6);
+        ctx.lineTo(auraLen + 6, 0);
+        ctx.lineTo(auraLen * 0.82, 6);
+        ctx.lineTo(4, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        drawRotatedSprite(sw.path, sx, sy, sw.spec.size, 4.2, sw.angle + Math.PI / 2, ex.slashed && t < 1.98);
+        ctx.restore();
+      }
+    }
+
+    // 6. Beat 3 Full-Screen Blazing X-CROSS Spatial Cleave Tears & Impact Flash
+    if (ex.slashed) {
+      const cutU = Math.min(1, (t - 1.82) / 1.45);
+      const cutFade = Math.max(0, 1 - cutU);
+      const beamHalf = Math.max(2, (1 - Math.min(1, (t - 1.82) / 0.45)) * 28 + cutFade * 10);
+      for (const sw of [ex.swordA, ex.swordB]) {
+        ctx.save();
+        ctx.translate(Math.round(ex.px), Math.round(ex.py));
+        ctx.rotate(sw.angle);
+        ctx.fillStyle = `rgba(255, 36, 76, ${(cutFade * 0.55).toFixed(2)})`;
+        ctx.fillRect(-1500, -beamHalf * 1.45, 3000, beamHalf * 2.9);
+        ctx.fillStyle = `rgba(255, 213, 74, ${(cutFade * 0.78).toFixed(2)})`;
+        ctx.fillRect(-1500, -beamHalf * 0.65, 3000, beamHalf * 1.3);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(cutFade * 0.96).toFixed(2)})`;
+        ctx.fillRect(-1500, -Math.max(2, beamHalf * 0.25), 3000, Math.max(4, beamHalf * 0.5));
+        ctx.restore();
+      }
+      const impactFlash = Math.max(0, 1 - (t - 1.82) / 0.30);
+      if (impactFlash > 0) {
+        ctx.fillStyle = `rgba(255, 240, 244, ${(impactFlash * 0.62).toFixed(2)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // 7. Cinema Letterbox Bars & Execution Typography (Cleanly Seated Inside Top/Bottom Bands)
+    if (barH > 0) {
+      ctx.fillStyle = '#03040a';
+      ctx.fillRect(0, 0, W, barH);
+      ctx.fillRect(0, H - barH, W, barH);
+      ctx.fillStyle = 'rgba(255, 213, 74, 0.72)';
+      ctx.fillRect(0, barH - 2, W, 2);
+      ctx.fillRect(0, H - barH, W, 2);
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, letterIn) * fadeOut;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ex.slashed ? '#ff4872' : '#ffd54a';
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText('XII · 12:00 · MIDNIGHT VERDICT', W / 2, Math.min(36, barH - 18));
+
+      ctx.fillStyle = '#fff3d6';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText(
+        ex.slashed ? 'CHRONOS EXECUTION — 시간의 처형이 집행되었다' : '자정의 종소리가 울린다 — 시침과 분침이 교차한다...',
+        W / 2,
+        Math.max(H - barH + 34, H - 22)
+      );
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function renderTier14BossPhase3AuraBack(boss, cx, cy, haloR) {
+    const p3 = boss?.tier14P3;
+    if (!p3 || p3.phase === 'EXECUTING') return;
+    const hours = Math.min(11, Math.floor(p3.clockHours || 0));
+    const prog = Math.max(0, Math.min(1, (p3.clockHours || 0) / 12));
+    const age = boss.age || 0;
+    const pulse = 0.5 + 0.5 * Math.sin(age * (5.2 + prog * 6.0));
+
+    // Per-hour Ascension Pillar + Double Shockwave + Roman Numeral Burst
+    if (p3.hourPulseTimer > 0) {
+      const pu = Math.max(0, Math.min(1, 1 - p3.hourPulseTimer / 1.35));
+      const fade = 1 - pu;
+      const pCol = p3.hourPulseColor || '#ffd54a';
+      ctx.save();
+      ctx.globalAlpha = fade * 0.55;
+      const pw = Math.round(44 + pu * 48);
+      const pillar = makeSafeLinearGradient(cx - pw / 2, 0, cx + pw / 2, 0, [
+        [0, 'rgba(255,213,74,0)'],
+        [0.5, pCol],
+        [1, 'rgba(255,213,74,0)']
+      ]);
+      ctx.fillStyle = pillar || pCol;
+      ctx.fillRect(cx - pw / 2, 50, pw, CONFIG.CANVAS_HEIGHT - 50);
+
+      ctx.globalAlpha = fade * 0.9;
+      ctx.strokeStyle = pCol;
+      ctx.lineWidth = Math.max(1.6, fade * 5.2);
+      ctx.beginPath();
+      ctx.arc(cx, cy, haloR * 0.72 + pu * 135, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1, fade * 2.6);
+      ctx.beginPath();
+      ctx.arc(cx, cy, haloR * 0.45 + pu * 96, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (p3.hourPulseRoman) {
+        ctx.fillStyle = pCol;
+        ctx.font = 'bold 20px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p3.hourPulseRoman, cx, cy - haloR - 18 - pu * 14);
+      }
+      ctx.restore();
+    }
+
+    if (p3.phase !== 'COMBAT' || (p3.clockHours || 0) <= 0.02) return;
+
+    ctx.save();
+    // 1. Escalating Radial Boss Corona Glow (Hours 1 -> 11)
+    const coronaR = 76 + prog * 72 + pulse * 12;
+    const innerCol = hours >= 9
+      ? `rgba(216, 72, 255, ${(0.24 + prog * 0.22 + pulse * 0.08).toFixed(2)})`
+      : (hours >= 6
+        ? `rgba(255, 52, 94, ${(0.22 + prog * 0.20 + pulse * 0.08).toFixed(2)})`
+        : `rgba(255, 213, 74, ${(0.16 + prog * 0.16 + pulse * 0.06).toFixed(2)})`);
+    const midCol = hours >= 9
+      ? `rgba(255, 38, 92, ${(0.18 + prog * 0.16).toFixed(2)})`
+      : (hours >= 6
+        ? `rgba(255, 138, 48, ${(0.14 + prog * 0.12).toFixed(2)})`
+        : `rgba(255, 168, 48, ${(0.10 + prog * 0.10).toFixed(2)})`);
+    const coronaGrad = makeSafeRadialGradient(cx, cy, 18, cx, cy, coronaR, [
+      [0, innerCol],
+      [0.52, midCol],
+      [1, 'rgba(0, 0, 0, 0)']
+    ]);
+    ctx.fillStyle = coronaGrad || midCol;
+    ctx.beginPath();
+    ctx.arc(cx, cy, coronaR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Hours 1+: Rotating Golden Arcane Seal Ring around Chronos
+    const sealR = 66 + prog * 18;
+    const sealRot = age * (0.85 + prog * 1.45);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(sealRot);
+    ctx.strokeStyle = hours >= 9
+      ? `rgba(255, 112, 210, ${(0.45 + prog * 0.35).toFixed(2)})`
+      : `rgba(255, 213, 74, ${(0.35 + prog * 0.42).toFixed(2)})`;
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([12, 7]);
+    ctx.beginPath();
+    ctx.arc(0, 0, sealR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      ctx.fillStyle = hours >= 6 ? '#ff7598' : '#ffe878';
+      ctx.fillRect(Math.cos(a) * sealR - 2.5, Math.sin(a) * sealR - 2.5, 5, 5);
+    }
+    ctx.restore();
+
+    // 3. Hours 3+: Counter-Rotating Cyan-Gold Astrolabe & 4 Orbiting Diamond Shards
+    if (hours >= 3) {
+      const astroR = 92 + (prog - 0.25) * 18;
+      const astroRot = -age * (1.1 + prog * 1.1);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(astroRot);
+      ctx.strokeStyle = hours >= 6 ? 'rgba(255, 96, 132, 0.56)' : 'rgba(56, 246, 255, 0.52)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, astroR, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let d = 0; d < 4; d++) {
+        const da = (d / 4) * Math.PI * 2;
+        const dx = Math.cos(da) * astroR;
+        const dy = Math.sin(da) * astroR;
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.rotate(da + Math.PI / 4);
+        ctx.fillStyle = hours >= 9 ? '#d88cff' : (hours >= 6 ? '#ffd54a' : '#7bfaff');
+        ctx.fillRect(-4, -4, 8, 8);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // 4. Hours 6+: Twin Blazing Crimson-Gold Chrono Wing-Arcs behind Chronos
+    if (hours >= 6) {
+      const wingAlpha = Math.min(0.88, 0.42 + (hours - 6) * 0.08 + pulse * 0.14);
+      const wingSpan = 96 + (hours - 6) * 8;
+      const flap = Math.sin(age * 4.5) * 0.08;
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cx + 12, cy + dir * 18);
+        ctx.rotate(dir * (1.08 + flap));
+        ctx.fillStyle = hours >= 9
+          ? `rgba(196, 72, 255, ${(wingAlpha * 0.36).toFixed(2)})`
+          : `rgba(255, 48, 88, ${(wingAlpha * 0.34).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.quadraticCurveTo(wingSpan * 0.55, -28 * dir, wingSpan, -4 * dir);
+        ctx.quadraticCurveTo(wingSpan * 0.50, 14 * dir, 0, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = `rgba(255, 224, 102, ${(wingAlpha * 0.82).toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.quadraticCurveTo(wingSpan * 0.56, -22 * dir, wingSpan * 0.94, -3 * dir);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 5. Hours 9+: Midnight Sovereign Triple-Sigil Rings, Echo Pulses & Corona Rays
+    if (hours >= 9) {
+      const sovFactor = Math.min(1, (hours - 8) / 3);
+      for (let eIdx = 0; eIdx < 2; eIdx++) {
+        const echoU = (age * 1.15 + eIdx * 0.5) % 1;
+        const er = 48 + echoU * 112;
+        ctx.strokeStyle = eIdx === 0
+          ? `rgba(208, 108, 255, ${((1 - echoU) * 0.68).toFixed(2)})`
+          : `rgba(255, 56, 100, ${((1 - echoU) * 0.62).toFixed(2)})`;
+        ctx.lineWidth = 2.6 * (1 - echoU * 0.5);
+        ctx.beginPath();
+        ctx.arc(cx, cy, er, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 12-star Midnight Sovereign polygon halo
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(age * 0.95);
+      ctx.strokeStyle = `rgba(255, 213, 74, ${(0.42 + sovFactor * 0.34).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      for (let pIdx = 0; pIdx < 2; pIdx++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.strokeRect(-78, -78, 156, 156);
+      }
+      ctx.restore();
+
+      // Blazing radial corona rays at Hours 10-11
+      if (hours >= 10) {
+        const rayCount = hours >= 11 ? 12 : 8;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(age * 0.55);
+        for (let rIdx = 0; rIdx < rayCount; rIdx++) {
+          const ra = (rIdx / rayCount) * Math.PI * 2;
+          const rLen = 118 + Math.sin(age * 8 + rIdx * 1.3) * 18;
+          ctx.strokeStyle = rIdx % 2 === 0 ? 'rgba(255, 224, 108, 0.42)' : 'rgba(255, 62, 128, 0.38)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ra) * 52, Math.sin(ra) * 52);
+          ctx.lineTo(Math.cos(ra) * rLen, Math.sin(ra) * rLen);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function renderTier14BossPhase3AuraFront(boss) {
+    const p3 = boss?.tier14P3;
+    if (!p3 || p3.phase !== 'COMBAT') return;
+    const hours = Math.min(11, Math.floor(p3.clockHours || 0));
+    if (hours < 6) return;
+
+    const age = boss.age || 0;
+    const step = Math.floor(age * 16);
+    const boltCount = hours >= 11 ? 6 : (hours >= 9 ? 4 : 2);
+
+    ctx.save();
+    // Crackling hull chrono-lightning arcs across Chronos core & gears
+    for (let bi = 0; bi < boltCount; bi++) {
+      const a0 = ((bi / boltCount) * Math.PI * 2) + age * 2.2;
+      const a1 = a0 + 0.85 + Math.sin(step * 1.7 + bi) * 0.35;
+      const r0 = 26 + (bi % 2) * 10;
+      const r1 = 56 + (hours - 6) * 6;
+      ctx.beginPath();
+      ctx.moveTo(boss.x + Math.cos(a0) * r0, boss.y + Math.sin(a0) * r0);
+      for (let s = 1; s <= 4; s++) {
+        const u = s / 4;
+        const a = a0 + (a1 - a0) * u;
+        const r = r0 + (r1 - r0) * u + Math.sin(step * 5.3 + bi * 7 + s * 3.1) * 11;
+        ctx.lineTo(boss.x + Math.cos(a) * r, boss.y + Math.sin(a) * r);
+      }
+      ctx.strokeStyle = hours >= 11 ? 'rgba(255, 245, 214, 0.90)' : (hours >= 9 ? 'rgba(218, 128, 255, 0.85)' : 'rgba(255, 213, 74, 0.82)');
+      ctx.lineWidth = hours >= 9 ? 2.2 : 1.7;
+      ctx.stroke();
+    }
+
+    // Hours 9+: High-voltage energy arcs linking Chronos to continuously rotating Clock-Hand Swords
+    if (hours >= 9 && boss.chronosSwords) {
+      for (const sw of boss.chronosSwords) {
+        if (sw.state !== 'ORBIT') continue;
+        const hub = getTier14SwordHub(sw, sw.angle);
+        ctx.beginPath();
+        ctx.moveTo(boss.x, boss.y);
+        for (let s = 1; s <= 4; s++) {
+          const u = s / 4;
+          const jitter = s < 4 ? Math.sin(step * 4.7 + s * 6.2 + sw.side) * 12 : 0;
+          const nx = -(hub.y - boss.y) / Math.max(1, Math.hypot(hub.x - boss.x, hub.y - boss.y));
+          const ny = (hub.x - boss.x) / Math.max(1, Math.hypot(hub.x - boss.x, hub.y - boss.y));
+          ctx.lineTo(
+            boss.x + (hub.x - boss.x) * u + nx * jitter,
+            boss.y + (hub.y - boss.y) * u + ny * jitter
+          );
+        }
+        ctx.strokeStyle = sw.role === 'HOUR' ? 'rgba(255, 64, 118, 0.78)' : 'rgba(255, 224, 112, 0.78)';
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderTier14Phase3(boss) {
+    const p3 = boss?.tier14P3;
+    if (!p3 || p3.phase === 'EXECUTING') return;
+    const W = CONFIG.CANVAS_WIDTH, H = CONFIG.CANVAS_HEIGHT;
+
+    ctx.save();
+
+    // 1. Hour 9 (IX) Grand Circular Astral Clockwork Domain (replaces normal Chrono Zones!)
+    if (p3.phase === 'COMBAT' && p3.arenaWarpActive) {
+      const cxP = Math.round(CONFIG.PLAYER_MAX_RIGHT_X * 0.5);
+      const cyP = Math.round((50 + H) * 0.5);
+      const bloomU = Math.max(0.01, Math.min(1, p3.warpAppear ?? 1));
+      const bloomEase = 0.22 + 0.78 * (1 - Math.pow(1 - bloomU, 3));
+      const R = Math.round(322 * bloomEase);
+      const t = p3.elapsed || 0;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4.5);
+
+      ctx.save();
+
+      // A. Outer Atmospheric Corona Glow around the circular domain
+      const outerGlow = makeSafeRadialGradient(cxP, cyP, R * 0.72, cxP, cyP, R * 1.15, [
+        [0, 'rgba(182, 76, 255, 0.20)'],
+        [0.65, 'rgba(255, 42, 108, 0.14)'],
+        [1, 'rgba(24, 6, 48, 0)']
+      ]);
+      ctx.fillStyle = outerGlow || 'rgba(182, 76, 255, 0.14)';
+      ctx.beginPath();
+      ctx.arc(cxP, cyP, R * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // B. Translucent Event-Horizon Interior (crisp low-alpha center for bullet clarity, bright violet-gold rim)
+      const innerGrad = makeSafeRadialGradient(cxP, cyP, R * 0.08, cxP, cyP, R, [
+        [0, 'rgba(26, 10, 56, 0.14)'],
+        [0.52, 'rgba(72, 26, 136, 0.16)'],
+        [0.86, `rgba(176, 62, 255, ${(0.24 + pulse * 0.06).toFixed(2)})`],
+        [0.98, `rgba(255, 96, 196, ${(0.34 + pulse * 0.08).toFixed(2)})`],
+        [1, 'rgba(0, 0, 0, 0)']
+      ]);
+      ctx.fillStyle = innerGrad || 'rgba(78, 30, 148, 0.16)';
+      ctx.beginPath();
+      ctx.arc(cxP, cyP, R, 0, Math.PI * 2);
+      ctx.fill();
+
+      // C. Slowly Rotating 12 Alternating Astral Sector Wedges
+      ctx.save();
+      ctx.translate(cxP, cyP);
+      ctx.rotate(t * 0.09);
+      for (let s = 0; s < 12; s += 2) {
+        const a0 = (s / 12) * Math.PI * 2;
+        const a1 = ((s + 1) / 12) * Math.PI * 2;
+        ctx.fillStyle = 'rgba(168, 92, 255, 0.055)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, R * 0.88, a0, a1);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // D. Rotating Mechanical Gear-Tooth Clock Bezel (24 crisp teeth jutting outward)
+      const teethRot = t * 0.18;
+      const toothCount = 24;
+      ctx.fillStyle = 'rgba(208, 128, 255, 0.42)';
+      ctx.strokeStyle = '#ffd54a';
+      ctx.lineWidth = 1.6;
+      for (let ti = 0; ti < toothCount; ti++) {
+        const ta = teethRot + (ti / toothCount) * Math.PI * 2;
+        const halfW = 0.058;
+        const rIn = R - 1;
+        const rOut = R + 10;
+        ctx.beginPath();
+        ctx.moveTo(cxP + Math.cos(ta - halfW) * rIn, cyP + Math.sin(ta - halfW) * rIn);
+        ctx.lineTo(cxP + Math.cos(ta - halfW * 0.65) * rOut, cyP + Math.sin(ta - halfW * 0.65) * rOut);
+        ctx.lineTo(cxP + Math.cos(ta + halfW * 0.65) * rOut, cyP + Math.sin(ta + halfW * 0.65) * rOut);
+        ctx.lineTo(cxP + Math.cos(ta + halfW) * rIn, cyP + Math.sin(ta + halfW) * rIn);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // E. Outer Neon Violet Rim & Bright Gold Inner Bezel + 60 Minute Hairline Ticks
+      ctx.strokeStyle = '#d988ff';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(cxP, cyP, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 213, 74, 0.82)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cxP, cyP, R - 14, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let m = 0; m < 60; m++) {
+        const ma = teethRot * 0.4 + (m / 60) * Math.PI * 2;
+        const major = m % 5 === 0;
+        const rIn = major ? R - 14 : R - 8;
+        ctx.strokeStyle = major ? '#fff2be' : 'rgba(216, 152, 255, 0.55)';
+        ctx.lineWidth = major ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cxP + Math.cos(ma) * rIn, cyP + Math.sin(ma) * rIn);
+        ctx.lineTo(cxP + Math.cos(ma) * (R - 2), cyP + Math.sin(ma) * (R - 2));
+        ctx.stroke();
+      }
+
+      // F. Counter-Rotating Arcane Orbital Ring + 4 Glowing Cardinal Diamonds + 3 Exterior Kinetic Arcs
+      const arcRot = -t * 0.42;
+      ctx.strokeStyle = 'rgba(255, 72, 138, 0.72)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([14, 8]);
+      ctx.beginPath();
+      ctx.arc(cxP, cyP, R - 23, arcRot, arcRot + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let q = 0; q < 4; q++) {
+        const qa = arcRot + (q / 4) * Math.PI * 2;
+        const qx = cxP + Math.cos(qa) * (R - 23);
+        const qy = cyP + Math.sin(qa) * (R - 23);
+        ctx.save();
+        ctx.translate(qx, qy);
+        ctx.rotate(qa + Math.PI / 4);
+        ctx.fillStyle = q % 2 === 0 ? '#ffd54a' : '#ff5692';
+        ctx.fillRect(-4.5, -4.5, 9, 9);
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = 'rgba(255, 224, 138, 0.78)';
+      ctx.lineWidth = 2.6;
+      for (let k = 0; k < 3; k++) {
+        const a0 = t * 0.65 + (k * Math.PI * 2) / 3;
+        ctx.beginPath();
+        ctx.arc(cxP, cyP, R + 18, a0, a0 + 0.55);
+        ctx.stroke();
+      }
+
+      // G. 12 Roman Numerals around R - 38 (with Blazing IX Highlighted at 9 o'clock)
+      const domainRomans = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let h = 0; h < 12; h++) {
+        const ha = -Math.PI / 2 + (h / 12) * Math.PI * 2;
+        const nx = cxP + Math.cos(ha) * (R - 38);
+        const ny = cyP + Math.sin(ha) * (R - 38);
+        if (h === 9) {
+          ctx.fillStyle = 'rgba(196, 92, 255, 0.36)';
+          ctx.beginPath();
+          ctx.arc(nx, ny, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffd54a';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.fillStyle = '#fff5cf';
+          ctx.font = 'bold 16px monospace';
+          ctx.fillText('IX', nx, ny);
+        } else {
+          ctx.fillStyle = h % 3 === 0 ? 'rgba(255, 224, 128, 0.88)' : 'rgba(216, 172, 255, 0.62)';
+          ctx.font = h % 3 === 0 ? 'bold 12px monospace' : 'bold 10px monospace';
+          ctx.fillText(domainRomans[h], nx, ny);
+        }
+      }
+
+      // H. Counter-Rotating Inscribed Sacred Geometry Polygons (Hexagram + Inner Square Astrolabe)
+      for (const poly of [
+        { rad: R * 0.68, sides: 3, rot: t * 0.24, col: 'rgba(198, 132, 255, 0.34)', lw: 1.6 },
+        { rad: R * 0.68, sides: 3, rot: -t * 0.24 + Math.PI / 3, col: 'rgba(255, 213, 74, 0.30)', lw: 1.5 },
+        { rad: R * 0.45, sides: 4, rot: t * 0.42, col: 'rgba(255, 86, 136, 0.36)', lw: 1.6 },
+        { rad: R * 0.45, sides: 4, rot: -t * 0.42 + Math.PI / 4, col: 'rgba(128, 240, 255, 0.26)', lw: 1.3 }
+      ]) {
+        ctx.strokeStyle = poly.col;
+        ctx.lineWidth = poly.lw;
+        ctx.beginPath();
+        for (let v = 0; v < poly.sides; v++) {
+          const va = poly.rot + (v / poly.sides) * Math.PI * 2;
+          const vx = cxP + Math.cos(va) * poly.rad;
+          const vy = cyP + Math.sin(va) * poly.rad;
+          if (v === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // I. 3 Staggered Inward-Contracting Temporal Drag Wave Rings (visually shows player slowdown!)
+      for (let wi = 0; wi < 3; wi++) {
+        const wPhase = (1 - ((t * 0.48 + wi / 3) % 1));
+        const wr = R * (0.20 + wPhase * 0.75);
+        const wAlpha = Math.sin(wPhase * Math.PI) * 0.48;
+        ctx.strokeStyle = wi % 2 === 0
+          ? `rgba(206, 136, 255, ${wAlpha.toFixed(2)})`
+          : `rgba(255, 213, 74, ${(wAlpha * 0.85).toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(cxP, cyP, wr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // J. 16 Orbiting Chrono-Motes along the Circular Perimeter
+      for (let mi = 0; mi < 16; mi++) {
+        const ma = t * (mi % 2 === 0 ? 0.55 : -0.38) + (mi / 16) * Math.PI * 2;
+        const mr = R * (mi % 3 === 0 ? 1.03 : 0.88 + 0.04 * Math.sin(t * 3 + mi));
+        ctx.fillStyle = mi % 3 === 0 ? '#ffd54a' : (mi % 3 === 1 ? '#e2a6ff' : '#ff5692');
+        ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t * 5 + mi);
+        ctx.fillRect(Math.round(cxP + Math.cos(ma) * mr - 2), Math.round(cyP + Math.sin(ma) * mr - 2), 4, 4);
+      }
+      ctx.globalAlpha = 1;
+
+      // K. Central Astrolabe Core with Faint Synchronized Clock Shadow Hands
+      const coreR = Math.max(18, R * 0.18);
+      ctx.strokeStyle = 'rgba(255, 213, 74, 0.52)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cxP, cyP, coreR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 72, 138, 0.42)';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(cxP, cyP);
+      ctx.lineTo(cxP + Math.cos(p3.hourAngle) * (R * 0.30), cyP + Math.sin(p3.hourAngle) * (R * 0.30));
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(218, 166, 255, 0.48)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(cxP, cyP);
+      ctx.lineTo(cxP + Math.cos(p3.minuteAngle) * (R * 0.52), cyP + Math.sin(p3.minuteAngle) * (R * 0.52));
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 232, 175, 0.62)';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('IX · TIME WARP', cxP, cyP + coreR + 14);
+
+      if (bloomU < 0.99) {
+        ctx.strokeStyle = `rgba(255, 224, 128, ${((1 - bloomU) * 0.85).toFixed(2)})`;
+        ctx.lineWidth = (1 - bloomU) * 7 + 1;
+        ctx.beginPath();
+        ctx.arc(cxP, cyP, R + bloomU * 48, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // L. Crisp Bottom-Left Domain Indicator Badge
+      ctx.fillStyle = 'rgba(18, 10, 36, 0.86)';
+      ctx.fillRect(16, H - 40, 444, 24);
+      ctx.strokeStyle = '#c58eff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(16, H - 40, 444, 24);
+      ctx.fillStyle = '#f0d8ff';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('IX · GRAND TIME DOMAIN · 아군 감속 x0.64 / 보스·탄막 가속 x1.35', 26, H - 24);
+    }
+
+    // 2. Luminous 12-Hour Doomsday Clock Halo behind Chronos on right flank
+    const cx = Math.round(boss.x);
+    const cy = Math.round(boss.y);
+    const haloR = 138;
+    const isRevive = p3.phase === 'REVIVING';
+    const aura = makeSafeRadialGradient(cx, cy, 20, cx, cy, haloR + 28, [
+      [0, isRevive ? 'rgba(255, 213, 74, 0.28)' : 'rgba(255, 48, 92, 0.20)'],
+      [0.65, isRevive ? 'rgba(255, 96, 56, 0.14)' : 'rgba(255, 213, 74, 0.12)'],
+      [1, 'rgba(60, 0, 20, 0)']
+    ]);
+    ctx.fillStyle = aura || 'rgba(255, 213, 74, 0.10)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, haloR + 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer & inner bezels
+    ctx.strokeStyle = isRevive ? 'rgba(255, 224, 110, 0.85)' : 'rgba(255, 213, 74, 0.62)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 56, 100, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, haloR - 14, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Hour progress sweep arc toward midnight
+    if (!isRevive && p3.clockHours > 0) {
+      ctx.strokeStyle = p3.clockHours >= 9 ? 'rgba(255, 48, 92, 0.88)' : 'rgba(255, 213, 74, 0.82)';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, haloR + 5, -Math.PI / 2, p3.hourAngle);
+      ctx.stroke();
+    }
+
+    // 12 tick marks + cardinal numerals
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const cardinals = { 0: 'XII', 3: 'III', 6: 'VI', 9: 'IX' };
+    for (let h = 0; h < 12; h++) {
+      const a = -Math.PI / 2 + (h / 12) * Math.PI * 2;
+      const major = h % 3 === 0;
+      const rIn = major ? haloR - 14 : haloR - 7;
+      ctx.strokeStyle = major ? '#fff2be' : 'rgba(255, 213, 74, 0.55)';
+      ctx.lineWidth = major ? 2.4 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+      ctx.lineTo(cx + Math.cos(a) * haloR, cy + Math.sin(a) * haloR);
+      ctx.stroke();
+      if (cardinals[h]) {
+        ctx.fillStyle = h === 0 ? '#ffffff' : 'rgba(255, 224, 128, 0.85)';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(cardinals[h], cx + Math.cos(a) * (haloR - 25), cy + Math.sin(a) * (haloR - 25));
+      }
+    }
+
+    // Subtle translucent clock-hand guide rays behind the real rotating Sword sprites
+    ctx.strokeStyle = 'rgba(255, 72, 114, 0.38)';
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(p3.hourAngle) * (haloR * 0.82), cy + Math.sin(p3.hourAngle) * (haloR * 0.82));
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 213, 74, 0.42)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(p3.minuteAngle) * (haloR * 0.94), cy + Math.sin(p3.minuteAngle) * (haloR * 0.94));
+    ctx.stroke();
+
+    // 3. Escalating Per-Hour Boss Aura & Hour Ascension FX behind Chronos
+    renderTier14BossPhase3AuraBack(boss, cx, cy, haloR);
+
+    // During REVIVING, highlight converging energy rings around Chronos
+    if (isRevive) {
+      const ru = Math.min(1, p3.reviveElapsed / Math.max(0.01, p3.reviveDuration));
+      ctx.strokeStyle = 'rgba(255, 224, 95, 0.72)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(24, 155 * (1 - ru * 0.75)), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function updateTier14Boss(boss, dt) {
+    const stopped = state.chronoTimeStop?.phase === 'ACTIVE';
+    const bulletRewindActive = state.chronoRewind?.mode === 'BULLET_REWIND';
+    const p3 = boss.tier14P3;
+
+    if (p3?.phase === 'REVIVING') {
+      updateTier14Phase3Revival(boss, dt);
+      return;
+    }
+    if (p3?.phase === 'EXECUTING') {
+      return;
+    }
+    if (p3?.phase === 'COMBAT') {
+      if (updateTier14Phase3Clock(boss, dt)) return;
+    }
+
+    const p3Mult = getTier14Phase3Multipliers(boss);
+
+    if (boss.rewindJerkTimer > 0) {
+      boss.rewindJerkTimer = Math.max(0, boss.rewindJerkTimer - dt);
+    }
+    boss.p2EdgeFade = bulletRewindActive
+      ? Math.min(1, (boss.p2EdgeFade || 0) + dt * 3.0)
+      : Math.max(0, (boss.p2EdgeFade || 0) - dt * 2.4);
+
+    if (!stopped) {
+      let spinRate = bulletRewindActive
+        ? -6.2 * p3Mult.gearSpinMult
+        : (boss.phase2Triggered ? -3.4 * p3Mult.gearSpinMult : (boss.gearSpeed || 2.1));
+      if (boss.rewindJerkTimer > 0) spinRate = -14.0;
+      boss.gearPhase = (boss.gearPhase || 0) + spinRate * dt;
+    }
+
+    updateTier14Swords(boss, dt);
+
+    if (stopped) return;
+
+    // Hover inside right 1/3 (accelerated by Phase 3 Hour buffs)
+    boss.phaseX += dt * 0.72 * p3Mult.bossMoveMult;
+    boss.phaseY += dt * 0.58 * p3Mult.bossMoveMult;
+    boss.x = boss.homeX + Math.sin(boss.phaseX) * 32;
+    boss.y = boss.homeY + Math.sin(boss.phaseY) * 145;
+    enforceRightThirdBound(boss);
+
+    if (boss.hp > 0 && !boss.phase2Triggered) {
+      checkAndTriggerBossPhase2(boss);
+    }
+
+    // Strictly do NOT fire new forward bullets while Bullet Rewind is active
+    if (!bulletRewindActive) {
+      boss.attackTimer -= dt;
+      if (boss.attackTimer <= 0) {
+        fireTier14BossPattern(boss);
+        boss.attackTimer = (boss.phase2Triggered ? 1.42 : 1.78) / p3Mult.bossAttackRateMult;
+      }
+    }
+
+    if (!p3Mult.arenaWarpActive) {
+      boss.zoneCooldown -= dt;
+      if (boss.zoneCooldown <= 0) {
+        spawnRandomBossChronoZones(boss, p3Mult.zoneCount);
+        boss.zoneCooldown = 10.0;
+      }
+    }
+
+    boss.swordCooldown -= dt;
+    if (boss.swordCooldown <= 0) {
+      if (p3?.phase === 'COMBAT') {
+        const bothOrbiting = !boss.chronosSwords || boss.chronosSwords.every(sw => sw.state === 'ORBIT');
+        if (bothOrbiting) {
+          const mode = boss.nextSwordMode || 'SLASH';
+          boss.nextSwordMode = mode === 'SLASH' ? 'DASH' : 'SLASH';
+          if (mode === 'SLASH') {
+            triggerTier14SwordSlash(boss);
+          } else {
+            triggerTier14SwordThrust(boss);
+          }
+          boss.swordCooldown = 5.8 / Math.min(1.35, p3Mult.swordCooldownMult);
+        } else {
+          boss.swordCooldown = 0.6;
+        }
+      } else {
+        const mode = boss.nextSwordMode || 'SLASH';
+        boss.nextSwordMode = mode === 'SLASH' ? 'DASH' : 'SLASH';
+        if (mode === 'SLASH') {
+          triggerTier14SwordSlash(boss);
+        } else {
+          triggerTier14SwordThrust(boss);
+        }
+        // In Phase 2, second sword frequently follows up with the complementary strike!
+        if (boss.phase2Triggered && Math.random() < 0.45) {
+          if (mode === 'SLASH') triggerTier14SwordThrust(boss);
+          else triggerTier14SwordSlash(boss);
+        }
+        boss.swordCooldown = (boss.phase2Triggered ? 3.4 : 4.4) / p3Mult.swordCooldownMult;
+      }
+    }
+
+    if (boss.phase2Triggered && boss.phase2Active && !state.chronoRewind && !state.chronoRewindFx) {
+      boss.rewindCooldown -= dt;
+      if (boss.rewindCooldown <= 0) {
+        if ((boss.p2RewindNext || 'BULLET') === 'BULLET') {
+          startTier14BulletRewind(boss);
+          boss.p2RewindNext = 'SNAP';
+          boss.rewindCooldown = p3Mult.rewindBuffed ? 4.0 : 5.8;
+        } else {
+          startTier14Rewind(boss);
+          boss.p2RewindNext = 'BULLET';
+          boss.rewindCooldown = p3Mult.rewindBuffed ? 4.4 : 6.2;
+        }
+      }
+    }
+  }
+
+  // ============================================================================
   // 12. CONTINUOUS COLLISION DETECTION HELPERS
   // ============================================================================
   function distSqPointToSegment(px, py, ax, ay, bx, by) {
@@ -7539,6 +11500,10 @@
       updateSingularityDeath(dt);
       return;
     }
+    if (state.chronosExecution) {
+      updateChronosExecution(dt);
+      return;
+    }
     if (state.supernovaWhiteout) {
       state.supernovaWhiteout.elapsed += dt;
       if (state.supernovaWhiteout.elapsed >= state.supernovaWhiteout.duration) {
@@ -7548,9 +11513,17 @@
     if(state.errorHandDemo)state.errorHandDemo.age+=dt;
     updateErrorEffects(dt);
     advancePlayerSkills(dt);
+    updateChronosTimeStop(dt);
+    updateChronosRewind(dt);
+    updateChronoRewindFx(dt);
+    const chronoStopped = state.chronoTimeStop?.phase === 'ACTIVE';
+    const chronoRewinding = state.chronoRewind?.phase === 'ACTIVE';
 
-    // 1. Scroll background continuously right-to-left, wrapping at 43,440px
-    state.bgScrollX = (state.bgScrollX + CONFIG.BG_SCROLL_SPEED * dt) % CONFIG.BG_TOTAL_WIDTH;
+    // 1. Scroll background continuously right-to-left (freezes in Time Stop, reverses in Time Rewind)
+    if (!chronoStopped) {
+      const bgDir = chronoRewinding ? -1.4 : 1.0;
+      state.bgScrollX = ((state.bgScrollX + CONFIG.BG_SCROLL_SPEED * bgDir * dt) % CONFIG.BG_TOTAL_WIDTH + CONFIG.BG_TOTAL_WIDTH) % CONFIG.BG_TOTAL_WIDTH;
+    }
 
     // 2. Update Player
     const p = state.player;
@@ -7581,7 +11554,7 @@
       const baseSpeed = (keys.has('ShiftLeft') || keys.has('ShiftRight'))
         ? CONFIG.PLAYER_FOCUS_SPEED
         : CONFIG.PLAYER_SPEED;
-      const speed = baseSpeed * p.speedMultiplier;
+      const speed = baseSpeed * p.speedMultiplier * getChronoZonePlayerSpeedMult(p.x, p.y) * getTier14ArenaWarpPlayerMult(p.x);
 
       p.x += mx * speed * moveTime;
       p.y += my * speed * moveTime;
@@ -7604,7 +11577,7 @@
     }
 
     // 3. Wave Timer & Phase Progression
-    if (state.phase === 'WAVE') {
+    if (state.phase === 'WAVE' && !chronoStopped) {
       state.tierWaveElapsed += dt;
       if (state.tierWaveElapsed >= state.waveDuration) {
         state.tierWaveElapsed = state.waveDuration;
@@ -7615,20 +11588,20 @@
         state.cumulativeWaveTime = (getStageNumber(state.currentTier) - 1) * CONFIG.WAVE_DURATION + progressRatio * CONFIG.WAVE_DURATION;
 
         state.enemySpawnTimer -= dt;
-        const maxConcurrent = state.currentTier === 13 ? 8 : 2 * (3 + Math.floor(state.currentTier / 3)); // Tier 13 balanced cap: 8, other tiers: 6..10
+        const maxConcurrent = (state.currentTier === 13 || state.currentTier === 14) ? 8 : 2 * (3 + Math.floor(state.currentTier / 3)); // Tier 13/14 balanced cap: 8, other tiers: 6..10
         if (state.currentTier!==11 && state.enemySpawnTimer <= 0 && state.enemies.filter((e) => !e.retreating).length < maxConcurrent) {
           spawnWaveEnemy(state.currentTier);
-          state.enemySpawnTimer = state.currentTier === 13
+          state.enemySpawnTimer = (state.currentTier === 13 || state.currentTier === 14)
             ? 0.95 * (0.85 + Math.random() * 0.35)
             : 0.5 * (1.65 - state.currentTier * 0.06) * (0.85 + Math.random() * 0.35);
         }
       }
     }
 
-    // 4. Time-based Meteor Spawning (paused during Tier 08 Ultimate, Phase 2, & Phase 3, and Tier 13 Singularity Boss)
+    // 4. Time-based Meteor Spawning (paused during Tier 08 Ultimate/P2/P3, Tier 13 Singularity, and Tier 14 Chronos Boss)
     const isTier8Ult = state.boss && state.boss.tier === 8 &&
       (state.boss.laserMode === 'ULTIMATE' || state.boss.phase2Active || state.boss.tier8P3);
-    if (!isTier8Ult && !state.boss?.errorP3 && state.boss?.tier !== 13) {
+    if (!chronoStopped && !isTier8Ult && !state.boss?.errorP3 && state.boss?.tier !== 13 && state.boss?.tier !== 14) {
       state.meteorSpawnTimer -= dt;
       if (state.meteorSpawnTimer <= 0) {
         scheduleMeteorWarning();
@@ -7694,9 +11667,13 @@
     // 6. Update Regular Enemies
     for (let i = state.enemies.length - 1; i >= 0; i--) {
       const e = state.enemies[i];
-      e.age += dt;
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
       if (e.shieldFlash > 0) e.shieldFlash = Math.max(0, e.shieldFlash - dt);
+      if (chronoStopped) continue;
+      e.age += dt;
+      if (e.tier === 14) {
+        e.gearPhase = (e.gearPhase || 0) + (chronoRewinding ? -3.6 : (e.gearSpeed ?? 2.2)) * dt;
+      }
 
       if (e.isTier8Phase2Raider) {
         const boss=state.boss;
@@ -7997,13 +11974,41 @@
     updateElectricSweeps(dt);
     updateEmpWaves(dt);
     updateMicroBlackHoles(dt);
+    updateChronoZones(dt);
+    updateChronoEchoBombs(dt);
 
     // 13. Update Enemy Bullets & Player Collision
     for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
       const eb = state.enemyBullets[i];
-      eb.age = (eb.age || 0) + dt;
-      eb.x += eb.vx * dt;
-      eb.y += eb.vy * dt;
+      if (eb.rewindFlash > 0) eb.rewindFlash = Math.max(0, eb.rewindFlash - dt);
+      if (!chronoStopped) {
+        eb.age = (eb.age || 0) + dt;
+        if (eb.spinSpeed) {
+          eb.spinAngle = (eb.spinAngle || 0) + (chronoRewinding ? -Math.abs(eb.spinSpeed) * 1.25 : eb.spinSpeed) * dt;
+        }
+        if (eb.hitchDelay > 0) {
+          eb.hitchDelay -= dt;
+          if (eb.hitchDelay <= 0) {
+            eb.preHitchVx = eb.vx;
+            eb.preHitchVy = eb.vy;
+            eb.vx = 0;
+            eb.vy = 0;
+            eb.hitched = true;
+          }
+        } else if (eb.hitched && eb.hitchDuration > 0) {
+          eb.hitchDuration -= dt;
+          if (eb.hitchDuration <= 0) {
+            const mult = eb.postHitchSpeedMult || 1.48;
+            eb.vx = (eb.preHitchVx ?? eb.vx) * mult;
+            eb.vy = (eb.preHitchVy ?? eb.vy) * mult;
+            eb.hitched = false;
+            spawnExplosion(eb.x, eb.y, '#38f6ff', 4);
+          }
+        }
+        const zMult = (eb.rewinding ? 1.0 : getChronoZoneBulletSpeedMult(eb.x, eb.y)) * getTier14ArenaWarpEnemyBulletMult();
+        eb.x += eb.vx * zMult * dt;
+        eb.y += eb.vy * zMult * dt;
+      }
 
       if (p && p.hp > 0 && eb.gravityPullRadius > 0 && eb.gravityPullStrength > 0) {
         const dx = eb.x - p.x;
@@ -8027,8 +12032,20 @@
         eb.y < -50 ||
         eb.y > CONFIG.CANVAS_HEIGHT + 50
       ) {
+        if (!eb.rewinding && eb.isTier14 && eb.x < CONFIG.CANVAS_WIDTH) {
+          state.chronoRewindBuffer.push({
+            x: Math.max(10, Math.min(CONFIG.CANVAS_WIDTH - 10, eb.x)),
+            y: Math.max(70, Math.min(CONFIG.CANVAS_HEIGHT - 20, eb.y)),
+            speed: Math.hypot(eb.vx, eb.vy)
+          });
+          if (state.chronoRewindBuffer.length > 18) state.chronoRewindBuffer.shift();
+        }
         state.enemyBullets.splice(i, 1);
       }
+    }
+
+    if (!chronoStopped && state.boss?.tier === 14 && !state.boss.entering) {
+      recordChronoTimelineSnapshot(dt);
     }
 
     updateSupplies(dt);
@@ -8058,7 +12075,9 @@
 
     boss.prevX = boss.x;
     boss.prevY = boss.y;
-    boss.age += dt;
+    if (!(boss.tier === 14 && state.chronoTimeStop?.phase === 'ACTIVE')) {
+      boss.age += dt;
+    }
     boss.p2FlashTimer = Math.max(0, (boss.p2FlashTimer || 0) - dt);
     if (boss.hitFlash > 0) boss.hitFlash = Math.max(0, boss.hitFlash - dt);
 
@@ -8107,6 +12126,7 @@
 
     if(boss.kind==='TIER_BOSS' && boss.tier===12) {updateErrorBoss(boss,dt);return;}
     if(boss.kind==='TIER_BOSS' && boss.tier===13) {updateTier13Boss(boss,dt);return;}
+    if(boss.kind==='TIER_BOSS' && boss.tier===14) {updateTier14Boss(boss,dt);return;}
 
     if(boss.kind==='TIER_BOSS' && boss.tier===10) {
       boss.empFlashTimer=Math.max(0,(boss.empFlashTimer || 0)-dt);
@@ -8795,6 +12815,7 @@
     if(boss.kind==='CHAIN_BOSS' && !boss.combat)return false;
     if(boss.tier===12 && (boss.errorP3 || boss.errorBlink?.phase==='SHIFT'))return false;
     if (boss.tier === 13 && boss.tier13P3) return false;
+    if (boss.tier === 14 && boss.tier14P3 && boss.tier14P3.phase !== 'COMBAT') return false;
     if (['OFFSCREEN','P2_WARN','P2_WAIT'].includes(boss.dashState)) return false;
     if (boss.tier===8 && (boss.phase2Active || (boss.tier8P3 && !boss.tier8P3Complete))) return false;
     if (boss.tier===7 && boss.phase2Triggered && !state.lasers.some(l=>l.id===boss.p2ActiveBeamId && l.stage===3)) return false;
@@ -8893,6 +12914,10 @@
 
   function updatePlayerSkillUI() {
     const p=state.player;
+    const skillsGroup = document.getElementById('player-skills');
+    if (skillsGroup) {
+      skillsGroup.style.display = state.chronosExecution ? 'none' : '';
+    }
     const labels={laser:'관통 레이저',heal:'응급 회복',shield:'방어막'};
     for(const [id,label] of Object.entries(labels)) {
       const skill=p?.skills[id], button=document.getElementById(`skill-${id}`);
@@ -9076,12 +13101,32 @@
       if(!boss.tier13P3)enterTier13Phase3(boss);
       return;
     }
+    if(boss.tier===14 && !boss.tier14P3Complete) {
+      if(!boss.tier14P3) {
+        enterTier14Phase3(boss);
+        return;
+      }
+      if(boss.tier14P3.phase!=='COMBAT') {
+        boss.hp = Math.max(1, boss.hp);
+        return;
+      }
+      boss.tier14P3Complete = true;
+      boss.tier14P3 = null;
+    }
+    if(boss.tier===14) {
+      for (const sw of boss.chronosSwords || []) {
+        sw.state = 'SHATTERED';
+        sw.auraProgress = 0;
+        spawnExplosion(sw.x, sw.y, '#ffd54a', 18);
+      }
+      spawnExplosion(boss.x, boss.y, '#ff3864', 28);
+    }
     boss.defeatedHandled = true;
 
-    // Fleet Boss (tier 8), Error Boss (tier 12), and Singularity Boss (tier 13) heal 2 HP; other bosses heal 1 HP.
+    // Fleet Boss (tier 8), Error Boss (tier 12), Singularity Boss (tier 13), and Chronos Boss (tier 14) heal 2 HP; other bosses heal 1 HP.
     if (state.player && state.player.hp > 0) {
       const p = state.player;
-      const healAmount = (boss.tier === 8 || boss.tier === 12 || boss.tier === 13) ? 2 : 1;
+      const healAmount = (boss.tier === 8 || boss.tier === 12 || boss.tier === 13 || boss.tier === 14) ? 2 : 1;
       const healed = Math.min(healAmount, p.maxHp - p.hp);
       p.hp += healed;
       if (healed) state.floatingTexts.push({ text: `+${healed} HP`, x: p.x, y: p.y - 36,
@@ -9889,6 +13934,9 @@
 
     // 1. Streaming Space_Unique Background
     renderBackground();
+    if (state.boss?.tier === 14 && (state.boss.p2EdgeFade || 0) > 0.01) {
+      renderTier14Phase2EdgeGears(state.boss);
+    }
     renderSpawnSectorBoundary();
     if(state.errorHandDemo && window.ErrorHands)window.ErrorHands.renderEmergence(ctx,assets.images,{time:state.errorHandDemo.age,width:CONFIG.CANVAS_WIDTH,height:CONFIG.CANVAS_HEIGHT});
     if (finalBoss && !finalBoss.dyingTimer) renderFinalBossPresence(finalBoss);
@@ -9927,6 +13975,15 @@
     }
     if (state.boss && state.boss.tier === 13 && state.boss.tier13P3) {
       renderTier13Phase3(state.boss);
+    }
+    if (state.chronoZones.length > 0) {
+      renderChronoZones();
+    }
+    if (state.boss && state.boss.tier === 14 && state.boss.tier14P3) {
+      renderTier14Phase3(state.boss);
+    }
+    if (state.chronoEchoBombs.length > 0) {
+      renderChronoEchoBombs();
     }
     if (state.microBlackHoles.length > 0) {
       renderMicroBlackHoles();
@@ -10026,16 +14083,21 @@
       const movingSpecial = ['FLYBY', 'DASH', 'SUICIDE_APPROACH'].includes(e.specialState);
       const rotation = e.miniRailgun ? (e.rotation ?? -Math.PI / 2) : (movingSpecial ? e.specialAngle + Math.PI / 2 : (e.rotation ?? -Math.PI / 2));
       if(e.glitch)renderErrorSpriteFringe(e.path,e.x,e.y,e.spec.size,e.scale,rotation,true);
-      drawRotatedSprite(e.path, e.x, e.y, e.spec.size, e.scale, rotation,
-        e.hitFlash > 0 || (e.specialState === 'SUICIDE_ARM' && Math.floor(e.specialTimer * 16) % 2 === 0));
+      const enemyFlash = e.hitFlash > 0 || (e.specialState === 'SUICIDE_ARM' && Math.floor(e.specialTimer * 16) % 2 === 0);
+      if (e.tier === 14) {
+        renderChronosClockworkShip(e, rotation, enemyFlash);
+      } else {
+        drawRotatedSprite(e.path, e.x, e.y, e.spec.size, e.scale, rotation, enemyFlash);
+      }
       if (e.miniRailgun) renderEnemyMiniRailgun(e);
       if (e.tier === 13) renderTier13MinionAttackFx(e);
+      if (e.tier === 14) renderTier14MinionAttackFx(e);
       if(e.glitch)renderErrorEnemyArtifacts(e,rotation);
       if (e.isTier8Phase2Raider && e.isWeakRaider) {
         ctx.save(); ctx.fillStyle='#ffe366'; ctx.font='bold 12px monospace'; ctx.textAlign='center';
         ctx.fillText('Lv1',Math.round(e.x),Math.round(e.y-32)); ctx.restore();
       }
-      if (!e.entering && !e.retreating && !e.isTier8Phase2Raider && e.tier !== 13 && e.fireCooldown < 0.32) {
+      if (!e.entering && !e.retreating && !e.isTier8Phase2Raider && e.tier !== 13 && e.tier !== 14 && e.fireCooldown < 0.32) {
         const muzzles = getWorldMuzzles(e.x, e.y, e.spec, false, e.scale);
         ctx.save();
         ctx.fillStyle = '#ffe366';
@@ -10104,6 +14166,9 @@
             renderTier13BossCoreGlare(b);
             renderTier13BerserkLightning(b);
           }
+        } else if (b.tier === 14) {
+          renderChronosClockworkShip(b, b.rotation ?? -Math.PI / 2, b.hitFlash > 0);
+          if (b.tier14P3) renderTier14BossPhase3AuraFront(b);
         } else {
           drawRotatedSprite(
             b.path,
@@ -10125,6 +14190,9 @@
       }
       if (b.tier === 13 && b.gravityRailgun) {
         renderTier13GravityRailgun(b);
+      }
+      if (b.tier === 14) {
+        renderTier14Swords(b);
       }
 
       if (b.tier===8 && b.phase2Active) {
@@ -10198,8 +14266,9 @@
       ctx.restore();
     }
 
-    // 13. Render Player (captured player is layered inside the gripping hand; singularityDeath animates suck-in/blast).
-    if (state.player && !state.boss?.errorP3?.capture && !state.singularityDeath) {
+    // 13. Render Chronos Rewind Anchor Ghost & Player
+    renderChronoRewindGhost();
+    if (state.player && !state.boss?.errorP3?.capture && !state.singularityDeath && !state.chronosExecution) {
       const p = state.player;
       if(p.skills.shield.remaining>0) {
         const bounds=getRotatedBounds(p.x,p.y,p.spec,true,p.scale);
@@ -10219,6 +14288,16 @@
         ctx.restore();
       }
       const blinkSkip = p.invulnTimer > 0 && Math.floor(p.invulnTimer * 16) % 2 === 1;
+      const pZoneMult = getChronoZonePlayerSpeedMult(p.x, p.y);
+      if (pZoneMult !== 1) {
+        ctx.save();
+        ctx.strokeStyle = pZoneMult < 1 ? '#38f6ff' : '#ffd54a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(Math.round(p.x), Math.round(p.y), 28, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if(p.corruptionRemaining>0) {renderErrorSpriteFringe(p.path,p.x,p.y,p.spec.size,p.scale,Math.PI/2,true);renderErrorEnemyArtifacts({...p,errorVariant:25,phaseOffset:0},Math.PI/2);}
       if (!blinkSkip) {
         drawRotatedSprite(p.path, p.x, p.y, p.spec.size, p.scale, Math.PI / 2, p.hitFlashTimer > 0);
@@ -10257,8 +14336,21 @@
       }
       if (eb.sheetPath) {
         const [sw, sh] = eb.sheetSize || [9, 9];
-        const rot = eb.sheetPath.includes('Crescent') ? eb.angle : (eb.age || 0) * 3.8;
-        const drawn = drawSpriteSheetFrame(eb.sheetPath, (eb.age || 0) * (eb.sheetFps || 12), sw, sh, eb.x, eb.y, eb.scale || CONFIG.BULLET_SCALE, rot);
+        const directional = eb.sheetPath.includes('Crescent') || eb.sheetPath.includes('Needle') || eb.sheetPath.includes('Arrow');
+        const rot = directional
+          ? eb.angle
+          : (eb.spinAngle !== undefined ? eb.spinAngle : (eb.age || 0) * 3.8);
+        if (eb.rewinding || eb.rewindFlash > 0) {
+          const rf = eb.rewindFlash > 0 ? Math.min(1, eb.rewindFlash / 0.48) : 0.48;
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 56, 100, ${(0.55 + rf * 0.4).toFixed(2)})`;
+          ctx.lineWidth = 1.6 + rf * 1.4;
+          ctx.beginPath();
+          ctx.arc(Math.round(eb.x), Math.round(eb.y), Math.max(sw, sh) * (1.35 + (1 - rf) * 0.65), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        const drawn = drawSpriteSheetFrame(eb.sheetPath, Math.abs(eb.age || 0) * (eb.sheetFps || 12), sw, sh, eb.x, eb.y, eb.scale || CONFIG.BULLET_SCALE, rot);
         if (drawn) continue;
       }
       const rot = eb.shape === 'Needle' ? eb.angle : 0;
@@ -10311,12 +14403,19 @@
     renderErrorBossMechanics();
     renderEmpScreenEffect();
     renderErrorScreenEffect();
+    if (state.chronoArrows.length > 0) renderChronoArrows();
+    renderChronosScreenEffect();
     ctx.restore(); // Camera vibration never moves health, timer, or boss bar.
 
     // 16. Render Pixel UI (Top-left Player HP, Top-center Timer, Top-center 64x32 Boss Health Bar)
-    renderPixelUI();
-    renderErrorCorruptionHUD();
-    renderSupernovaWhiteout();
+    if (state.chronosExecution) {
+      updatePlayerSkillUI();
+      renderChronosExecution();
+    } else {
+      renderPixelUI();
+      renderErrorCorruptionHUD();
+      renderSupernovaWhiteout();
+    }
   }
 
   function renderSupernovaWhiteout() {
@@ -11280,6 +15379,7 @@
       }
 
       const p3State = state.boss.tier === 8 ? state.boss.tier8P3 : (state.boss.tier === 13 ? state.boss.tier13P3 : null);
+      const t14P3 = state.boss.tier === 14 ? state.boss.tier14P3 : null;
       const ratio = p3State
         ? Math.max(0, Math.min(1, p3State.remaining / p3State.duration))
         : Math.max(0, Math.min(1, health.hp / health.maxHp));
@@ -11313,7 +15413,72 @@
       if (frameImg) {
         ctx.drawImage(frameImg, barX, barY, barW, barH);
       }
-      if (isSurvivalP3) {
+      if (t14P3) {
+        ctx.save();
+        if (t14P3.phase === 'REVIVING') {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffd54a';
+          ctx.font = 'bold 13px monospace';
+          ctx.fillText(`REVIVING · ${Math.ceil(health.hp)} / ${health.maxHp}`, barX + barW / 2, barY + barH - 6);
+        } else {
+          const totalMins = Math.min(720, Math.floor(t14P3.clockHours * 60 + 1e-6));
+          const hh = Math.floor(totalMins / 60);
+          const mm = totalMins % 60;
+          const clockStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} / 12:00`;
+          const boxX = barX + 10;
+          const boxY = barY + barH - 22;
+          const boxW = barW - 20;
+          const boxH = 38;
+          ctx.fillStyle = 'rgba(8, 10, 22, 0.84)';
+          ctx.fillRect(boxX, boxY, boxW, boxH);
+          ctx.strokeStyle = t14P3.clockHours >= 9 ? '#ff4872' : '#ffd54a';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+          // Mini analog clock dial showing real-time Hour & Minute rotation
+          const dialX = boxX + 20;
+          const dialY = boxY + 12;
+          ctx.strokeStyle = '#ffd54a';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(dialX, dialY, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ff4872';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(dialX, dialY);
+          ctx.lineTo(dialX + Math.cos(t14P3.hourAngle) * 4.5, dialY + Math.sin(t14P3.hourAngle) * 4.5);
+          ctx.stroke();
+          ctx.strokeStyle = '#7bfaff';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(dialX, dialY);
+          ctx.lineTo(dialX + Math.cos(t14P3.minuteAngle) * 7, dialY + Math.sin(t14P3.minuteAngle) * 7);
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = t14P3.clockHours >= 9 ? '#ff7092' : '#ffd54a';
+          ctx.font = 'bold 12px monospace';
+          ctx.fillText(`DOOMSDAY CLOCK ${clockStr}`, boxX + 34, boxY + 16);
+
+          // Active cumulative milestone pills
+          const badges = [
+            { label: `Lv.${t14P3.normalBuffStacks}`, on: t14P3.normalBuffStacks > 0, col: '#ffd54a' },
+            { label: 'III', on: t14P3.zoneDoubleActive, col: '#38f6ff' },
+            { label: 'VI', on: t14P3.rewindBuffActive, col: '#ff4872' },
+            { label: 'IX', on: t14P3.arenaWarpActive, col: '#d28eff' },
+            { label: 'XII', on: t14P3.clockHours >= 12, col: '#ffffff' }
+          ];
+          let bxCur = boxX + 12;
+          ctx.font = 'bold 11px monospace';
+          for (const bd of badges) {
+            ctx.fillStyle = bd.on ? bd.col : '#4b5a72';
+            ctx.fillText(`[${bd.label}]`, bxCur, boxY + 32);
+            bxCur += bd.label.length * 7 + 22;
+          }
+        }
+        ctx.restore();
+      } else if (isSurvivalP3) {
         ctx.save();
         ctx.textAlign = 'center';
         ctx.fillStyle = isTier13P3
@@ -11345,7 +15510,7 @@
 
     if (stageEl) {
       if (state.mode === 'REWARD') {
-        stageEl.textContent = `TIER 0${state.rewardPendingTier} REWARD`;
+        stageEl.textContent = `TIER ${String(state.rewardPendingTier).padStart(2,'0')} REWARD`;
       } else if (state.phase === 'WAVE') {
         stageEl.textContent = `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} WAVE`;
       } else if (state.phase === 'TEST') {
@@ -11357,7 +15522,9 @@
             ? 'TIER 11 FINAL SURVIVAL'
             : (state.boss?.tier===13&&state.boss?.tier13P3
               ? 'TIER 13 BERSERK NEUTRON STAR'
-              : `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} BOSS`));
+              : (state.boss?.tier===14&&state.boss?.tier14P3
+                ? (state.boss.tier14P3.phase === 'REVIVING' ? 'TIER 14 REVIVAL' : 'TIER 14 DOOMSDAY CLOCK')
+                : `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} BOSS`)));
       } else if (state.phase === 'FINAL_SHADOW') {
         stageEl.textContent = 'FINAL BOSS (SHADOW)';
       } else if (state.phase === 'FINAL_REVEALED') {
@@ -11566,7 +15733,7 @@
           if (tier === 6) { enemy.hp = 0; beginEnemySuicide(enemy); }
           if (tier === 5 && stage >= 3) enemy.specialCooldown = 0.5;
           if (tier === 7 && stage >= 3) enemy.fireCooldown = 0.5 + stage * 0.2;
-          if (tier === 13) { enemy.x = enemy.homeX = 1040; enemy.y = enemy.homeY = 120 + (stage - 1) * 165; enemy.fireCooldown = 0.25 + stage * 0.1; }
+          if (tier === 13 || tier === 14) { enemy.x = enemy.homeX = 1040; enemy.y = enemy.homeY = 120 + (stage - 1) * 165; enemy.fireCooldown = 0.25 + stage * 0.1; }
         }
       }
     } else if (action === 'jump-tier') {
@@ -11729,6 +15896,49 @@
       if (!state.boss.tier13P3) enterTier13Phase3(state.boss);
       if (action === 'trigger-b13-magwave') fireTier13MagneticWave(state.boss);
       updateHudBadges();
+    } else if (['trigger-b14-swords', 'trigger-b14-swords-dash', 'trigger-b14-swords-slash', 'trigger-b14-zones', 'trigger-b14-timestop', 'trigger-b14-bullet-rewind', 'trigger-b14-rewind', 'trigger-b14-p3', 'trigger-b14-p3-hour', 'trigger-b14-p3-exec'].includes(action)) {
+      hideRewardModal();
+      hideOverlay();
+      state.mode = 'PLAYING';
+      state.currentTier = 14;
+      state.cumulativeWaveTime = getStageNumber(14) * CONFIG.WAVE_DURATION;
+      const isP3Action = ['trigger-b14-p3', 'trigger-b14-p3-hour', 'trigger-b14-p3-exec'].includes(action);
+      if (!state.boss || state.boss.tier !== 14 || (!isP3Action && state.boss.tier14P3)) startTierBoss(14);
+      state.boss.entering = false;
+      state.boss.x = state.boss.homeX;
+      if (action === 'trigger-b14-swords' || action === 'trigger-b14-swords-dash') {
+        triggerTier14SwordThrust(state.boss, -1);
+        triggerTier14SwordThrust(state.boss, 1);
+      } else if (action === 'trigger-b14-swords-slash') {
+        triggerTier14SwordSlash(state.boss, -1);
+        triggerTier14SwordSlash(state.boss, 1);
+      } else if (action === 'trigger-b14-zones') {
+        spawnRandomBossChronoZones(state.boss);
+        fireTier14BossPattern(state.boss);
+      } else if (action === 'trigger-b14-timestop' || action === 'trigger-b14-bullet-rewind' || action === 'trigger-b14-rewind') {
+        state.boss.hp = Math.max(1, Math.floor(state.boss.maxHp * 0.5));
+        checkAndTriggerBossPhase2(state.boss);
+        state.chronoRewind = null;
+        state.chronoRewindFx = null;
+        if (action === 'trigger-b14-timestop') startTier14TimeStop(state.boss);
+        else if (action === 'trigger-b14-bullet-rewind') {
+          if (state.enemyBullets.length < 4) fireTier14BossPattern(state.boss);
+          startTier14BulletRewind(state.boss);
+        } else startTier14Rewind(state.boss);
+      } else if (action === 'trigger-b14-p3') {
+        state.chronosExecution = null;
+        if (state.boss.tier14P3) state.boss.tier14P3 = null;
+        enterTier14Phase3(state.boss);
+      } else if (action === 'trigger-b14-p3-hour') {
+        state.chronosExecution = null;
+        if (state.player && state.player.hp <= 0) state.player.hp = state.player.maxHp;
+        advanceTier14Phase3ToHour(state.boss, Number(btn.dataset.hour) || 3);
+      } else if (action === 'trigger-b14-p3-exec') {
+        state.chronosExecution = null;
+        if (state.player && state.player.hp <= 0) state.player.hp = state.player.maxHp;
+        advanceTier14Phase3ToHour(state.boss, 12);
+      }
+      updateHudBadges();
     } else if (['trigger-b5-p2', 'trigger-b6-p2', 'trigger-b7-p2', 'trigger-b8-p2', 'trigger-electric-p2', 'trigger-error-p2', 'trigger-b13-p2'].includes(action)) {
       const tierMap = {
         'trigger-b5-p2': 5,
@@ -11773,6 +15983,7 @@
       if (state.boss) {
         state.boss.entering = false;
         if(state.boss.errorP3)for(const h of state.boss.errorP3.hands)window.ErrorPhase3.hit(state.boss.errorP3,h,2500);
+        else if (state.boss.tier14P3 && state.boss.tier14P3.phase !== 'COMBAT') { /* revives invulnerably */ }
         else state.boss.hp = Math.max(1, Math.floor(state.boss.hp - state.boss.maxHp * 0.25));
         checkAndTriggerBossPhase2(state.boss);
         updateHudBadges();
@@ -11782,6 +15993,7 @@
         if(state.boss.errorP3) {state.boss.errorP3.age=Math.max(6,state.boss.errorP3.age);for(const h of state.boss.errorP3.hands)window.ErrorPhase3.hit(state.boss.errorP3,h,h.maxHp);}
         else if (state.boss.tier8P3) { state.boss.tier8P3.remaining = 0; finishTier8Phase3(state.boss); }
         else if (state.boss.tier13P3) { state.boss.tier13P3.remaining = 0; finishTier13Phase3(state.boss); }
+        else if (state.boss.tier14P3) { state.chronosExecution = null; state.boss.tier14P3.phase = 'COMBAT'; state.boss.hp = 0; handleBossDefeated(); }
         else {state.boss.hp = 0;handleBossDefeated();}
       }
     } else if (action === 'toggle-invincible') {
@@ -11988,6 +16200,34 @@
     recolorTier13PurpleToLightSkyPixels,
     getTier13WhiteHoleBossSprite,
     isTier13WhiteHoleActive,
+    initTier14Boss,
+    initTier14Swords,
+    triggerTier14SwordThrust,
+    triggerTier14SwordSlash,
+    fireTier14MinionPattern,
+    fireTier14BossPattern,
+    spawnChronoBullet,
+    spawnChronoZone,
+    spawnRandomBossChronoZones,
+    getChronoZonePlayerSpeedMult,
+    getChronoZoneBulletSpeedMult,
+    recordChronoTimelineSnapshot,
+    getChronoSnapshotAt,
+    executeTier14RewindSnap,
+    enterTier14Phase2,
+    startTier14TimeStop,
+    startTier14BulletRewind,
+    startTier14Rewind,
+    startTier14SnapRewind,
+    enterTier14Phase3,
+    applyTier14Phase3HourBuff,
+    advanceTier14Phase3ToHour,
+    getTier14Phase3Multipliers,
+    getTier14ArenaWarpPlayerMult,
+    getTier14ArenaWarpEnemyBulletMult,
+    startTier14MidnightExecution,
+    updateChronosExecution,
+    playChronosBellSound,
     computeEnemyFireInterval,
     step: (dt) => {
       updateGame(dt);
@@ -12058,11 +16298,12 @@
     } else if (params.get('reward')) {
       const rt = Number(params.get('reward')) || 2;
       openRewardSelection(rt);
-    } else if (params.get('tier13Wave') === '1') {
+    } else if (params.get('tier13Wave') === '1' || params.get('tier14Wave') === '1') {
+      const waveTier = params.get('tier14Wave') === '1' ? 14 : 13;
       state.phase = 'WAVE';
-      state.currentTier = 13;
+      state.currentTier = waveTier;
       for (let i = 1; i <= 4; i++) {
-        const e = spawnWaveEnemy(13, { enemyIdx: i });
+        const e = spawnWaveEnemy(waveTier, { enemyIdx: i });
         e.entering = false;
         e.x = e.homeX = 1040;
         e.y = e.homeY = 120 + (i - 1) * 165;
@@ -12084,6 +16325,23 @@
         if(params.get('magWave')==='1')fireTier13MagneticWave(state.boss);
         if(params.get('p3End')==='1')startTier13Phase3Ending(state.boss);
       }
+      if(params.get('p3')==='1' && t===14) {
+        enterTier14Phase3(state.boss);
+        if(params.get('p3Hour') !== null) advanceTier14Phase3ToHour(state.boss, Number(params.get('p3Hour')) || 0);
+        if(params.get('p3Exec')==='1') advanceTier14Phase3ToHour(state.boss, 12);
+      }
+      if((params.get('swords')==='1' || params.get('swordDash')==='1') && t===14) {
+        triggerTier14SwordThrust(state.boss, -1);
+        triggerTier14SwordThrust(state.boss, 1);
+      }
+      if(params.get('swordSlash')==='1' && t===14) {
+        triggerTier14SwordSlash(state.boss, -1);
+        triggerTier14SwordSlash(state.boss, 1);
+      }
+      if(params.get('zones')==='1' && t===14) {
+        spawnRandomBossChronoZones(state.boss);
+        fireTier14BossPattern(state.boss);
+      }
       if(params.get('railgun')==='1' && t===13) {fireTier13GravityRailgun(state.boss);}
       if(params.get('handAttack') && t===12)previewErrorHandAttack(params.get('handAttack'));
       if(params.get('errorPulse')==='1' && t===12) {beginErrorWave(state.boss);}
@@ -12093,6 +16351,25 @@
       if (params.get('p2') === '1' && CONFIG.BOSS_PHASE2_THRESHOLDS[t]) {
         state.boss.hp = Math.max(1, Math.floor(state.boss.maxHp * CONFIG.BOSS_PHASE2_THRESHOLDS[t]));
         checkAndTriggerBossPhase2(state.boss);
+        if (t === 14 && params.get('timeStop') === '1') startTier14TimeStop(state.boss);
+        if (t === 14 && params.get('bulletRewind') === '1') {
+          state.boss.rewindCooldown = 99;
+          fireTier14BossPattern(state.boss);
+          for (let si = 0; si < 20; si++) updateGame(0.04);
+          startTier14BulletRewind(state.boss);
+          state.boss.p2EdgeFade = 1;
+        }
+        if (t === 14 && params.get('rewind') === '1') {
+          state.boss.p2EdgeFade = 0;
+          state.boss.rewindCooldown = 99;
+          for (let si = 0; si < 135; si++) {
+            const ang = si * 0.08;
+            state.player.x = 270 + Math.cos(ang) * 145;
+            state.player.y = 362 + Math.sin(ang) * 155;
+            updateGame(0.04);
+          }
+          startTier14Rewind(state.boss);
+        }
         if (t === 13 && params.get('whiteHole') === '1' && state.boss.singularityCore) {
           state.boss.singularityCore.phase = 'WHITE_HOLE';
           state.boss.singularityCore.timer = 0.2;

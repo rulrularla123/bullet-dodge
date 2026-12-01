@@ -155,7 +155,7 @@ test('Pause and rewards freeze special states; restart clears everything', () =>
  s.mode = 'REWARD'; tick(2); assert.equal(e.specialTimer, timer);
  g.resetGame(); assert.equal(s.enemies.length, 0); assert.equal(s.lasers.length, 0);
 });
-test('Standard bosses heal +1 HP while Fleet (Tier 8/11), Error (Tier 12), and Singularity (Tier 13) bosses heal +2 HP without increasing max', () => {
+test('Standard bosses heal +1 HP while Fleet (Tier 8/11), Error (Tier 12), Singularity (Tier 13), and Chronos (Tier 14) bosses heal +2 HP without increasing max', () => {
  for (let tier = 1; tier <= 8; tier++) {
   fresh(); s.player.hp = 2;
   g.startTierBoss(tier); const defeated=s.boss; g.handleBossDefeated();
@@ -163,7 +163,7 @@ test('Standard bosses heal +1 HP while Fleet (Tier 8/11), Error (Tier 12), and S
   assert.equal(s.player.hp, expectedHp); assert.equal(s.player.maxHp, 5);
   if(s.boss===defeated) g.handleBossDefeated(); assert.equal(s.player.hp, expectedHp);
  }
- for (const [t, flag] of [[12, 'errorP3Complete'], [13, 'tier13P3Complete']]) {
+ for (const [t, flag] of [[12, 'errorP3Complete'], [13, 'tier13P3Complete'], [14, 'tier14P3Complete']]) {
   fresh(); s.player.hp = 2;
   g.startTierBoss(t); s.boss[flag] = true; g.handleBossDefeated();
   assert.equal(s.player.hp, 4); assert.equal(s.player.maxHp, 5);
@@ -850,13 +850,15 @@ test('Electric volleys freeze while paused, expire offscreen, and clear on resta
  g.startTierBoss(9);g.spawnElectricVolley(s.boss);g.handleBossDefeated();
  assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,10);assert.equal(s.electricVolleys.length,0);
 });
-test('Electricity and rush-fleet stages lead to error stage 12 and singularity stage 13 before the final boss',()=>{
+test('Electricity and rush-fleet stages lead to error stage 12, singularity stage 13, and chronos stage 14 before the final boss',()=>{
  fresh();g.startTierBoss(9);g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,10);
  g.applyRewardChoice('skills');assert.equal(s.currentTier,8);assert.equal(g.getStageNumber(s.currentTier),11);assert.equal(s.phase,'WAVE');
  g.startTierBoss(8);g.handleBossDefeated();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,12);
  g.startTierBoss(12);g.handleBossDefeated();finishErrorHandsForTest();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,12);
  g.applyRewardChoice('skills');assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,13);
- g.startTierBoss(13);s.boss.tier13P3Complete=true;g.handleBossDefeated();assert.equal(s.phase,'FINAL_SHADOW');
+ g.startTierBoss(13);s.boss.tier13P3Complete=true;g.handleBossDefeated();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,14);
+ g.startTierBoss(14);s.boss.tier14P3Complete=true;g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,14);
+ g.applyRewardChoice('skills');assert.equal(s.phase,'FINAL_SHADOW');
  g.jumpToTierWave(g.getPatternTier(9));assert.equal(s.currentTier,11);assert.equal(s.boss.kind,'CHAIN_BOSS');
 });
 
@@ -3098,13 +3100,14 @@ test('Tier 13 Boss P3 enters sky-blue Berserk form alongside hyper-spinning Neut
 
  s.debugInvincible=true;
  g.renderGame();
- // Finish Phase 3 collapse -> Supernova obliterates Boss -> screen whiteout -> +2 HP clear into Final Boss
+ // Finish Phase 3 collapse -> Supernova obliterates Boss -> screen whiteout -> +2 HP clear into Tier 14 Chronos wave
+ s.currentTier=13;
  s.player.hp=2;
  b.tier13P3.remaining=0.05;
  let sawSupernovaDetonated=false;
  let sawBossObliterated=false;
  let sawBossShards=false;
- for(let i=0;i<110&&s.phase!=='FINAL_SHADOW';i++){
+ for(let i=0;i<110&&s.phase==='BOSS';i++){
   g.updateGame(0.03);
   if(b.tier13P3?.supernovaDetonated)sawSupernovaDetonated=true;
   if(b.tier13P3?.bossObliterated){
@@ -3116,12 +3119,367 @@ test('Tier 13 Boss P3 enters sky-blue Berserk form alongside hyper-spinning Neut
  assert.equal(sawSupernovaDetonated,true,'Neutron Star finale triggers supernova detonation');
  assert.equal(sawBossObliterated,true,'Supernova shockwave obliterates the Berserk Boss before transition');
  assert.equal(sawBossShards,true,'Boss obliteration emits disintegrating vapor shards');
- assert.equal(s.phase,'FINAL_SHADOW','clearing Stage 13 transitions to Final Shadow');
+ assert.equal(s.phase,'WAVE','clearing Stage 13 transitions to Stage 14 Chronos wave');
+ assert.equal(s.currentTier,14,'Stage 13 advances to Stage 14 Chronos');
  assert.equal(s.player.hp,4,'clearing Stage 13 Neutron Star heals +2 HP');
  assert.ok(s.supernovaWhiteout,'supernova whiteout bridges seamlessly into the next stage');
  g.renderGame();
  for(let i=0;i<45;i++)g.updateGame(0.03);
  assert.equal(s.supernovaWhiteout,null,'supernova whiteout fades smoothly after transition');
+});
+
+test('Tier 14 Chronos assets, wave minions (gear/needle/hitch/zones), Slow & Haste speed fields',()=>{
+ assert.equal(g.CONFIG.TOTAL_TIERS,14);
+ assert.equal(g.getStageNumber(14),14);
+ assert.equal(g.BOSS_HP_TABLE[14],11500);
+ assert.deepEqual([...g.SPRITE_SPECS['bosses/Tier_14/Boss.png'].size],[32,48]);
+ assert.deepEqual([...g.SPRITE_SPECS['bosses/Tier_14/Sword.png'].size],[32,48]);
+ assert.deepEqual([...g.SPRITE_SPECS['bosses/Tier_14/Sword_Short.png'].size],[32,48]);
+ for(const rel of [
+  'assets/enemies/Tier_14/Enemy_01.png','assets/enemies/Tier_14/Enemy_01_Body_Back.png','assets/enemies/Tier_14/Enemy_01_Body_Front.png',
+  'assets/enemies/Tier_14/Enemy_04.png','assets/bosses/Tier_14/Boss.png','assets/bosses/Tier_14/Boss_Body_Back.png','assets/bosses/Tier_14/Boss_Body_Front.png',
+  'assets/bosses/Tier_14/Sword.png','assets/bosses/Tier_14/Sword_Short.png',
+  'assets/bosses/Tier_14/Gear_Hollow_Crop.png','assets/bosses/Tier_14/Gear_Solid_Crop.png','assets/bosses/Tier_14/Gear_Mini_Crop.png',
+  'assets/ui/boss_bars/Tier_14_Full.png'
+ ]){
+  assert.ok(fs.existsSync(fileURLToPath(new URL(`../${rel}`,import.meta.url))),`${rel} exists`);
+ }
+
+ fresh();s.phase='WAVE';s.currentTier=14;
+ assert.ok(g.computeEnemyFireInterval(14,1)>=2.2,'Tier 14 minion interval is calm');
+ const e1=g.spawnWaveEnemy(14,{enemyIdx:1});e1.entering=false;e1.x=980;e1.y=180;
+ const e2=g.spawnWaveEnemy(14,{enemyIdx:2});e2.entering=false;e2.x=980;e2.y=300;
+ const e3=g.spawnWaveEnemy(14,{enemyIdx:3});e3.entering=false;e3.x=980;e3.y=420;
+ const e4=g.spawnWaveEnemy(14,{enemyIdx:4});e4.entering=false;e4.x=980;e4.y=540;
+ g.fireTier14MinionPattern(e1);
+ assert.equal(s.enemyBullets[0].sheetPath,'effects/Chronos_Time/Chrono_Hand_Needle_Sheet.png','Stage 1 uses sniper needle basic bullet');
+ g.fireTier14MinionPattern(e2);
+ assert.ok(s.enemyBullets.every(b=>b.sheetPath==='effects/Chronos_Time/Chrono_Hand_Needle_Sheet.png'),'Stage 2 fires Clock Hand Sniper Needles');
+ g.fireTier14MinionPattern(e3);
+ const hitchB=s.enemyBullets.find(b=>b.hitchDelay>0);
+ assert.ok(hitchB&&hitchB.sheetPath==='effects/Chronos_Time/Chrono_Hand_Needle_Sheet.png','Stage 3 fires time-hitch sniper needles');
+ g.fireTier14MinionPattern(e4);g.fireTier14MinionPattern(e4);
+ assert.equal(s.chronoZones.length,1,'Stage 4 alternates sniper needles and deploying a Chrono Zone');
+ assert.ok(s.chronoZones[0].radius>=110,'Minion Chrono Zone has enlarged sleek radius');
+ const p0=e1.gearPhase||0;g.updateGame(0.25);assert.ok(e1.gearPhase>p0,'Tier 14 minion gears spin continuously');
+
+ // Verify Slow/Haste Zone player & bullet speed multipliers at enlarged radius
+ s.chronoZones=[];
+ g.spawnChronoZone(300,360,'SLOW',{life:5});
+ g.spawnChronoZone(660,360,'HASTE',{life:5});
+ assert.equal(s.chronoZones[0].radius,g.CONFIG.TIER14_ZONE_RADIUS_BOSS,'Boss Chrono Zone defaults to enlarged radius 155');
+ assert.ok(g.getChronoZonePlayerSpeedMult(300,360)<0.8);
+ assert.ok(g.getChronoZoneBulletSpeedMult(300,360)<0.5);
+ assert.ok(g.getChronoZonePlayerSpeedMult(660,360)>1.15);
+ assert.ok(g.getChronoZoneBulletSpeedMult(660,360)>1.7);
+ g.renderGame();
+});
+
+test('Tier 14 Chronos Boss spins gears, uses sniper needle basic shots only, spawns random zones, wraps sword dash behind boss, waits before aura slash, runs bullet-only Bullet Rewind & 5.0s Snap Rewind, and enters P3 on defeat',()=>{
+ fresh();g.startTierBoss(14);const b=s.boss;b.entering=false;b.x=b.homeX;
+ assert.equal(b.chronosSwords.length,2,'Chronos spawns 2 flanking companion swords');
+ assert.equal(b.chronosSwords[0].path,'bosses/Tier_14/Sword.png','upper sword uses full Minute-Hand Sword.png');
+ assert.equal(b.chronosSwords[1].path,'bosses/Tier_14/Sword_Short.png','lower sword uses shorter Hour-Hand Sword_Short.png');
+ assert.ok(b.chronosSwords[0].y<b.y&&b.chronosSwords[1].y>b.y,'companion swords flank top and bottom of Chronos');
+ assert.equal(g.CONFIG.TIER14_REWIND_SECONDS,5.0,'Time-Snap Rewind jumps back 5.0 seconds');
+
+ // Boss patterns strictly fire Sniper Needle basic bullets
+ g.fireTier14BossPattern(b);
+ assert.ok(s.enemyBullets.length>=8&&s.enemyBullets.every(eb=>eb.sheetPath==='effects/Chronos_Time/Chrono_Hand_Needle_Sheet.png'),'Chronos basic bullet is strictly Chrono_Hand_Needle_Sheet');
+
+ // Random Boss Time Zones spawn separated random positions
+ const coords=new Set();
+ for(let i=0;i<5;i++){
+  s.chronoZones=[];
+  const zs=g.spawnRandomBossChronoZones(b);
+  assert.equal(zs.length,2);
+  assert.ok(Math.hypot(zs[0].x-zs[1].x,zs[0].y-zs[1].y)>=250,'Random zones stay cleanly separated');
+  coords.add(`${zs[0].x},${zs[0].y}`);
+ }
+ assert.ok(coords.size>=2,'Boss Time Zones randomize positions across spawns');
+
+ const gp0=b.gearPhase;g.updateGame(0.3);assert.ok(b.gearPhase>gp0,'Boss gears spin forward in Phase 1');
+
+ // 1) Fleet-style high-speed Sword Dash exits offscreen -> THRUST_WRAP -> wraps behind Chronos (x > CANVAS_WIDTH) -> THRUST_RETURN -> ORBIT
+ g.clearAllCombatHazards();
+ s.player.hp=5;s.player.invulnTimer=0;s.player.x=320;s.player.y=b.chronosSwords[0].y;
+ const swDash=g.triggerTier14SwordThrust(b,-1);
+ assert.equal(swDash.state,'THRUST_WARN');
+ for(let i=0;i<50&&swDash.state==='THRUST_WARN';i++)g.updateGame(0.02);
+ assert.equal(swDash.state,'THRUST_DASH');
+ assert.ok(Math.hypot(swDash.vx,swDash.vy)>=1400,'Fleet-style sword dash reaches high speed (>= 1400 px/s)');
+ let sawWrap=false, wrappedFromBehind=false;
+ for(let i=0;i<110&&swDash.state!=='THRUST_RETURN';i++){
+  g.updateGame(0.02);
+  if(swDash.state==='THRUST_WRAP')sawWrap=true;
+ }
+ if(swDash.state==='THRUST_RETURN'&&swDash.x>g.CONFIG.CANVAS_WIDTH)wrappedFromBehind=true;
+ assert.equal(s.player.hp,3,'Companion Sword Dash deals 2 damage on hit');
+ assert.equal(sawWrap,true,'Sword dash continues offscreen into THRUST_WRAP');
+ assert.equal(wrappedFromBehind,true,'Sword wraps behind Chronos on right offscreen edge for return');
+ for(let i=0;i<70&&swDash.state!=='ORBIT';i++)g.updateGame(0.02);
+ assert.equal(swDash.state,'ORBIT','Sword returns cleanly behind boss to flanking orbit after dash');
+
+ // 2) Yellow-Aura-Extended Wide Sword Slash holds poised wait (>=1.2s) before sweeping
+ g.clearAllCombatHazards();
+ s.player.hp=5;s.player.invulnTimer=0;s.player.x=320;s.player.y=360;
+ const swSlash=g.triggerTier14SwordSlash(b,-1);
+ assert.equal(swSlash.state,'SLASH_CHARGE');
+ assert.ok(swSlash.auraMaxReach>=300,'Minute Sword extends yellow aura reach to 330px');
+ g.updateGame(0.95);
+ assert.equal(swSlash.state,'SLASH_CHARGE','Slash holds poised charge wait longer before swinging');
+ g.renderGame();
+ for(let i=0;i<30&&swSlash.state==='SLASH_CHARGE';i++)g.updateGame(0.02);
+ assert.equal(swSlash.state,'SLASH_SWEEP');
+ g.renderGame();
+ for(let i=0;i<35&&swSlash.state==='SLASH_SWEEP';i++)g.updateGame(0.02);
+ assert.equal(s.player.hp,3,'Yellow-Aura-Extended Sword Slash deals 2 damage across wide arc');
+ for(let i=0;i<50&&swSlash.state!=='ORBIT';i++)g.updateGame(0.02);
+ assert.equal(swSlash.state,'ORBIT','Sword recovers smoothly to orbit after aura slash');
+
+ // 3) Phase 2 Idle has ZERO edge gears; Bullet Rewind fires NO new forward bullets while reversing & recalling needles
+ b.hp=Math.floor(b.maxHp*0.5);g.updateGame(0.02);assert.equal(b.phase2Triggered,true);
+ g.clearAllCombatHazards();
+ s.debugInvincible=true;
+ b.rewindCooldown=99;
+ assert.equal(b.p2EdgeFade,0,'Edge gears do not show by default in Phase 2 idle');
+ g.updateGame(0.2);
+ assert.equal(b.p2EdgeFade,0,'Edge gears remain hidden while Bullet Rewind is inactive');
+
+ s.chronoRewindBuffer.push({x:20,y:280,speed:300});
+ g.fireTier14BossPattern(b);
+ const brw=g.startTier14BulletRewind(b);
+ assert.equal(brw.mode,'BULLET_REWIND');
+ assert.equal(brw.phase,'WARN');
+ b.attackTimer=0.04; // Attempted attack countdown during Bullet Rewind must NOT emit new non-rewinding bullets
+ for(let i=0;i<40&&brw.phase==='WARN';i++)g.updateGame(0.02);
+ assert.equal(brw.phase,'ACTIVE');
+ assert.ok(b.p2EdgeFade>0.5,'Arena-edge crimson gears emerge ONLY during Bullet Rewind');
+ assert.ok(s.enemyBullets.length>0&&s.enemyBullets.every(eb=>eb.rewinding&&eb.sheetPath==='effects/Chronos_Time/Chrono_Hand_Needle_Sheet.png'),'Bullet Rewind reverses active & recalled sniper needle shots');
+ b.attackTimer=0.02;
+ for(let i=0;i<30;i++)g.updateGame(0.02);
+ assert.ok(s.enemyBullets.every(eb=>eb.rewinding),'Chronos fires ZERO new forward bullets during Bullet Rewind');
+ g.renderGame();
+ for(let i=0;i<180&&s.chronoRewind;i++)g.updateGame(0.02);
+ assert.equal(s.chronoRewind,null,'Bullet Rewind completes cleanly');
+ for(let i=0;i<35;i++)g.updateGame(0.02);
+ assert.equal(b.p2EdgeFade,0,'Edge gears fade out completely once Bullet Rewind ends');
+
+ // 4) Dedicated 5.0s Instant Timeline Snap Rewind (edge gears stay OFF)
+ g.clearAllCombatHazards();
+ s.player.x=180;s.player.y=240;
+ g.fireTier14BossPattern(b);
+ g.updateGame(0.05);
+ const snapExpectedX=s.player.x;
+ const snapExpectedBulletCount=s.enemyBullets.length;
+ const revGear0=b.gearPhase;
+ for(let i=0;i<104;i++){
+  s.player.x=Math.min(540,180+i*3.4);
+  s.player.y=Math.min(560,240+i*2.8);
+  g.updateGame(0.05);
+ }
+ assert.ok(b.gearPhase<revGear0,'Phase 2 boss gears continuously spin backwards');
+ assert.equal(b.p2EdgeFade,0,'Edge gears stay hidden during timeline buildup and 5s snap');
+ assert.ok(Math.hypot(s.player.x-snapExpectedX,s.player.y-240)>220);
+
+ const preSnapBg=s.bgScrollX;
+ b.swordCooldown=99;b.attackTimer=99;
+ const rw=g.startTier14Rewind(b);
+ assert.equal(rw.mode,'SNAP_5S');
+ assert.equal(rw.phase,'WARN');
+ g.renderGame();
+ const beforeSnapX=s.player.x;
+ let lastGhostSnap=g.getChronoSnapshotAt(5.0);
+ assert.ok(lastGhostSnap&&Math.abs((s.chronoTimelineClock-lastGhostSnap.t)-5.0)<0.08,'Timeline records full 5.0-second rewind history');
+ for(let i=0;i<50&&s.chronoRewind;i++){
+  lastGhostSnap=g.getChronoSnapshotAt(5.0);
+  g.updateGame(0.02);
+ }
+ assert.equal(s.chronoRewind,null,'Snap Rewind concludes cleanly on instant -5.0s snap');
+ assert.ok(s.chronoRewindFx,'Snap triggers dedicated -5.0s time-cut & clock hologram FX');
+ assert.equal(s.chronoRewindFx.rewindSeconds,5.0);
+ assert.ok(b.rewindJerkTimer>0,'Snap jerks boss gears sharply backward');
+ assert.equal(b.p2EdgeFade,0,'Edge gears stay OFF during -5.0s Snap Rewind');
+ assert.ok(Math.hypot(s.player.x-beforeSnapX,s.player.y-240)>80,'Player snaps instantaneously 5 seconds back along timeline');
+ assert.ok(Math.abs(s.player.x-lastGhostSnap.player.x)<12,'Player restores onto exact -5.0s reticle anchor X');
+ assert.ok(s.bgScrollX!==preSnapBg,'Background scroll snaps back cleanly');
+ assert.ok(snapExpectedBulletCount>0&&s.enemyBullets.some(eb=>eb.rewindFlash>0),'Restored bullets gleam with rewind flash');
+ assert.ok(s.enemyBullets.every(eb=>eb.sheetPath==='effects/Chronos_Time/Chrono_Hand_Needle_Sheet.png'),'All snapped bullets remain sniper needles');
+ g.renderGame();
+
+ // 5) Defeating Chronos in Phase 2 now triggers Phase 3 Revival instead of ending the fight!
+ s.mode='PLAYING';s.chronoRewind=null;s.chronoRewindFx=null;
+ b.hp=0;g.handleBossDefeated();
+ assert.ok(b.tier14P3&&b.tier14P3.phase==='REVIVING','Defeating Phase 2 Chronos initiates Phase 3 Revival');
+});
+
+test('Tier 14 Chronos P3 revives at 1.2x HP with spinning swords, runs 7s/h cumulative clock buffs (1-11, 3, 6, 9, 12) + H9 circular domain + center execution + clear before 12:00',()=>{
+ fresh();g.startTierBoss(14);const b=s.boss;b.entering=false;b.x=b.homeX;
+ assert.equal(b.maxHp,11500,'Phase 1-2 Chronos base HP remains 11,500');
+ b.hp=0;g.handleBossDefeated();
+
+ const p3=b.tier14P3;
+ assert.ok(p3,'Phase 3 initializes cleanly');
+ assert.equal(p3.phase,'REVIVING');
+ assert.equal(b.maxHp,13800,'Phase 3 revives Chronos with 1.2x HP (13,800)');
+ assert.equal(p3.secondsPerHour,7.0,'Phase 3 Doomsday Clock runs 7s per hour');
+ assert.equal(g.canDamageBossWithPlayerAttack(b),false,'Chronos is invulnerable while swords revive him');
+ assert.ok(b.chronosSwords.every(sw=>sw.state==='REVIVE_SPIN'),'Twin swords spin rapidly around Chronos during revival');
+
+ const spin0=b.chronosSwords[0].reviveAngle;
+ for(let i=0;i<20;i++)g.updateGame(0.05);
+ assert.ok(b.chronosSwords[0].reviveAngle>spin0+6,'Minute sword orbits rapidly around Chronos during revival');
+ assert.ok(b.hp>1&&b.hp<13800,'Chronos HP visibly refills smoothly toward 13,800 during revival');
+ g.renderGame();
+
+ for(let i=0;i<40&&p3.phase==='REVIVING';i++)g.updateGame(0.05);
+ assert.equal(p3.phase,'COMBAT','Chronos transitions from revival spin into Phase 3 combat');
+ assert.equal(b.hp,13800);
+ assert.equal(g.canDamageBossWithPlayerAttack(b),true);
+ assert.ok(b.chronosSwords.every(sw=>sw.state==='ORBIT'),'Swords return to continuous clock-hand orbit after revival');
+ assert.equal(g.isPlayerSectorRestricted(),true,'Player remains in left-2/3 activity sector during Phase 3');
+
+ // Continuous Clock-Hand Rotation during Phase 3 COMBAT & Flanking only during occasional sword attacks
+ s.debugInvincible=true;
+ b.swordCooldown=99;b.attackTimer=99;b.zoneCooldown=99;b.rewindCooldown=99;
+ const minSword=b.chronosSwords.find(sw=>sw.role==='MINUTE');
+ const hrSword=b.chronosSwords.find(sw=>sw.role==='HOUR');
+ const mAng0=minSword.angle;
+ const hAng0=hrSword.angle;
+ for(let i=0;i<40;i++)g.updateGame(0.05); // 2.0s elapsed
+ assert.ok(b.chronosSwords.every(sw=>sw.state==='ORBIT'),'Swords remain rotating as clock hands during idle combat');
+ assert.ok(minSword.angle>mAng0+1.2,'Minute sword continuously rotates around Chronos tracking minuteAngle');
+ assert.ok(hrSword.angle>hAng0+0.05,'Hour sword continuously advances around Chronos tracking hourAngle');
+ const handAttack=g.triggerTier14SwordThrust(b,-1);
+ assert.ok(handAttack&&handAttack.state==='THRUST_WARN','Triggered sword detaches to flank attack pose');
+ assert.ok(handAttack.anchorX<b.x,'Detached sword moves to boss flank for attack');
+ assert.equal(hrSword.state,'ORBIT','Other sword remains continuously rotating as clock hand during single-sword flank pattern');
+ g.updateGame(0.2);
+ hrSword.state='ORBIT';minSword.state='ORBIT';
+
+ // Cumulative Hour Progression (7s per hour) + Per-Hour Boss Aura & Edge Urgency renders cleanly
+ const m0=g.getTier14Phase3Multipliers(b);
+ assert.equal(m0.normalStacks,0);
+
+ g.advanceTier14Phase3ToHour(b,1);
+ assert.ok(p3.hourPulseTimer>0&&p3.hourPulseRoman==='I','Hour 1 sets Ascension pulse + Roman I');
+ g.renderGame();
+
+ // 1:00 & 2:00 -> +speed & +barrage
+ g.advanceTier14Phase3ToHour(b,2);
+ const m2=g.getTier14Phase3Multipliers(b);
+ assert.equal(m2.normalStacks,2,'Hours 1 & 2 accumulate 2 barrage+speed stacks');
+ assert.ok(m2.bossMoveMult>1.15&&m2.bulletSpeedMult>1.10);
+
+ // 3:00 -> Chrono Zones double (4 randomized non-overlapping zones)
+ s.chronoZones=[];
+ g.advanceTier14Phase3ToHour(b,3);
+ assert.equal(p3.normalBuffStacks,2,'Hour 3 does not increment normal stack count');
+ assert.equal(p3.zoneDoubleActive,true,'Hour 3 doubles boss Chrono Zone generation');
+ assert.equal(s.chronoZones.length,4,'Hour 3 immediately deploys 4 separated Chrono Zones');
+ assert.equal(p3.hourPulseRoman,'III');
+ g.renderGame();
+
+ // 4:00 & 5:00 -> +barrage & +speed stacks (3 -> 4)
+ g.advanceTier14Phase3ToHour(b,5);
+ assert.equal(p3.normalBuffStacks,4);
+
+ // 6:00 -> Buffs Bullet Rewind & 5s Snap Rewind (still zero forward shots during Bullet Rewind)
+ g.advanceTier14Phase3ToHour(b,6);
+ assert.equal(p3.normalBuffStacks,4,'Hour 6 does not increment normal stack count');
+ assert.equal(p3.rewindBuffActive,true,'Hour 6 buffs Bullet Rewind and 5s Time Snap');
+ assert.equal(p3.hourPulseRoman,'VI');
+ g.renderGame();
+ s.enemyBullets=[];s.chronoZones=[];
+ s.chronoRewindBuffer.push({x:20,y:280,speed:300});
+ g.fireTier14BossPattern(b);
+ const brw6=g.startTier14BulletRewind(b);
+ assert.equal(brw6.buffed,true);
+ assert.equal(brw6.activeDuration,3.0);
+ b.attackTimer=0.03;
+ for(let i=0;i<30;i++)g.updateGame(0.02);
+ assert.ok(s.enemyBullets.every(eb=>eb.rewinding),'Buffed Bullet Rewind still fires ZERO forward shots');
+ s.chronoRewind=null;
+ const snap6=g.startTier14Rewind(b);
+ assert.equal(snap6.buffed,true);
+ assert.ok(snap6.maxWarn<0.6,'Hour 6 accelerates 5s Snap lock-on warn');
+ s.chronoRewind=null;s.chronoRewindFx=null;
+
+ // 7:00 & 8:00 -> +barrage & +speed stacks (5 -> 6)
+ g.advanceTier14Phase3ToHour(b,8);
+ assert.equal(p3.normalBuffStacks,6);
+
+ // 9:00 -> Clears old circular zones & deploys Giant Circular Domain (blocks future normal zone spawns)
+ g.spawnChronoZone(300,300,'SLOW',{radius:150,life:8});
+ assert.ok(s.chronoZones.length>0);
+ g.advanceTier14Phase3ToHour(b,9);
+ assert.equal(p3.normalBuffStacks,6,'Hour 9 does not increment normal stack count');
+ assert.equal(p3.arenaWarpActive,true,'Hour 9 activates Player-Area Circular Time Domain');
+ assert.equal(p3.hourPulseRoman,'IX');
+ assert.equal(s.chronoZones.length,0,'Hour 9 immediately clears all old circular Chrono Zones');
+ const blockedZones=g.spawnRandomBossChronoZones(b,4);
+ assert.equal(blockedZones.length,0,'spawnRandomBossChronoZones spawns nothing once Hour 9 Circular Domain is active');
+ b.zoneCooldown=0.01;g.updateGame(0.05);
+ assert.equal(s.chronoZones.length,0,'Hour 9 suppresses future normal Chrono Zone scheduling');
+ assert.ok(g.getTier14ArenaWarpPlayerMult(300)<0.7,'Player movement multiplier slows inside player activity zone');
+ assert.ok(g.getTier14ArenaWarpEnemyBulletMult()>1.3,'Enemy bullet multiplier speeds up globally');
+ s.player.x=260;s.player.y=362;s.player.stunRemaining=0;
+ const warpX0=s.player.x;
+ windowListeners.get('keydown')({code:'KeyD',repeat:false,preventDefault(){}});
+ g.updateGame(0.1);
+ windowListeners.get('keyup')({code:'KeyD'});
+ const warpDx=s.player.x-warpX0;
+ assert.ok(warpDx>0&&warpDx<g.CONFIG.PLAYER_SPEED*0.1*0.72,'Actual KeyD movement slows down under Hour 9 Time Warp');
+ g.renderGame();
+
+ // 10:00 & 11:00 -> stacks reach 8 + Peak Edge Urgency
+ g.advanceTier14Phase3ToHour(b,11);
+ assert.equal(p3.normalBuffStacks,8);
+ assert.equal(p3.hourPulseRoman,'XI');
+ g.renderGame();
+
+ // 12:00 -> Unconditionally moves player to exact Screen Center (642, 362) + Cathedral Bell Tolls + Execution Cutscene -> GAMEOVER
+ s.debugInvincible=false;
+ s.player.hp=5;
+ s.player.x=140;s.player.y=180;
+ for(let i=0;i<160&&!s.chronosExecution;i++)g.updateGame(0.05); // crosses +7s naturally into 12:00
+ assert.equal(p3.phase,'EXECUTING');
+ assert.ok(s.chronosExecution,'Reaching 12:00 unconditionally triggers Midnight Execution Cutscene');
+ const expectedCx=Math.round(g.CONFIG.CANVAS_WIDTH/2);
+ const expectedCy=Math.round(g.CONFIG.CANVAS_HEIGHT/2);
+ assert.equal(s.player.x,expectedCx,'12:00 Execution unconditionally moves player X to dead-center');
+ assert.equal(s.player.y,expectedCy,'12:00 Execution unconditionally moves player Y to dead-center');
+ assert.equal(s.chronosExecution.px,expectedCx);
+ assert.equal(s.chronosExecution.py,expectedCy);
+ assert.equal(s.chronosExecution.startPx,140);
+ assert.equal(s.chronosExecution.startPy,180);
+ g.updateGame(0.16); // Beat 0 pull-in frame (< 0.34s)
+ g.renderGame();
+ for(let i=0;i<22;i++)g.updateGame(0.05); // Beat 1 -> Beat 2 center lock
+ assert.equal(s.chronosExecution.slashed,false);
+ g.renderGame();
+ for(let i=0;i<20;i++)g.updateGame(0.05); // Crosses 1.82s into Beat 3 cleave
+ assert.equal(s.chronosExecution.slashed,true,'Cutscene executes blazing X-cross cleave & shatters clock');
+ assert.ok(s.chronosExecution.clockShards.length>=20&&s.chronosExecution.playerDust.length>=30);
+ g.renderGame();
+ for(let i=0;i<40&&s.mode!=='GAMEOVER';i++)g.updateGame(0.05);
+ assert.equal(s.chronosExecution,null);
+ assert.equal(s.player.hp,0);
+ assert.equal(s.mode,'GAMEOVER','Midnight Execution completes cleanly into GAMEOVER');
+
+ // Victory Path: Defeating revived Chronos BEFORE 12:00 clears Stage 14 (+2 HP -> Reward -> FINAL_SHADOW)
+ fresh();g.startTierBoss(14);const b2=s.boss;b2.entering=false;b2.x=b2.homeX;
+ s.player.hp=2;
+ g.advanceTier14Phase3ToHour(b2,4);
+ assert.equal(b2.tier14P3.phase,'COMBAT');
+ b2.hp=0;g.handleBossDefeated();
+ assert.equal(b2.tier14P3,null);
+ assert.equal(b2.tier14P3Complete,true);
+ assert.equal(s.player.hp,4,'Clearing revived Chronos before 12:00 restores +2 HP');
+ assert.equal(s.mode,'REWARD');
+ assert.equal(s.rewardPendingTier,14);
+ g.applyRewardChoice('skills');
+ assert.equal(s.phase,'FINAL_SHADOW','Stage 14 reward transitions directly into Final Boss');
 });
 
 console.log(`\n${results.length} scenario checks passed.`);

@@ -1,0 +1,252 @@
+{
+  "boss": "Chronos (시간 보스)",
+  "palette": [
+    "#ffd54a",
+    "#38f6ff",
+    "#ff3864"
+  ],
+  "assets": [
+    {
+      "id": "Chrono_Gear_Bullet",
+      "group": "Chronos_Time",
+      "sheet": "Chrono_Gear_Bullet_Sheet.png",
+      "frames": [
+        "frames/Chrono_Gear_Bullet/Chrono_Gear_Bullet_01.png",
+        "frames/Chrono_Gear_Bullet/Chrono_Gear_Bullet_02.png",
+        "frames/Chrono_Gear_Bullet/Chrono_Gear_Bullet_03.png",
+        "frames/Chrono_Gear_Bullet/Chrono_Gear_Bullet_04.png",
+        "frames/Chrono_Gear_Bullet/Chrono_Gear_Bullet_05.png",
+        "frames/Chrono_Gear_Bullet/Chrono_Gear_Bullet_06.png",
+        "frames/Chrono_Gear_Bullet/Chrono_Gear_Bullet_07.png",
+        "frames/Chrono_Gear_Bullet/Chrono_Gear_Bullet_08.png"
+      ],
+      "frameWidth": 9,
+      "frameHeight": 9,
+      "frameCount": 8,
+      "layout": "vertical",
+      "sheetSize": [
+        9,
+        72
+      ],
+      "recommendedGameScale": 3,
+      "renderedSizePx": [
+        27,
+        27
+      ],
+      "defaultFps": 14,
+      "role": "bullet",
+      "description": "회전하는 황금 톱니 탄환 (원본 9x9, 인게임 3x = 27x27px)"
+    },
+    {
+      "id": "Chrono_Hand_Needle",
+      "group": "Chronos_Time",
+      "sheet": "Chrono_Hand_Needle_Sheet.png",
+      "frames": [
+        "frames/Chrono_Hand_Needle/Chrono_Hand_Needle_01.png",
+        "frames/Chrono_Hand_Needle/Chrono_Hand_Needle_02.png",
+        "frames/Chrono_Hand_Needle/Chrono_Hand_Needle_03.png",
+        "frames/Chrono_Hand_Needle/Chrono_Hand_Needle_04.png",
+        "frames/Chrono_Hand_Needle/Chrono_Hand_Needle_05.png",
+        "frames/Chrono_Hand_Needle/Chrono_Hand_Needle_06.png"
+      ],
+      "frameWidth": 13,
+      "frameHeight": 5,
+      "frameCount": 6,
+      "layout": "vertical",
+      "sheetSize": [
+        13,
+        30
+      ],
+      "recommendedGameScale": 3,
+      "renderedSizePx": [
+        39,
+        15
+      ],
+      "defaultFps": 14,
+      "role": "bullet",
+      "description": "시침 형태의 고속 투창 탄환, 끝단으로 에너지 파동 이동 (원본 13x5, 3x = 39x15px)"
+    },
+    {
+      "id": "Rewind_Ghost_Orb",
+      "group": "Chronos_Time",
+      "sheet": "Rewind_Ghost_Orb_Sheet.png",
+      "frames": [
+        "frames/Rewind_Ghost_Orb/Rewind_Ghost_Orb_01.png",
+        "frames/Rewind_Ghost_Orb/Rewind_Ghost_Orb_02.png",
+        "frames/Rewind_Ghost_Orb/Rewind_Ghost_Orb_03.png",
+        "frames/Rewind_Ghost_Orb/Rewind_Ghost_Orb_04.png",
+        "frames/Rewind_Ghost_Orb/Rewind_Ghost_Orb_05.png",
+        "frames/Rewind_Ghost_Orb/Rewind_Ghost_Orb_06.png"
+      ],
+      "frameWidth": 7,
+      "frameHeight": 7,
+      "frameCount": 6,
+      "layout": "vertical",
+      "sheetSize": [
+        7,
+        42
+      ],
+      "recommendedGameScale": 3,
+      "renderedSizePx": [
+        21,
+        21
+      ],
+      "defaultFps": 14,
+      "role": "bullet",
+      "description": "시간 역행 전용 오브 탄환, 반시계 방향 역회전 링 (원본 7x7, 3x = 21x21px)"
+    },
+    {
+      "id": "Time_Slow_Zone",
+      "group": "Chronos_Time",
+      "sheet": "Time_Slow_Zone_Sheet.png",
+      "frames": [
+        "frames/Time_Slow_Zone/Time_Slow_Zone_01.png",
+        "frames/Time_Slow_Zone/Time_Slow_Zone_02.png",
+        "frames/Time_Slow_Zone/Time_Slow_Zone_03.png",
+        "frames/Time_Slow_Zone/Time_Slow_Zone_04.png",
+        "frames/Time_Slow_Zone/Time_Slow_Zone_05.png",
+        "frames/Time_Slow_Zone/Time_Slow_Zone_06.png",
+        "frames/Time_Slow_Zone/Time_Slow_Zone_07.png",
+        "frames/Time_Slow_Zone/Time_Slow_Zone_08.png"
+      ],
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frameCount": 8,
+      "layout": "vertical",
+      "sheetSize": [
+        48,
+        384
+      ],
+      "recommendedGameScale": 3,
+      "renderedSizePx": [
+        144,
+        144
+      ],
+      "defaultFps": 10,
+      "role": "field-effect",
+      "description": "슬릭한 청록 사파이어 감속 시계 필드 (원본 48x48, 3x = 144x144px)"
+    },
+    {
+      "id": "Time_Haste_Zone",
+      "group": "Chronos_Time",
+      "sheet": "Time_Haste_Zone_Sheet.png",
+      "frames": [
+        "frames/Time_Haste_Zone/Time_Haste_Zone_01.png",
+        "frames/Time_Haste_Zone/Time_Haste_Zone_02.png",
+        "frames/Time_Haste_Zone/Time_Haste_Zone_03.png",
+        "frames/Time_Haste_Zone/Time_Haste_Zone_04.png",
+        "frames/Time_Haste_Zone/Time_Haste_Zone_05.png",
+        "frames/Time_Haste_Zone/Time_Haste_Zone_06.png",
+        "frames/Time_Haste_Zone/Time_Haste_Zone_07.png",
+        "frames/Time_Haste_Zone/Time_Haste_Zone_08.png"
+      ],
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frameCount": 8,
+      "layout": "vertical",
+      "sheetSize": [
+        48,
+        384
+      ],
+      "recommendedGameScale": 3,
+      "renderedSizePx": [
+        144,
+        144
+      ],
+      "defaultFps": 14,
+      "role": "field-effect",
+      "description": "슬릭한 황금빛 가속 시계 필드 (원본 48x48, 3x = 144x144px)"
+    },
+    {
+      "id": "Time_Stop_Arrow",
+      "group": "Chronos_Time",
+      "sheet": "Time_Stop_Arrow_Sheet.png",
+      "frames": [
+        "frames/Time_Stop_Arrow/Time_Stop_Arrow_01.png",
+        "frames/Time_Stop_Arrow/Time_Stop_Arrow_02.png",
+        "frames/Time_Stop_Arrow/Time_Stop_Arrow_03.png",
+        "frames/Time_Stop_Arrow/Time_Stop_Arrow_04.png",
+        "frames/Time_Stop_Arrow/Time_Stop_Arrow_05.png",
+        "frames/Time_Stop_Arrow/Time_Stop_Arrow_06.png"
+      ],
+      "frameWidth": 15,
+      "frameHeight": 9,
+      "frameCount": 6,
+      "layout": "vertical",
+      "sheetSize": [
+        15,
+        54
+      ],
+      "recommendedGameScale": 3,
+      "renderedSizePx": [
+        45,
+        27
+      ],
+      "defaultFps": 12,
+      "role": "telegraph-bullet",
+      "description": "시간 정지 중 배치되는 사격 예고 화살촉 (청록 정지 -> 크림슨/섬광 발사, 15x9 -> 45x27px)"
+    },
+    {
+      "id": "Echo_Afterimage_Bomb",
+      "group": "Chronos_Time",
+      "sheet": "Echo_Afterimage_Bomb_Sheet.png",
+      "frames": [
+        "frames/Echo_Afterimage_Bomb/Echo_Afterimage_Bomb_01.png",
+        "frames/Echo_Afterimage_Bomb/Echo_Afterimage_Bomb_02.png",
+        "frames/Echo_Afterimage_Bomb/Echo_Afterimage_Bomb_03.png",
+        "frames/Echo_Afterimage_Bomb/Echo_Afterimage_Bomb_04.png",
+        "frames/Echo_Afterimage_Bomb/Echo_Afterimage_Bomb_05.png",
+        "frames/Echo_Afterimage_Bomb/Echo_Afterimage_Bomb_06.png",
+        "frames/Echo_Afterimage_Bomb/Echo_Afterimage_Bomb_07.png",
+        "frames/Echo_Afterimage_Bomb/Echo_Afterimage_Bomb_08.png"
+      ],
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frameCount": 8,
+      "layout": "vertical",
+      "sheetSize": [
+        16,
+        128
+      ],
+      "recommendedGameScale": 3,
+      "renderedSizePx": [
+        48,
+        48
+      ],
+      "defaultFps": 10,
+      "role": "hazard",
+      "description": "3페이즈 플레이어 과거 이동 경로 시한폭탄 (시침 틱다운 -> 폭발, 16x16 -> 48x48px)"
+    },
+    {
+      "id": "Chrono_Seal_Crystal",
+      "group": "Chronos_Time",
+      "sheet": "Chrono_Seal_Crystal_Sheet.png",
+      "frames": [
+        "frames/Chrono_Seal_Crystal/Chrono_Seal_Crystal_01.png",
+        "frames/Chrono_Seal_Crystal/Chrono_Seal_Crystal_02.png",
+        "frames/Chrono_Seal_Crystal/Chrono_Seal_Crystal_03.png",
+        "frames/Chrono_Seal_Crystal/Chrono_Seal_Crystal_04.png",
+        "frames/Chrono_Seal_Crystal/Chrono_Seal_Crystal_05.png",
+        "frames/Chrono_Seal_Crystal/Chrono_Seal_Crystal_06.png",
+        "frames/Chrono_Seal_Crystal/Chrono_Seal_Crystal_07.png",
+        "frames/Chrono_Seal_Crystal/Chrono_Seal_Crystal_08.png"
+      ],
+      "frameWidth": 20,
+      "frameHeight": 24,
+      "frameCount": 8,
+      "layout": "vertical",
+      "sheetSize": [
+        20,
+        192
+      ],
+      "recommendedGameScale": 3,
+      "renderedSizePx": [
+        60,
+        72
+      ],
+      "defaultFps": 10,
+      "role": "destructible-core",
+      "description": "3페이즈 파괴 가능한 시간 봉인 크리스탈 (부유 + 공전 씰 4점, 20x24 -> 60x72px)"
+    }
+  ]
+}
