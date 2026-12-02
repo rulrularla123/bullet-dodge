@@ -66,8 +66,9 @@ for(const dir of ['enemies','player','bosses'])if(fs.existsSync(at(dir)))scan(di
 const catalog={};
 for(const file of files){const im=decode(at(file)),counts={};for(let i=0;i<im.data.length;i+=4)if(im.data[i+3]){const key=hex([...im.data.subarray(i,i+3)]);counts[key]=(counts[key]||0)+1;}
   catalog[file]=Object.fromEntries(Object.entries(counts).sort((a,b)=>b[1]-a[1]));}
-const stageOrder=[1,2,3,4,5,10,6,7,11,9,8,12],bars=[];
+const stageOrder=[1,2,3,4,15,5,10,6,7,11,9,8,12],bars=[];
 const bossDefinitions=Array.from({length:10},(_,i)=>{const t=i+1,id=`Tier_${String(t).padStart(2,'0')}`;return {t,id,model:`bosses/${id}/Boss.png`};});
+bossDefinitions.push({t:15,id:'Tier_15',model:'bosses/Tier_15/Boss.png'});
 bossDefinitions.push({t:12,id:'Tier_12',model:'bosses/Tier_12/Boss.png'});
 bossDefinitions.push({t:11,id:'Chain_Boss',model:'bosses/Chain_Boss/Parts/Head_And_Saws.png'});
 for(const {t,id,model} of bossDefinitions){
@@ -103,6 +104,9 @@ for(const {t,id,model} of bossDefinitions){
       for(const cx of [12,51])for(const [dx,dy] of [[-1,-2],[0,-2],[1,-2],[-2,-1],[2,-1],[-2,0],[2,0],[-1,1],[0,1],[1,1]])add(cx+dx,6+dy,dy<0?bright:base);
     } else if(t===9) {
       for(const cx of [12,51])for(const [dx,dy] of [[0,-2],[-1,-1],[-2,0],[-1,0],[0,0],[-1,1],[-2,2]])add(cx+dx,6+dy,dy<0?bright:base);
+    } else if(t===15) {
+      // Toxic acid droplet & bubble clusters strictly in transparent margin
+      for(const cx of [12,51])for(const [dx,dy,c] of [[0,-2,bright],[-1,-1,base],[0,-1,bright],[1,-1,base],[-2,0,base],[0,0,base],[2,0,base],[-1,1,dark],[1,1,bright]])add(cx+dx,7+dy,c);
     } else {
       for(const cx of [12,51]){add(cx,6,bright);add(cx-1,7,base);add(cx+1,7,base);add(cx,8,secondary);}
     }

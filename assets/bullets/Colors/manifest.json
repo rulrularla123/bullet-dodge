@@ -103,7 +103,7 @@
     },
     {
       "id": "Tier_05",
-      "displayStage": 5,
+      "displayStage": 6,
       "model": "bosses/Tier_05/Boss.png",
       "primary": "#990030",
       "secondary": "#ed1c24",
@@ -120,7 +120,7 @@
     },
     {
       "id": "Tier_06",
-      "displayStage": 7,
+      "displayStage": 8,
       "model": "bosses/Tier_06/Boss.png",
       "primary": "#ed1c24",
       "secondary": "#990030",
@@ -137,7 +137,7 @@
     },
     {
       "id": "Tier_07",
-      "displayStage": 8,
+      "displayStage": 9,
       "model": "bosses/Tier_07/Boss.png",
       "primary": "#a8e61d",
       "secondary": "#22b14c",
@@ -154,7 +154,7 @@
     },
     {
       "id": "Tier_08",
-      "displayStage": 11,
+      "displayStage": 12,
       "model": "bosses/Tier_08/Boss.png",
       "primary": "#43d8fa",
       "secondary": "#00b7ef",
@@ -171,7 +171,7 @@
     },
     {
       "id": "Tier_09",
-      "displayStage": 10,
+      "displayStage": 11,
       "model": "bosses/Tier_09/Boss.png",
       "primary": "#00b7ef",
       "secondary": "#0033ff",
@@ -188,7 +188,7 @@
     },
     {
       "id": "Tier_10",
-      "displayStage": 6,
+      "displayStage": 7,
       "model": "bosses/Tier_10/Boss.png",
       "primary": "#9900ff",
       "secondary": "#bc5bfc",
@@ -204,8 +204,25 @@
       ]
     },
     {
+      "id": "Tier_15",
+      "displayStage": 5,
+      "model": "bosses/Tier_15/Boss.png",
+      "primary": "#00ff08",
+      "secondary": "#008a02",
+      "size": [
+        64,
+        32
+      ],
+      "fillRect": [
+        5,
+        16,
+        54,
+        2
+      ]
+    },
+    {
       "id": "Tier_12",
-      "displayStage": 12,
+      "displayStage": 13,
       "model": "bosses/Tier_12/Boss.png",
       "primary": "#ed00ca",
       "secondary": "#00d9ff",
@@ -222,7 +239,7 @@
     },
     {
       "id": "Chain_Boss",
-      "displayStage": 9,
+      "displayStage": 10,
       "model": "bosses/Chain_Boss/Parts/Head_And_Saws.png",
       "primary": "#b71c1c",
       "secondary": "#ed1c24",
@@ -620,6 +637,154 @@
       "#ed00ca": 28,
       "#00d9ff": 21
     },
+    "enemies/Tier_13/Enemy_01.png": {
+      "#000000": 160,
+      "#ffffff": 64,
+      "#ff5722": 44,
+      "#ff9800": 36,
+      "#757575": 24,
+      "#303f9f": 14,
+      "#1a237e": 10,
+      "#bdbdbd": 8
+    },
+    "enemies/Tier_13/Enemy_02.png": {
+      "#000000": 214,
+      "#ffffff": 85,
+      "#ff5722": 44,
+      "#ff9800": 36,
+      "#bdbdbd": 29,
+      "#757575": 24,
+      "#303f9f": 14,
+      "#42555e": 11,
+      "#1a237e": 10,
+      "#607d8b": 9
+    },
+    "enemies/Tier_13/Enemy_03.png": {
+      "#000000": 274,
+      "#ffffff": 85,
+      "#ff5722": 75,
+      "#ff9800": 65,
+      "#bdbdbd": 29,
+      "#757575": 24,
+      "#303f9f": 14,
+      "#42555e": 11,
+      "#1a237e": 10,
+      "#607d8b": 9
+    },
+    "enemies/Tier_13/Enemy_04.png": {
+      "#000000": 310,
+      "#ffffff": 132,
+      "#ff5722": 70,
+      "#ff9800": 60,
+      "#bdbdbd": 52,
+      "#757575": 30,
+      "#42555e": 11,
+      "#607d8b": 9,
+      "#303f9f": 7,
+      "#1a237e": 5
+    },
+    "enemies/Tier_14/Enemy_01.png": {
+      "#000000": 61,
+      "#dba400": 43,
+      "#a37500": 30,
+      "#ffcb3b": 25
+    },
+    "enemies/Tier_14/Enemy_01_Body_Back.png": {
+      "#000000": 1
+    },
+    "enemies/Tier_14/Enemy_01_Body_Front.png": {
+      "#000000": 36,
+      "#dba400": 18,
+      "#ffcb3b": 11,
+      "#a37500": 9
+    },
+    "enemies/Tier_14/Enemy_02.png": {
+      "#000000": 108,
+      "#dba400": 94,
+      "#a37500": 53,
+      "#ffcb3b": 43,
+      "#c28e00": 14
+    },
+    "enemies/Tier_14/Enemy_02_Body_Back.png": {
+      "#0c0904": 27,
+      "#dba400": 3,
+      "#000000": 1
+    },
+    "enemies/Tier_14/Enemy_02_Body_Front.png": {
+      "#000000": 24,
+      "#dba400": 9,
+      "#ffcb3b": 7,
+      "#a37500": 5
+    },
+    "enemies/Tier_14/Enemy_03.png": {
+      "#000000": 138,
+      "#dba400": 108,
+      "#a37500": 67,
+      "#ffcb3b": 55,
+      "#c28e00": 14
+    },
+    "enemies/Tier_14/Enemy_03_Body_Back.png": {
+      "#0c0904": 27,
+      "#dba400": 3,
+      "#000000": 1
+    },
+    "enemies/Tier_14/Enemy_03_Body_Front.png": {
+      "#000000": 54,
+      "#dba400": 23,
+      "#a37500": 19,
+      "#ffcb3b": 19
+    },
+    "enemies/Tier_14/Enemy_04.png": {
+      "#000000": 162,
+      "#dba400": 115,
+      "#a37500": 72,
+      "#ffcb3b": 55,
+      "#c28e00": 14
+    },
+    "enemies/Tier_14/Enemy_04_Body_Back.png": {
+      "#0c0904": 27,
+      "#000000": 25,
+      "#dba400": 10,
+      "#a37500": 5
+    },
+    "enemies/Tier_14/Enemy_04_Body_Front.png": {
+      "#000000": 54,
+      "#dba400": 23,
+      "#a37500": 19,
+      "#ffcb3b": 19
+    },
+    "enemies/Tier_15/Enemy_01.png": {
+      "#000000": 78,
+      "#212121": 33,
+      "#263238": 33,
+      "#00ff08": 20,
+      "#008a02": 10
+    },
+    "enemies/Tier_15/Enemy_02.png": {
+      "#000000": 146,
+      "#ffc107": 79,
+      "#212121": 33,
+      "#263238": 33,
+      "#ff9800": 29,
+      "#00ff08": 20,
+      "#008a02": 10
+    },
+    "enemies/Tier_15/Enemy_03.png": {
+      "#000000": 200,
+      "#ffc107": 79,
+      "#212121": 71,
+      "#263238": 55,
+      "#ff9800": 29,
+      "#00ff08": 20,
+      "#008a02": 10
+    },
+    "enemies/Tier_15/Enemy_04.png": {
+      "#000000": 206,
+      "#00ff08": 110,
+      "#212121": 71,
+      "#008a02": 56,
+      "#263238": 55
+    },
     "player/주인공.png": {
       "#000000": 100,
       "#ffffff": 28,
@@ -880,6 +1045,122 @@
       "#ed00ca": 75,
       "#00d9ff": 74,
       "#ffffff": 50
+    },
+    "bosses/Tier_12/Hands/Hands.png": {
+      "#000000": 180
+    },
+    "bosses/Tier_12/Hands/Part1_Arm.png": {
+      "#000000": 110
+    },
+    "bosses/Tier_12/Hands/Part2_Arm.png": {
+      "#000000": 153
+    },
+    "bosses/Tier_13/Boss.png": {
+      "#000000": 410,
+      "#ffffff": 154,
+      "#d500f9": 99,
+      "#757575": 67,
+      "#673ab7": 65,
+      "#bdbdbd": 55,
+      "#ff5722": 39,
+      "#ff9800": 31,
+      "#42555e": 11,
+      "#607d8b": 9,
+      "#303f9f": 7,
+      "#1a237e": 5
+    },
+    "bosses/Tier_13/Boss_Berserk.png": {
+      "#051324": 524,
+      "#38f6ff": 141,
+      "#0095e8": 132,
+      "#d6eeff": 116,
+      "#3e5368": 65,
+      "#7a95ad": 58,
+      "#7df9ff": 54,
+      "#ffffff": 43,
+      "#284159": 40,
+      "#00c8ff": 27,
+      "#aef9ff": 27,
+      "#00b8ff": 22,
+      "#7ab8e8": 21,
+      "#42555e": 11,
+      "#607d8b": 9,
+      "#58f4ff": 7,
+      "#0077cc": 7,
+      "#00a8ff": 6,
+      "#5cf4ff": 4,
+      "#f7ffff": 4,
+      "#9ef8ff": 2
+    },
+    "bosses/Tier_14/Boss.png": {
+      "#000000": 222,
+      "#dba400": 127,
+      "#a37500": 90,
+      "#ffcb3b": 55,
+      "#c28e00": 14
+    },
+    "bosses/Tier_14/Boss_Body_Back.png": {
+      "#000000": 85,
+      "#0c0904": 27,
+      "#a37500": 23,
+      "#dba400": 22
+    },
+    "bosses/Tier_14/Boss_Body_Front.png": {
+      "#000000": 54,
+      "#dba400": 23,
+      "#a37500": 19,
+      "#ffcb3b": 19
+    },
+    "bosses/Tier_14/Gear_Hollow.png": {
+      "#dba400": 25,
+      "#000000": 24,
+      "#a37500": 21,
+      "#ffcb3b": 14
+    },
+    "bosses/Tier_14/Gear_Hollow_Crop.png": {
+      "#dba400": 25,
+      "#000000": 24,
+      "#a37500": 21,
+      "#ffcb3b": 14
+    },
+    "bosses/Tier_14/Gear_Mini.png": {
+      "#000000": 12,
+      "#a37500": 4
+    },
+    "bosses/Tier_14/Gear_Mini_Crop.png": {
+      "#000000": 12,
+      "#a37500": 4
+    },
+    "bosses/Tier_14/Gear_Solid.png": {
+      "#dba400": 33,
+      "#000000": 20,
+      "#c28e00": 14,
+      "#ffcb3b": 10
+    },
+    "bosses/Tier_14/Gear_Solid_Crop.png": {
+      "#dba400": 33,
+      "#000000": 20,
+      "#c28e00": 14,
+      "#ffcb3b": 10
+    },
+    "bosses/Tier_14/Sword.png": {
+      "#000000": 79,
+      "#a37500": 36,
+      "#dba400": 26,
+      "#ffcb3b": 16
+    },
+    "bosses/Tier_14/Sword_Short.png": {
+      "#000000": 65,
+      "#a37500": 33,
+      "#dba400": 23,
+      "#ffcb3b": 16
+    },
+    "bosses/Tier_15/Boss.png": {
+      "#000000": 342,
+      "#00ff08": 134,
+      "#212121": 127,
+      "#263238": 95,
+      "#008a02": 68
     }
   }
 }

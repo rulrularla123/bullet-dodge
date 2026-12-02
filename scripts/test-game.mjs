@@ -848,18 +848,17 @@ test('Electric volleys freeze while paused, expire offscreen, and clear on resta
  s.mode='PLAYING';v.active=true;v.orbs.forEach(o=>{o.x=-200;o.launched=true;});g.updateElectricVolleys(0.01);assert.equal(s.electricVolleys.length,0);
  g.spawnElectricVolley(s.boss);g.resetGame();assert.equal(s.electricVolleys.length,0);
  g.startTierBoss(9);g.spawnElectricVolley(s.boss);g.handleBossDefeated();
- assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,10);assert.equal(s.electricVolleys.length,0);
+ assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,8);assert.equal(s.electricVolleys.length,0);
 });
-test('Electricity and rush-fleet stages lead to error stage 12, singularity stage 13, and chronos stage 14 before the final boss',()=>{
- fresh();g.startTierBoss(9);g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,10);
- g.applyRewardChoice('skills');assert.equal(s.currentTier,8);assert.equal(g.getStageNumber(s.currentTier),11);assert.equal(s.phase,'WAVE');
- g.startTierBoss(8);g.handleBossDefeated();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,12);
- g.startTierBoss(12);g.handleBossDefeated();finishErrorHandsForTest();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,12);
- g.applyRewardChoice('skills');assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,13);
- g.startTierBoss(13);s.boss.tier13P3Complete=true;g.handleBossDefeated();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,14);
- g.startTierBoss(14);s.boss.tier14P3Complete=true;g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,14);
- g.applyRewardChoice('skills');assert.equal(s.phase,'FINAL_SHADOW');
- g.jumpToTierWave(g.getPatternTier(9));assert.equal(s.currentTier,11);assert.equal(s.boss.kind,'CHAIN_BOSS');
+test('Electricity and rush-fleet stages lead to error stage 13, singularity stage 14, and chronos stage 15 before the final boss',()=>{
+ fresh();g.startTierBoss(9);g.handleBossDefeated();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,8);assert.equal(g.getStageNumber(s.currentTier),12);
+ g.startTierBoss(8);g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,12);
+ g.applyRewardChoice('skills');assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,12);
+ g.startTierBoss(12);g.handleBossDefeated();finishErrorHandsForTest();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,13);
+ g.startTierBoss(13);s.boss.tier13P3Complete=true;g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,14);
+ g.applyRewardChoice('skills');assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,14);
+ g.startTierBoss(14);s.boss.tier14P3Complete=true;g.handleBossDefeated();assert.equal(s.phase,'FINAL_SHADOW');
+ g.jumpToTierWave(g.getPatternTier(10));assert.equal(s.currentTier,11);assert.equal(s.boss.kind,'CHAIN_BOSS');
 });
 
 test('Electric shots reroll independent bounded speeds and progressively form one point, line, triangle',()=>{
@@ -965,14 +964,15 @@ for(const fps of [30,60]) test(`Two electric lasers finish the long muzzle charg
  s.player.invulnTimer=0;s.player.x=a.ox+Math.cos(a.angle)*120;s.player.y=a.oy+Math.sin(a.angle)*120;
  g.updateGame(0);assert.equal(s.player.hp,4);assert.equal(s.player.stunRemaining,0.3);
 });
-test('Stage 8 reward leads to chain survival, chain boss, then electricity at stage 10',()=>{
+test('Stage 9 leads to chain survival, chain boss, then electricity at stage 11',()=>{
  fresh();g.startTierBoss(7);g.handleBossDefeated();assert.equal(s.rewardPendingTier,8);
- g.applyRewardChoice('skills');assert.equal(s.currentTier,11);assert.equal(s.boss.kind,'CHAIN_BOSS');assert.equal(s.boss.combat,false);
+ g.applyRewardChoice('skills');assert.equal(s.currentTier,15);assert.equal(g.getStageNumber(s.currentTier),9);
+ g.startTierBoss(15);g.handleBossDefeated();assert.equal(s.currentTier,11);assert.equal(s.boss.kind,'CHAIN_BOSS');assert.equal(s.boss.combat,false);
  const chain=s.boss;s.tierWaveElapsed=59.99;g.updateGame(0.02);
  assert.equal(s.boss,chain);assert.equal(chain.combat,true);assert.equal(s.phase,'BOSS');
- g.handleBossDefeated();assert.equal(s.currentTier,9);assert.equal(g.getStageNumber(s.currentTier),10);
+ g.handleBossDefeated();assert.equal(s.currentTier,9);assert.equal(g.getStageNumber(s.currentTier),11);
  s.enemySpawnTimer=100;s.tierWaveElapsed=59.99;g.updateGame(0.02);assert.equal(s.boss.path,'bosses/Tier_09/Boss.png');
- assert.equal(nodes.get('stage-label').textContent,'TIER 10 BOSS');
+ assert.equal(nodes.get('stage-label').textContent,'TIER 11 BOSS');
 });
 
 for(const fps of [30,60]) test(`Electric boss fires five slow-turning beams for five seconds, with impact effects and no triangle overlap (${fps}fps)`,()=>{
@@ -1097,7 +1097,7 @@ for(const fps of [30,60]) test(`Electric network flies out, warns without damage
  while(b.electricField) g.updateGame(1/fps);
  assert.equal(b.electricFieldCooldown,20);assert.equal(b.phase2Active,false);
  tick(20.1,fps);assert.ok(b.electricField);assert.equal(s.telemetry.bossPhase2Triggered[9],1);
- g.handleBossDefeated();assert.equal(s.boss,null);assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,10);
+ g.handleBossDefeated();assert.equal(s.boss,null);assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,8);assert.equal(g.getStageNumber(s.currentTier),12);
  g.resetGame();assert.equal(s.boss,null);
 });
 
@@ -1200,15 +1200,17 @@ for(const fps of [30,60]) test(`Simultaneously ready colored sweeps wait three t
  assert.notEqual(s.electricSweeps[0].color,s.electricSweeps[1].color);
 });
 
-test('Purple EMP is stage 6 after the original stage 5 dash boss, preserving pattern IDs',()=>{
- fresh();assert.equal(g.getPatternTier(6),10);assert.equal(g.getStageNumber(5),5);
- assert.equal(g.getStageNumber(9),10);assert.equal(g.getStageNumber(8),11);
+test('Dash is stage 5, Purple EMP is stage 6, Missile is stage 7, Laser is stage 8, and Acid is stage 9 while preserving pattern IDs',()=>{
+ fresh();assert.equal(g.getPatternTier(5),5);assert.equal(g.getPatternTier(6),10);assert.equal(g.getPatternTier(7),6);assert.equal(g.getPatternTier(8),7);assert.equal(g.getPatternTier(9),15);
+ assert.equal(g.getStageNumber(5),5);assert.equal(g.getStageNumber(10),6);assert.equal(g.getStageNumber(6),7);assert.equal(g.getStageNumber(7),8);assert.equal(g.getStageNumber(15),9);
+ assert.equal(g.getStageNumber(9),11);assert.equal(g.getStageNumber(8),12);
  for(let i=1;i<=4;i++) {const e=g.spawnWaveEnemy(10,{enemyIdx:i});assert.ok(e.path.endsWith(`Tier_10/Enemy_0${i}.png`));assert.equal(e.spec.muzzles[0].x,16);}
  g.startTierBoss(4);g.handleBossDefeated();g.applyRewardChoice('skills');assert.equal(s.currentTier,5);
  g.startTierBoss(5);g.handleBossDefeated();assert.equal(s.currentTier,10);
  s.enemySpawnTimer=100;s.tierWaveElapsed=59.99;g.updateGame(0.02);
  assert.equal(s.boss.path,'bosses/Tier_10/Boss.png');assert.equal(s.boss.maxHp,2300);
- g.handleBossDefeated();assert.equal(s.rewardPendingTier,6);g.applyRewardChoice('skills');assert.equal(g.getStageNumber(s.currentTier),7);
+ g.handleBossDefeated();assert.equal(s.rewardPendingTier,6);g.applyRewardChoice('skills');
+ assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,6);assert.equal(g.getStageNumber(s.currentTier),7);
 });
 test('Purple core currents originate at the core, are larger for the boss, and never cause electric stun',()=>{
  for(const isBoss of [false,true]) {
@@ -1771,9 +1773,8 @@ test('Both hand deaths remove every hazard before deletion, reward only once and
  g.errorPhase3.hit(p3,p3.hands[0],p3.hands[0].maxHp);g.updateErrorPhase3(b,0.01);assert.equal(s.phase,'BOSS');assert.equal(s.player.hp,2);
  g.errorPhase3.hit(p3,p3.hands[1],p3.hands[1].maxHp);s.player.x=80;
  g.updateErrorPhase3(b,0.01);assert.ok(p3.ending>0);assert.equal(p3.pools.length,0);assert.equal(p3.minis.length,0);assert.equal(s.player.hp,2);
- g.updateErrorPhase3(b,1.9);assert.equal(s.boss,null);assert.equal(s.mode,'REWARD');assert.equal(s.player.hp,4);
- g.handleBossDefeated();assert.equal(s.player.hp,4);
- g.applyRewardChoice('skills');assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,13);assert.equal(g.isErrorAttackContext(),false);
+ g.updateErrorPhase3(b,1.9);assert.equal(s.boss,null);assert.equal(s.player.hp,4);assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,13);
+ g.handleBossDefeated();assert.equal(s.player.hp,4);assert.equal(g.isErrorAttackContext(),false);
 });
 for(const fps of [30,60])test(`Phase-three patterns repeat with bounded trails, no old attacks and pure rendering (${fps}fps)`,()=>{
  const b=phase3Test();s.debugInvincible=true;let laser=false,mini=false,ground=false;
@@ -2033,9 +2034,9 @@ test('Top and bottom rakes preserve handedness and move consistently with their 
  }
 });
 
-test('Error stage flags stop at victory even when advancing to Stage 13 wave and Final Shadow',()=>{
+test('Error stage flags stop at victory even when advancing to Stage 14 wave and Final Shadow',()=>{
  fresh();s.currentTier=12;g.startTierBoss(12);g.applyErrorCorruption();
- g.handleBossDefeated();finishErrorHandsForTest();assert.equal(s.mode,'REWARD');g.applyRewardChoice('skills');
+ g.handleBossDefeated();finishErrorHandsForTest();
  assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,13);assert.equal(g.isErrorAttackContext(),false);
  g.spawnEnemyBullet(1000,300,-200,0);assert.equal(s.enemyBullets.at(-1).glitch,false);
  const laserEnemy=g.spawnWaveEnemy(7,{enemyIdx:4});g.fireSmallEnemyLaser(laserEnemy);assert.equal(s.lasers.at(-1).glitch,false);
@@ -2130,7 +2131,7 @@ test('Requested boss health applies to fleet, error and final form, including th
 });
 test('Every ordinary minion grows by displayed stage and tech, including reordered and reused tiers',()=>{
  const previous=[0,0,0,0];
- for(let stage=1;stage<=12;stage++) {
+ for(let stage=1;stage<=13;stage++) {
   const tier=g.getPatternTier(stage);fresh();g.jumpToTierWave(tier);
   for(let tech=1;tech<=4;tech++) {
    const expected=2*Math.ceil(34*Math.pow(1.25,stage-1)*[1,1.35,1.8,2.4][tech-1]);
@@ -2145,7 +2146,7 @@ test('Every ordinary minion grows by displayed stage and tech, including reorder
 
 test('Error wave has six final-tech variants with original pattern identities and dedicated sprites',()=>{
  fresh();g.jumpToTierWave(12);
- assert.equal(g.getPatternTier(12),12);assert.equal(g.getStageNumber(8),11);
+ assert.equal(g.getPatternTier(13),12);assert.equal(g.getStageNumber(8),12);
  const expected=[7,5,8,6,9,10];
  for(let variant=1;variant<=6;variant++) {
   const enemy=g.spawnWaveEnemy(12,{errorVariant:variant});
@@ -2858,8 +2859,10 @@ test('Final 10 seconds triggers perimeter fleet wheel (Pattern 3) and surviving 
  // Advance through the 1.65s fleet-down + boss explosion sequence
  for(let i=0;i<150&&s.boss;i++)g.updateGame(1/60);
  assert.equal(s.boss,null);assert.equal(s.dashers.length,0);
+ assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,12);
+ assert.equal(s.player.hp,Math.min(s.player.maxHp,hpAfterHit+2),'defeating Stage 12 boss restores +2 HP');
+ g.applyRewardChoice('skills');
  assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,12);
- assert.equal(s.player.hp,Math.min(s.player.maxHp,hpAfterHit+2),'defeating Stage 11 boss restores +2 HP');
 });
 
 test('Tier 13 wave stages: 1-2 shoot animated gravity purple orbs with reduced count, 3 launches Micro Black Holes (2 dmg), and 4 fires 1-dmg Mini Railgun',()=>{
@@ -3119,18 +3122,21 @@ test('Tier 13 Boss P3 enters sky-blue Berserk form alongside hyper-spinning Neut
  assert.equal(sawSupernovaDetonated,true,'Neutron Star finale triggers supernova detonation');
  assert.equal(sawBossObliterated,true,'Supernova shockwave obliterates the Berserk Boss before transition');
  assert.equal(sawBossShards,true,'Boss obliteration emits disintegrating vapor shards');
- assert.equal(s.phase,'WAVE','clearing Stage 13 transitions to Stage 14 Chronos wave');
- assert.equal(s.currentTier,14,'Stage 13 advances to Stage 14 Chronos');
- assert.equal(s.player.hp,4,'clearing Stage 13 Neutron Star heals +2 HP');
+ assert.equal(s.mode,'REWARD','clearing Stage 14 opens reward modal before Stage 15 Chronos');
+ assert.equal(s.rewardPendingTier,14,'Stage 14 Singularity rewardPendingTier is 14');
+ assert.equal(s.player.hp,4,'clearing Stage 14 Neutron Star heals +2 HP');
  assert.ok(s.supernovaWhiteout,'supernova whiteout bridges seamlessly into the next stage');
  g.renderGame();
  for(let i=0;i<45;i++)g.updateGame(0.03);
- assert.equal(s.supernovaWhiteout,null,'supernova whiteout fades smoothly after transition');
+ assert.equal(s.supernovaWhiteout,null,'supernova whiteout fades smoothly during transition reward');
+ g.applyRewardChoice('skills');
+ assert.equal(s.phase,'WAVE','Stage 14 reward advances to Stage 15 Chronos wave');
+ assert.equal(s.currentTier,14,'Stage 14 advances to Stage 15 Chronos');
 });
 
 test('Tier 14 Chronos assets, wave minions (gear/needle/hitch/zones), Slow & Haste speed fields',()=>{
- assert.equal(g.CONFIG.TOTAL_TIERS,14);
- assert.equal(g.getStageNumber(14),14);
+ assert.equal(g.CONFIG.TOTAL_TIERS,15);
+ assert.equal(g.getStageNumber(14),15);
  assert.equal(g.BOSS_HP_TABLE[14],11500);
  assert.deepEqual([...g.SPRITE_SPECS['bosses/Tier_14/Boss.png'].size],[32,48]);
  assert.deepEqual([...g.SPRITE_SPECS['bosses/Tier_14/Sword.png'].size],[32,48]);
@@ -3467,7 +3473,7 @@ test('Tier 14 Chronos P3 revives at 1.2x HP with spinning swords, runs 7s/h cumu
  assert.equal(s.player.hp,0);
  assert.equal(s.mode,'GAMEOVER','Midnight Execution completes cleanly into GAMEOVER');
 
- // Victory Path: Defeating revived Chronos BEFORE 12:00 clears Stage 14 (+2 HP -> Reward -> FINAL_SHADOW)
+ // Victory Path: Defeating revived Chronos BEFORE 12:00 clears Stage 15 (+2 HP -> FINAL_SHADOW)
  fresh();g.startTierBoss(14);const b2=s.boss;b2.entering=false;b2.x=b2.homeX;
  s.player.hp=2;
  g.advanceTier14Phase3ToHour(b2,4);
@@ -3476,10 +3482,423 @@ test('Tier 14 Chronos P3 revives at 1.2x HP with spinning swords, runs 7s/h cumu
  assert.equal(b2.tier14P3,null);
  assert.equal(b2.tier14P3Complete,true);
  assert.equal(s.player.hp,4,'Clearing revived Chronos before 12:00 restores +2 HP');
- assert.equal(s.mode,'REWARD');
- assert.equal(s.rewardPendingTier,14);
- g.applyRewardChoice('skills');
- assert.equal(s.phase,'FINAL_SHADOW','Stage 14 reward transitions directly into Final Boss');
+ assert.equal(s.phase,'FINAL_SHADOW','Stage 15 Chronos transitions directly into Final Boss');
+});
+
+test('Tier 15 Acid stage placement, animated FX sheets, Fireman traveling extinguisher clouds, yellow 1-DMG (+40% exposure) drums, Lasers_V2 assets, pools, and persistent P2 gas',()=>{
+ assert.equal(g.CONFIG.TOTAL_TIERS,15);
+ assert.equal(g.getStageNumber(15),9);
+ assert.equal(g.getPatternTier(9),15);
+ assert.equal(g.BOSS_HP_TABLE[15],7000);
+ assert.deepEqual([...g.SPRITE_SPECS['bosses/Tier_15/Boss.png'].size],[40,48]);
+ for(let i=1;i<=4;i++)assert.deepEqual([...g.SPRITE_SPECS[`enemies/Tier_15/Enemy_0${i}.png`].size],[32,48]);
+
+ const requiredPaths=[
+  'assets/enemies/Tier_15/Enemy_01.png','assets/enemies/Tier_15/Enemy_02.png',
+  'assets/enemies/Tier_15/Enemy_03.png','assets/enemies/Tier_15/Enemy_04.png',
+  'assets/bosses/Tier_15/Boss.png','assets/ui/boss_bars/Tier_15_Full.png',
+  'assets/effects/Acid_Bio/Acid_Gas_Puff_Sheet.png',
+  'assets/effects/Acid_Bio/Acid_Fireman_Cloud_Sheet.png','assets/effects/Acid_Bio/Acid_Extinguisher_Core_Sheet.png',
+  'assets/effects/Acid_Bio/Acid_Spray_Stream_Sheet.png','assets/effects/Acid_Bio/Acid_Spray_Nozzle_Sheet.png',
+  'assets/effects/Acid_Bio/Acid_Edge_Splash_Sheet.png','assets/effects/Acid_Bio/Acid_Drum_Sheet.png',
+  'assets/effects/Acid_Bio/Acid_Splash_Burst_Sheet.png','assets/effects/Acid_Bio/Acid_Pool_Sheet.png'
+ ];
+ for(const color of ['Cyan','Blue','Red','Orange','Yellow','Lime','Violet','Pink']){
+  for(const part of ['Beam','Muzzle','Charge']) requiredPaths.push(`assets/effects/Lasers_V2/${part}_${color}_Sheet.png`);
+ }
+ for(const rel of requiredPaths){
+  assert.ok(fs.existsSync(fileURLToPath(new URL(`../${rel}`,import.meta.url))),`${rel} exists`);
+ }
+
+ // Global Lasers_V2 render safety across Stage 1/2/3 & Player E-skill + upgraded Explosion/Particle VFX
+ fresh();
+ s.player.skills.laser.remaining=2;s.player.skills.laser.elapsed=0.5;
+ s.explosions.push({x:420,y:360,radius:96,timer:0.35,maxTimer:0.55});
+ g.spawnExplosion(640,360,'#78d8ff',26);
+ assert.ok(s.particles.some(pt=>pt.kind==='FLASH'&&pt.color==='#78d8ff'));
+ assert.ok(s.particles.some(pt=>pt.kind==='RING'&&pt.color==='#78d8ff'));
+ assert.ok(s.particles.some(pt=>pt.kind==='PUFF'&&pt.color==='#78d8ff'));
+ assert.ok(s.particles.some(pt=>pt.kind==='SPARK'&&pt.color==='#78d8ff'));
+ assert.ok(s.particles.some(pt=>pt.kind==='EMBER'&&pt.color==='#78d8ff'));
+ g.stepParticles(0.05);
+ assert.ok(s.particles.every(pt=>pt.age>0));
+ g.renderGame();
+ for(const color of ['Cyan','Blue','Red','Orange','Yellow','Lime','Violet','Pink']){
+  g.renderLaserBeam({kind:'STANDARD',stage:1,color,scale:2,widthMultiplier:1.5,ox:980,oy:350,angle:Math.PI,length:980,elapsed:0.3,stage1Time:0.72,stage2Time:0.36});
+  g.renderLaserBeam({kind:'STANDARD',stage:2,color,scale:2,widthMultiplier:1.5,ox:980,oy:350,angle:Math.PI,length:980,elapsed:0.9,stage1Time:0.72,stage2Time:0.36});
+  g.renderLaserBeam({kind:'STANDARD',stage:3,color,scale:2,widthMultiplier:1.5,ox:980,oy:350,angle:Math.PI,length:980,elapsed:1.5,stage1Time:0.72,stage2Time:0.36,stageTimer:1.5,followEnemyId:'test'});
+ }
+ g.stepParticles(1.5);
+ assert.equal(s.particles.length,0,'Upgraded explosion particles fade and expire cleanly');
+
+ // 4 Tier 15 Acid Minions: slow single orbs (1-2) and slow twin orbs (3-4), each adding +10% Acid Exposure and carrying into Boss
+ fresh();s.phase='WAVE';s.currentTier=15;
+ const e1=g.spawnWaveEnemy(15,{enemyIdx:1});e1.entering=false;e1.x=980;e1.y=220;
+ g.fireTier15MinionPattern(e1);
+ assert.equal(s.enemyBullets.length,1,'Enemy 1 fires 1 slow acid orb');assert.equal(s.enemyBullets[0].color,'Lime');
+ assert.ok(Math.hypot(s.enemyBullets[0].vx,s.enemyBullets[0].vy)<=185);
+ assert.equal(s.enemyBullets[0].acidExposureAmount,10);
+ s.player.hp=5;s.player.invulnTimer=0;
+ s.enemyBullets[0].x=s.player.x;s.enemyBullets[0].y=s.player.y;
+ g.updateGame(0.016);
+ assert.equal(s.player.acidExposure,10,'Wave Enemy 1 acid orb hit adds +10% acid exposure');
+
+ const e2=g.spawnWaveEnemy(15,{enemyIdx:2});e2.entering=false;e2.x=980;e2.y=260;
+ g.fireTier15MinionPattern(e2);
+ assert.equal(s.enemyBullets.length,1,'Enemy 2 fires 1 slow acid orb');assert.equal(s.enemyBullets[0].color,'Lime');
+ assert.ok(Math.hypot(s.enemyBullets[0].vx,s.enemyBullets[0].vy)<=195);
+ assert.equal(s.enemyBullets[0].acidExposureAmount,10);
+ s.player.invulnTimer=0;s.player.hp=5;
+ s.enemyBullets[0].x=s.player.x;s.enemyBullets[0].y=s.player.y;
+ g.updateGame(0.016);
+ assert.equal(s.player.acidExposure,20,'Wave Enemy 2 acid orb hit adds +10% acid exposure');
+
+ const e3=g.spawnWaveEnemy(15,{enemyIdx:3});e3.entering=false;e3.x=980;e3.y=340;
+ g.fireTier15MinionPattern(e3);
+ assert.equal(s.enemyBullets.length,2,'Enemy 3 fires 2 slow acid orbs');
+ assert.ok(s.enemyBullets.every(eb=>eb.color==='Lime'&&eb.acidExposureAmount===10&&Math.hypot(eb.vx,eb.vy)<=205));
+ assert.equal(s.acidSprays.length,0);
+ s.enemyBullets=[];
+
+ const e4=g.spawnWaveEnemy(15,{enemyIdx:4});e4.entering=false;e4.x=980;e4.y=420;
+ g.fireTier15MinionPattern(e4);
+ assert.equal(s.enemyBullets.length,2,'Enemy 4 fires 2 slow acid orbs');
+ assert.ok(s.enemyBullets.every(eb=>eb.color==='Lime'&&eb.acidExposureAmount===10&&Math.hypot(eb.vx,eb.vy)<=215));
+ assert.equal(s.acidBombs.length,0);assert.equal(s.acidPools.length,0);assert.equal(s.acidSprays.length,0);
+ s.player.invulnTimer=0;s.player.hp=5;
+ s.enemyBullets[0].x=s.player.x;s.enemyBullets[0].y=s.player.y;
+ g.updateGame(0.016);
+ assert.equal(s.player.acidExposure,30,'Wave Enemy 4 acid orb hit adds +10% acid exposure');
+ s.enemyBullets=[];
+
+ // Natural Wave -> Boss transition preserves wave exposure
+ g.startTierBoss(15);
+ assert.equal(s.player.acidExposure,30,'Stage 9 Wave acid exposure carries over into Stage 9 Boss fight');
+
+ // Boss Phase 1: Morning-glory concave trumpet flare + continuous non-stop spray + parallel drums
+ fresh();g.startTierBoss(15);const b=s.boss;b.entering=false;b.x=b.homeX;
+ assert.equal(b.path,'bosses/Tier_15/Boss.png');
+ assert.equal(b.barId,'Tier_15');
+ assert.equal(b.maxHp,7000);
+ assert.equal(s.player.acidExposure,0);
+ assert.ok(g.getAcidPlumeHalfWidth(0.2)<16,'Morning-glory stem stays compact near nozzle');
+ assert.ok(g.getAcidPlumeHalfWidth(0.6)>55,'Morning-glory bell opens cleanly through mid-span');
+ assert.ok(g.getAcidPlumeHalfWidth(1.0)>170,'Morning-glory bell blooms broadly toward outer edge');
+ assert.ok((g.getAcidPlumeHalfWidth(1.0)-g.getAcidPlumeHalfWidth(0.5))>2*(g.getAcidPlumeHalfWidth(0.5)-g.getAcidPlumeHalfWidth(0.0)),'Morning-glory flare curves concavely outward');
+
+ g.startTier15AcidSpray(b);
+ assert.equal(s.acidJets.length,2);
+ assert.equal(s.acidJets[0].phase,'WARN');
+ const p=s.player;p.hp=5;p.invulnTimer=0;
+ p.x=500;p.y=s.acidJets[0].oy;
+ g.updateGame(0.15);
+ assert.equal(p.hp,5,'WARN gas corridor is harmless before activation');
+ assert.equal(p.acidExposure,0);
+ assert.ok(s.acidJets[0].powderMotes.length>0,'WARN nozzle emits harmless pre-spray hissing mist motes');
+ tick(1.05);
+ assert.equal(b.acidMode,'SPRAY_ACTIVE');
+ assert.equal(s.acidJets.length,2);
+ assert.equal(s.acidJets[0].phase,'ACTIVE');
+ assert.ok(s.acidJets.every(j=>j.plumeClouds.length>0&&j.currentLen>120&&j.currentLen<900),'Fireman extinguisher gas forms at nozzle and advances forward progressively instead of instant cone pop-in');
+
+ // Continuous spray expands into full morning-glory billowing Fireman gas clouds across the map + parallel drums
+ const [ang0A,ang1A]=b.acidCannonAngles;
+ tick(0.45);
+ assert.notEqual(b.acidCannonAngles[0],ang0A,'Upper cannon angle sways continuously');
+ assert.notEqual(b.acidCannonAngles[1],ang1A,'Lower cannon angle sways continuously');
+ assert.ok(Math.abs(b.acidCannonAngles[0]-ang0A)<0.25,'Spray cannon rotation stays slow enough to dodge');
+ s.debugInvincible=true;
+ tick(1.6);
+ const reachesEdge=(ox,oy,ang,len)=>{const ex=ox+Math.cos(ang)*len,ey=oy+Math.sin(ang)*len;return ex<=0||ex>=g.CONFIG.CANVAS_WIDTH||ey<=0||ey>=g.CONFIG.CANVAS_HEIGHT;};
+ assert.ok(s.acidJets.every(j=>reachesEdge(j.ox,j.oy,j.angle,j.currentLen)&&j.currentLen>=1200),'Twin morning-glory Fireman plumes extend cleanly beyond map edges after advancing');
+ assert.ok(s.acidGasPuffs.length>0,'Rebounding gas puffs spawn at screen edges');
+ for(const jet of s.acidJets){
+  const sizes=jet.plumeClouds.map(c=>c.size);
+  assert.ok(Math.min(...sizes)<58,'Fresh nozzle extinguisher puffs start smaller before blooming outward');
+  assert.ok(Math.max(...sizes)>135,'Traveling extinguisher clouds expand into wide morning-glory billows');
+  assert.ok(jet.powderMotes.length>0,'Active Fireman plume carries fine pressurized powder motes');
+  const uniqueAngles=new Set(jet.plumeClouds.map(c=>`${c.cosA.toFixed(3)},${c.sinA.toFixed(3)}`));
+  assert.ok(uniqueAngles.size>=3,'Clouds preserve emission vectors and naturally curve through world space as cannons sway');
+ }
+ tick(5.9);
+ s.debugInvincible=false;
+ assert.equal(s.mode,'PLAYING');
+ assert.ok(b.acidSprayTime>=7.8,'Continuous spray runs uninterrupted for full duration');
+ assert.equal(b.acidMode,'SPRAY_ACTIVE','Acid spray never awkwardly cuts off mid-fight');
+ assert.equal(s.acidJets.length,2);
+ assert.equal(s.acidJets[0].fade,1);
+ assert.ok(s.acidJets.every(j=>reachesEdge(j.ox,j.oy,j.angle,j.currentLen)));
+
+ // Spray cloud-puff collision deals 1 DMG + 10% Acid Exposure on cloud contact, and 0 DMG in safe corridor
+ const j0=s.acidJets[0];
+ const j1=s.acidJets[1];
+ const clHit=j0.plumeClouds.find(c=>c.age>=0.08&&c.dist>160&&c.dist<640)||j0.plumeClouds[Math.floor(j0.plumeClouds.length/2)];
+ p.invulnTimer=0;p.hp=5;p.acidExposure=0;
+ const safeY=Math.round((j0.oy+j1.oy)*0.5);
+ p.x=Math.round(j0.ox-240);p.y=safeY;
+ if(s.acidJets.every(j=>j.plumeClouds.every(c=>Math.hypot(p.x-c.x,p.y-c.y)>c.size*0.35+p.hitboxRadius))){
+  g.updateAcidJets(0.016);
+  assert.equal(p.hp,5,'Safe corridor between swaying gas plumes deals 0 damage');
+  assert.equal(p.acidExposure,0);
+ }
+ p.x=clHit.x;p.y=clHit.y;
+ g.updateAcidJets(0.016);
+ assert.equal(p.hp,4,'Active morning-glory Fireman gas cloud deals 1 damage on contact');
+ assert.equal(p.acidExposure,10,'Boss spray cloud hit adds +10% acid exposure');
+ g.renderGame();
+ assert.equal(s.enemyBullets.length,0,'Acid boss never fires standard bullet patterns');
+
+ // Drums launch in parallel without stopping SPRAY_ACTIVE; isolated drum detonation deals 1 DMG + 40% Acid Exposure
+ const dParallel=g.launchTier15AcidDrums(b);
+ assert.ok(dParallel&&b.acidDrumFlashTimer>0);
+ assert.equal(b.acidMode,'SPRAY_ACTIVE','Launching drums does not interrupt continuous acid spray');
+ assert.equal(s.acidJets.length,2);
+ s.acidBombs=[];s.acidJets=[];s.acidGasPuffs=[];s.acidPools=[];s.acidDrums=[];s.acidExplosions=[];s.lasers=[];
+ b.acidDrumQueue=[];b.acidMode='IDLE';b.acidTimer=99;b.acidDrumCooldown=99;b.acidBombTimer=99;
+ const d1=g.launchTier15AcidDrums(b);
+ assert.equal(s.lasers.length,0,'Acid boss fires zero lasers');
+ assert.ok(d1&&s.acidDrums.length>=1,'First yellow acid drum launches immediately');
+ assert.ok(d1.startX>g.CONFIG.CANVAS_WIDTH,'Yellow acid drum originates behind boss offscreen right');
+ assert.equal(d1.damage,1);
+ g.renderGame();
+ tick(0.5);
+ assert.ok(s.acidDrums.length>=2,'Second staggered yellow acid drum launches');
+ const d1Target={x:d1.targetX,y:d1.targetY,rem:Math.max(0.2,d1.travelTime-d1.age)};
+ g.renderGame();
+ b.acidMode='IDLE';b.acidTimer=99;b.acidDrumCooldown=99;
+ p.invulnTimer=0;p.hp=5;p.acidExposure=10;p.skills.shield.remaining=0;
+ p.x=d1Target.x;p.y=d1Target.y;
+ tick(d1Target.rem+0.15);
+ assert.equal(p.hp,4,'Yellow acid drum detonation deals 1 damage');
+ assert.equal(p.acidExposure,50,'Yellow acid drum hit adds +40% acid exposure');
+ assert.ok(s.acidPools.length>=1,'Yellow acid drum detonation creates acid pool');
+ assert.equal(s.acidPools[0].radius,84);
+ assert.ok(s.acidExplosions.length>=1,'Yellow acid drum detonation triggers acid splash explosion');
+ g.renderGame();
+ assert.equal(s.lasers.length,0,'Still zero lasers from Acid boss');
+
+ // Boss Phase 1: Fast core acid bomb + lingering damaging acid pool (+10% exposure each)
+ s.acidBombs=[];s.acidPools=[];s.acidJets=[];s.acidDrums=[];s.acidExplosions=[];s.lasers=[];
+ b.acidMode='IDLE';b.acidTimer=99;b.acidDrumCooldown=99;b.acidBombTimer=99;
+ const bomb=g.fireAcidCoreBomb(950,362,320,362);
+ assert.ok(bomb.speed>=500,'Core acid bomb travels quickly toward player');
+ tick(1.6);
+ assert.equal(s.acidBombs.length,0);
+ assert.equal(s.acidPools.length,1);
+ assert.equal(s.acidPools[0].radius,72);
+ p.invulnTimer=0;p.hp=5;p.acidExposure=20;p.x=320;p.y=362;
+ g.updateGame(0.016);
+ assert.equal(p.hp,4,'Acid pool damages player standing inside');
+ assert.equal(p.acidExposure,30,'Boss acid pool hit adds +10% acid exposure');
+ g.renderGame();
+ p.x=120;p.y=120;
+ tick(5.6);
+ assert.equal(s.acidPools.length,0,'Acid pool expires cleanly after lifetime');
+ b.acidTimer=0.25;b.acidBombTimer=2.6;
+
+ // Boss Phase 2 (<= 50% HP): map-wide interior rolling gas clouds + +2% exposure every 3s + continuous spray + 3 drums
+ s.debugInvincible=true;
+ b.hp=3500;
+ tick(0.05);
+ assert.equal(b.phase2Triggered,true);
+ assert.equal(b.acidMode,'GAS_BURST');
+ assert.ok(s.acidGas&&s.acidGas.phase==='BURST');
+ assert.ok(s.acidGas.eruptionClouds.length>=25,'Phase 2 opens with massive billowing gas eruption clouds');
+ assert.ok(s.acidGas.ambientClouds.length>=36,'Phase 2 seeds dense layered interior ambient gas clouds');
+ assert.ok(s.acidGas.ambientClouds.some(c=>c.x>=180&&c.x<=1020&&c.y>=200&&c.y<=520),'Phase 2 ambient gas clouds directly cover center map interior');
+ const wfStart=s.acidGas.waveFrontX;
+ g.renderGame();
+ tick(0.6);
+ assert.ok(s.acidGas.waveFrontX<wfStart,'Gas wavefront sweeps leftward across the map');
+ g.renderGame();
+ tick(1.6);
+ assert.equal(s.acidGas.phase,'ACTIVE');
+ assert.equal(s.acidGas.opacity,1,'Map-wide murky green gas blanket stays active continuously');
+ assert.equal(b.acidMode,'SPRAY_WARN','Phase 2 burst leads immediately into morning-glory spray charge');
+ tick(0.8);
+ assert.equal(b.acidMode,'SPRAY_ACTIVE','Phase 2 burst flows straight into continuous morning-glory spray');
+
+ // Verify interior ambient gas clouds are actually drawn onto canvas during Phase 2 overlay render
+ const puffImg=g.assets.images.get('effects/Acid_Bio/Acid_Gas_Puff_Sheet.png');
+ const prevW=puffImg.naturalWidth,prevH=puffImg.naturalHeight,prevC=puffImg.complete;
+ puffImg.naturalWidth=64;puffImg.naturalHeight=384;puffImg.complete=true;
+ imageDraws.length=0;
+ g.renderAcidGasOverlay();
+ puffImg.naturalWidth=prevW;puffImg.naturalHeight=prevH;puffImg.complete=prevC;
+ assert.ok(imageDraws.filter(d=>d[0]===puffImg).length>=60,'Phase 2 renders interior rolling gas clouds across the map in addition to border banks');
+
+ // Phase 2 passive exposure tick: +2% per 3.0s while boss lives
+ s.debugInvincible=false;
+ p.hp=5;p.invulnTimer=99;p.acidExposure=40;s.acidGas.exposureTickAccum=0;
+ s.acidJets=[];b.acidMode='IDLE';b.acidTimer=99;b.acidDrumCooldown=99;b.acidBombTimer=99;
+ tick(6.05);
+ assert.equal(p.acidExposure,44,'Phase 2 atmospheric gas adds +2% exposure every 3.0s');
+ for(const expLvl of [0,45,90]){
+  p.acidExposure=expLvl;
+  g.renderAcidExposureBorder();
+  g.renderAcidExposureHUD();
+ }
+
+ // 100% exposure execution cutscene -> Game Over
+ p.invulnTimer=0;p.hp=5;p.acidExposure=90;
+ g.addAcidExposure(10,'ACID TEST');
+ assert.equal(p.acidExposure,100);
+ assert.ok(s.acidExecution,'Reaching 100% exposure triggers corrosive execution');
+ assert.equal(p.hp,0);
+ tick(0.6);
+ g.renderGame();
+ tick(1.0);
+ assert.equal(s.acidExecution,null);
+ assert.equal(s.mode,'GAMEOVER','Completed 100% exposure execution ends in Game Over');
+
+ // Re-enter Stage 9 Boss P2 cleanly to verify 3-drum Phase 2 barrage and defeat cleanup
+ fresh();g.startTierBoss(15);const b2=s.boss;b2.entering=false;b2.x=b2.homeX;
+ s.debugInvincible=true;
+ b2.hp=3500;
+ tick(2.2);
+ assert.equal(s.acidGas.phase,'ACTIVE');
+ g.launchTier15AcidDrums(b2);
+ assert.equal(s.acidDrums.length+b2.acidDrumQueue.length,3,'Phase 2 launches 3 yellow acid drums total');
+ g.renderGame();
+ tick(10.0);
+ assert.equal(s.acidGas.phase,'ACTIVE');
+
+ // Boss Defeat Cleanup -> clears acidExposure & advances to Stage 10 Chain Survival wave
+ s.player.acidExposure=72;
+ b2.hp=0;g.handleBossDefeated();
+ assert.equal(s.acidGas,null,'Acid gas clears cleanly on boss defeat');
+ assert.equal(s.player.acidExposure,0,'Defeating Stage 9 Acid Boss resets player acid exposure');
+ assert.equal(s.acidExecution,null);
+ assert.equal(s.acidGasPuffs.length,0);
+ assert.equal(s.acidJets.length,0);
+ assert.equal(s.acidSprays.length,0);
+ assert.equal(s.acidBombs.length,0);
+ assert.equal(s.acidDrums.length,0);
+ assert.equal(s.acidExplosions.length,0);
+ assert.equal(s.acidPools.length,0);
+ assert.equal(s.lasers.length,0);
+ assert.equal(s.phase,'WAVE');
+ assert.equal(s.currentTier,11,'Defeating Stage 9 Acid advances directly to Stage 10 Chain Survival');
+ assert.equal(s.boss.kind,'CHAIN_BOSS');
+ assert.equal(s.boss.combat,false);
+ assert.equal(g.getStageNumber(11),10);
+});
+
+test('Single-laser characters rotate nose along beam angle and recover smoothly while multi-beam firers stay level',()=>{
+ const angDelta=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+
+ // 1. Tier 07 Enemy 3 single laser faces beam angle, syncs rotated muzzle, and recovers after beam ends
+ fresh();
+ const e7=g.spawnWaveEnemy(7,{enemyIdx:3});
+ e7.entering=false;e7.x=e7.homeX=1040;e7.y=e7.homeY=260;e7.moveAmpX=e7.moveAmpY=0;e7.fireCooldown=99;
+ s.player.x=200;s.player.y=560;
+ assert.equal(g.fireSmallEnemyLaser(e7),true);
+ const b7=s.lasers[0];
+ assert.ok(angDelta(b7.angle,Math.PI)>0.15,'Small laser is angled toward lower-left player');
+ assert.ok(angDelta(e7.rotation,b7.angle+Math.PI/2)<1e-6,'Enemy rotates nose along single laser');
+ const em=g.getRotatedEntityMuzzles(e7.x,e7.y,e7.spec,e7.scale,e7.rotation)[0];
+ assert.ok(Math.hypot(b7.ox-em.x,b7.oy-em.y)<1e-5,'Beam origin stays anchored to rotated enemy nose');
+ tick(1.6);
+ assert.equal(s.lasers.length,0);
+ assert.ok(angDelta(e7.rotation,-Math.PI/2)<0.05,'Enemy smoothly recovers left facing after beam finishes');
+
+ // 2. Tier 10 EMP minion and boss track live aim rotation during charge and recover after firing
+ for(const isBoss of [false,true]){
+  fresh();s.debugInvincible=true;
+  let owner;
+  if(isBoss){g.startTierBoss(10);owner=s.boss;owner.empCooldown=99;owner.attackTimer=99;}
+  else{owner=g.spawnWaveEnemy(10,{enemyIdx:3});owner.fireCooldown=99;owner.moveAmpX=owner.moveAmpY=0;}
+  owner.entering=false;owner.x=owner.homeX=1060;owner.y=owner.homeY=300;
+  s.player.x=180;s.player.y=600;
+  assert.equal(g.firePurpleCoreCurrent(owner,isBoss),true);
+  const bEmp=s.lasers[0];
+  assert.ok(angDelta(owner.rotation,bEmp.angle+Math.PI/2)<1e-6);
+  tick(0.2);
+  s.player.y=120;
+  tick(0.1);
+  assert.ok(angDelta(owner.rotation,bEmp.angle+Math.PI/2)<1e-6,'Owner tracks dynamic EMP current angle');
+  assert.ok(owner.rotation>-Math.PI/2 && Math.sin(owner.rotation - (-Math.PI/2))>0 || angDelta(owner.rotation,-Math.PI/2)>0.1,'Owner tilts toward upper-left player');
+  tick(4.0);
+  assert.equal(s.lasers.length,0);
+  assert.ok(angDelta(owner.rotation,-Math.PI/2)<0.05,'Owner eases back to left facing after EMP beam ends');
+ }
+
+ // 3. Tier 07 Phase 1 & Tier 08 sweeping boss primary lasers rotate continuously and sync muzzle
+ for(const tier of [7,8]){
+  fresh();s.debugInvincible=true;
+  g.startTierBoss(tier);const b=s.boss;b.entering=false;b.x=b.homeX=1060;b.y=b.homeY=260;
+  b.laserVariant=1;b.laserModeTimer=99;b.attackTimer=99;b.summonTimer=99;b.dasherSpawnTimer=99;
+  g.fireBossPrimaryLaser(b,tier===7?'Lime':'Blue',tier===7?2:1,0.7,0.4,0.85);
+  const beam=s.lasers[0];
+  assert.ok(angDelta(b.rotation,beam.angle+Math.PI/2)<1e-6);
+  const rotStart=b.rotation;
+  tick(0.5);
+  assert.ok(angDelta(b.rotation,beam.angle+Math.PI/2)<1e-6,'Boss follows sweeping beam frame by frame');
+  assert.ok(angDelta(b.rotation,rotStart)>0.05,'Sweep visibly rotates boss hull');
+  const rm=g.getFacingBossMuzzles(b)[0];
+  assert.ok(Math.hypot(beam.ox-rm.x,beam.oy-rm.y)<1e-5,'Boss primary beam stays pinned to rotated nose');
+  b.laserModeTimer=99;
+  tick(2.4);
+  assert.equal(s.lasers.length,0);
+  assert.ok(angDelta(b.rotation,-Math.PI/2)<0.05,'Boss recovers left facing once primary laser ends');
+ }
+
+ // 4. Final Boss single primary laser rotates vs 4-beam overdrive sweep stays level; Escort rotates during slanted beam
+ fresh();s.debugInvincible=true;
+ g.startRevealedFinalBoss();const fb=s.boss;fb.entering=false;fb.revealTimer=0;
+ fb.bulletTimer=99;fb.overdriveTimer=99;fb.normalLaserTimer=99;
+ const esc=s.escorts[0];esc.x=1010;esc.y=220;esc.laserCooldown=99;
+ s.telemetry.escortLasersByIdx[esc.idx]=1;
+ s.player.x=180;s.player.y=600;
+ g.fireFinalPrimaryLasers(fb);
+ const fBeam=s.lasers.find(l=>l.kind==='FINAL_PRIMARY');
+ const eBeam=g.spawnEscortLaser(esc);
+ assert.ok(angDelta(fb.rotation,fBeam.angle+Math.PI/2)<1e-6,'Final Boss rotates along single primary laser');
+ assert.ok(angDelta(esc.rotation,eBeam.angle+Math.PI/2)<1e-6,'Final escort rotates along single slanted laser');
+ tick(0.3);
+ const fp=g.getFacingBossMuzzles(fb)[fBeam.followBossMuzzleIndex];
+ const ep=g.getRotatedEntityMuzzles(esc.x,esc.y,esc.spec,esc.scale,esc.rotation)[0];
+ assert.ok(Math.hypot(fBeam.ox-fp.x,fBeam.oy-fp.y)<1e-4);
+ assert.ok(Math.hypot(eBeam.ox-ep.x,eBeam.oy-ep.y)<1e-4);
+ g.startFinalSweep(fb);
+ assert.ok(angDelta(fb.rotation,-Math.PI/2)<1e-6,'Multi-beam FINAL_VOLLEY overdrive resets boss level left-facing');
+
+ // 5. Multi-beam Tier 09 Enemy 3 & Tier 09 Boss stay level (-PI/2)
+ fresh();
+ const e9=g.spawnWaveEnemy(9,{enemyIdx:3});e9.entering=false;e9.x=e9.homeX=1040;e9.moveAmpX=e9.moveAmpY=0;e9.fireCooldown=99;
+ s.player.y=600;g.fireElectricEnemyLaser(e9);
+ tick(0.2);
+ assert.ok(angDelta(e9.rotation??-Math.PI/2,-Math.PI/2)<1e-6,'Twin-beam Tier 09 Enemy 3 stays level');
+ fresh();
+ g.startTierBoss(9);const b9=s.boss;b9.entering=false;b9.x=b9.homeX;
+ g.startElectricBossLasers(b9);
+ tick(0.2);
+ assert.ok(angDelta(b9.rotation??-Math.PI/2,-Math.PI/2)<1e-6,'5-beam Tier 09 Electric Boss stays level');
+});
+
+test('THRUSTER_FLAME_SPECS covers all jetpack sprites with valid bounds and renders cleanly in headless mode',()=>{
+ const expected=[
+  'enemies/Tier_03/Enemy_01.png','enemies/Tier_03/Enemy_02.png','enemies/Tier_03/Enemy_03.png','enemies/Tier_03/Enemy_04.png','bosses/Tier_03/Boss.png',
+  'enemies/Tier_04/Enemy_01.png','enemies/Tier_04/Enemy_03.png','enemies/Tier_04/Enemy_04.png','bosses/Tier_04/Boss_Body.png',
+  'enemies/Tier_05/Enemy_04.png','bosses/Tier_05/Boss.png',
+  'enemies/Tier_06/Enemy_01.png','enemies/Tier_06/Enemy_02.png','enemies/Tier_06/Enemy_03.png','enemies/Tier_06/Enemy_04.png','bosses/Tier_06/Boss.png',
+  'enemies/Tier_07/Enemy_01.png','enemies/Tier_07/Enemy_02.png','enemies/Tier_07/Enemy_03.png','enemies/Tier_07/Enemy_04.png','bosses/Tier_07/Boss.png',
+  'enemies/Tier_08/Enemy_01.png','enemies/Tier_08/Enemy_02.png','enemies/Tier_08/Enemy_03.png','enemies/Tier_08/Enemy_04.png','bosses/Tier_08/Boss.png',
+  'enemies/Tier_12/Enemy_01.png','enemies/Tier_12/Enemy_02.png','enemies/Tier_12/Enemy_03.png','enemies/Tier_12/Enemy_04.png',
+  'bosses/Final_Boss/Final_Boss_Revealed_Body.png',
+  'bosses/Final_Boss/Escorts/Final_Minion_01.png','bosses/Final_Boss/Escorts/Final_Minion_02.png','bosses/Final_Boss/Escorts/Final_Minion_03.png','bosses/Final_Boss/Escorts/Final_Minion_04.png',
+  'player/주인공.png'
+ ];
+ for(const rel of expected){
+  const th=g.THRUSTER_FLAME_SPECS[rel],sp=g.SPRITE_SPECS[rel];
+  assert.ok(th&&sp,`Thruster spec exists for ${rel}`);
+  assert.ok(Array.isArray(th.rects)&&th.rects.length>=1);
+  for(const r of th.rects){
+   assert.ok(r.x>=0&&r.y>=0&&r.w>=1&&r.h>=1&&r.x+r.w<=sp.size[0]&&r.y+r.h<=sp.size[1],`Thruster rect inside ${rel}`);
+  }
+ }
+ fresh();g.startTierBoss(6);g.spawnWaveEnemy(6,{enemyIdx:4});g.renderGame();
+ fresh();g.startRevealedFinalBoss();s.escorts[0].rotation=-Math.PI/2+0.18;g.renderGame();
 });
 
 console.log(`\n${results.length} scenario checks passed.`);

@@ -24,7 +24,7 @@
     BOSS_FILL_RECT: { x: 5, y: 16, width: 54, height: 2 },
 
     WAVE_DURATION: 60.0,      // Default 60s wave per tier
-    TOTAL_TIERS: 14,
+    TOTAL_TIERS: 15,
 
     PLAYER_MAX_HP: 5,
     PLAYER_SPEED: 350,
@@ -59,8 +59,33 @@
     ENEMY_SMALL_LASER_LIMIT: 2,
     FINAL_VOLLEY_ACTIVE_TIME: 6,
 
-    // Boss Phase 2 thresholds & tuning parameters (Tiers 5~8, 12~14)
-    BOSS_PHASE2_THRESHOLDS: { 5: 0.30, 6: 0.40, 7: 0.10, 8: 0.20, 9: 0.50, 12: 0.50, 13: 0.50, 14: 0.50 },
+    // Boss Phase 2 thresholds & tuning parameters (Tiers 5~9, 12~15)
+    BOSS_PHASE2_THRESHOLDS: { 5: 0.30, 6: 0.40, 7: 0.10, 8: 0.20, 9: 0.50, 12: 0.50, 13: 0.50, 14: 0.50, 15: 0.50 },
+    TIER15_SPRAY_DURATION: 4.8,
+    TIER15_SPRAY_WARN: 0.72,
+    TIER15_SPRAY_DAMAGE: 1,
+    TIER15_SPRAY_MAX_DROPLETS: 145,
+    TIER15_DRUM_DAMAGE: 1,
+    TIER15_DRUM_BLAST_RADIUS: 92,
+    TIER15_DRUM_POOL_RADIUS: 84,
+    TIER15_DRUM_POOL_LIFE: 6.0,
+    TIER15_DRUM_SPEED: 430,
+    TIER15_DRUM_SPEED_P2: 490,
+    TIER15_BOMB_SPEED: 540,
+    TIER15_BOMB_SPEED_P2: 610,
+    TIER15_POOL_RADIUS: 72,
+    TIER15_POOL_LIFE: 5.5,
+    TIER15_POOL_CAP: 5,
+    TIER15_POOL_DAMAGE: 1,
+    TIER15_GAS_BURST_DURATION: 1.95,
+    TIER15_EXPOSURE_WAVE_HIT: 10,
+    TIER15_EXPOSURE_BOSS_HIT: 10,
+    TIER15_EXPOSURE_POOL_HIT: 10,
+    TIER15_EXPOSURE_DRUM_HIT: 40,
+    TIER15_EXPOSURE_P2_INTERVAL: 3.0,
+    TIER15_EXPOSURE_P2_TICK: 2,
+    TIER15_EXPOSURE_MAX: 100,
+    TIER15_EXECUTION_DURATION: 1.45,
     TIER13_P3_DURATION: 45.0,
     GRAVITY_RAILGUN_DAMAGE: 3,
     MINI_RAILGUN_DAMAGE: 1,
@@ -120,8 +145,8 @@
   // ============================================================================
   // 2. BACKGROUND LAYOUT (from assets/backgrounds/Space_Unique/manifest.json)
   // ============================================================================
-  // Keep established pattern/asset IDs stable while inserting electricity at stage 8.
-  const STAGE_ORDER=[1,2,3,4,5,10,6,7,11,9,8,12,13,14];
+  // Keep established pattern/asset IDs stable while inserting Acid at Stage 9 (after Laser) and Electricity at Stage 11.
+  const STAGE_ORDER=[1,2,3,4,5,10,6,7,15,11,9,8,12,13,14];
   function getStageNumber(patternTier) { return STAGE_ORDER.indexOf(patternTier)+1 || patternTier; }
   function getPatternTier(stageNumber) { return STAGE_ORDER[stageNumber-1] || 1; }
 
@@ -189,6 +214,12 @@
     'bosses/Tier_14/Boss.png':       { size: [32, 48], visibleBounds: [2, 5, 28, 39], coreOffset: { x: 16.0, y: 26.0 }, muzzles: [{ x: 16.0, y: 5, kind: 'crown-tip' }, { x: 5.5, y: 17, kind: 'left-bracket' }, { x: 26.5, y: 17, kind: 'right-bracket' }] },
     'bosses/Tier_14/Sword.png':      { size: [32, 48], visibleBounds: [9, 2, 13, 42], coreOffset: { x: 15.5, y: 29.0 }, muzzles: [{ x: 15.5, y: 2, kind: 'sword-tip' }] },
     'bosses/Tier_14/Sword_Short.png': { size: [32, 48], visibleBounds: [9, 10, 13, 34], coreOffset: { x: 15.5, y: 29.0 }, muzzles: [{ x: 15.5, y: 10, kind: 'sword-tip' }] },
+    // Tier 15 (Acid Bio-Chemical Boss at Displayed Stage 9: twin oscillating side cannons + compressed barrel + core)
+    'enemies/Tier_15/Enemy_01.png': { size: [32, 48], visibleBounds: [9, 15, 14, 18], coreOffset: { x: 16.0, y: 29.0 }, muzzles: [{ x: 16.0, y: 15.0 }] },
+    'enemies/Tier_15/Enemy_02.png': { size: [32, 48], visibleBounds: [5, 15, 22, 20], coreOffset: { x: 16.0, y: 29.0 }, muzzles: [{ x: 16.0, y: 15.0 }, { x: 8.0, y: 17.0 }, { x: 24.0, y: 17.0 }] },
+    'enemies/Tier_15/Enemy_03.png': { size: [32, 48], visibleBounds: [5, 11, 22, 29], coreOffset: { x: 16.0, y: 29.0 }, muzzles: [{ x: 9.5, y: 11.0 }, { x: 22.5, y: 11.0 }, { x: 16.0, y: 15.0 }] },
+    'enemies/Tier_15/Enemy_04.png': { size: [32, 48], visibleBounds: [5, 11, 22, 29], coreOffset: { x: 16.0, y: 29.0 }, muzzles: [{ x: 9.5, y: 11.0 }, { x: 22.5, y: 11.0 }, { x: 16.0, y: 29.0 }] },
+    'bosses/Tier_15/Boss.png':       { size: [40, 48], visibleBounds: [1, 3, 38, 42], coreOffset: { x: 20.0, y: 29.0 }, muzzles: [{ x: 26.5, y: 10.0, kind: 'acid-cannon-upper' }, { x: 13.5, y: 10.0, kind: 'acid-cannon-lower' }, { x: 20.0, y: 29.0, kind: 'acid-core' }, { x: 20.0, y: 3.0, kind: 'acid-main-barrel' }] },
     'player/주인공.png': {
       size: [32, 32],
       visibleBounds: [6, 6, 20, 18],
@@ -335,13 +366,14 @@
     8: { primary: 'Blue',   secondary: 'Cyan',   accent: 'Blue'   },
     9: { primary: 'Cyan', secondary: 'Blue', accent: 'Cyan' },
     13: { primary: 'Violet', secondary: 'Red', accent: 'Cyan' },
-    14: { primary: 'Yellow', secondary: 'Cyan', accent: 'Red' }
+    14: { primary: 'Yellow', secondary: 'Cyan', accent: 'Red' },
+    15: { primary: 'Lime', secondary: 'Yellow', accent: 'Lime' }
   };
 
   const BOSS_BAR_IDS = [
     'Tier_01', 'Tier_02', 'Tier_03', 'Tier_04',
     'Tier_05', 'Tier_06', 'Tier_07', 'Tier_08', 'Tier_09', 'Tier_10',
-    'Final_Shadow', 'Final_Revealed', 'Chain_Boss', 'Tier_12', 'Tier_13', 'Tier_14'
+    'Final_Shadow', 'Final_Revealed', 'Chain_Boss', 'Tier_12', 'Tier_13', 'Tier_14', 'Tier_15'
   ];
 
   // Weapon descriptions for Reward UI
@@ -424,12 +456,15 @@
       }
     }
 
-    // 4. Lasers (8 colors x 3 stages x 4 components)
+    // 4. Lasers (8 colors x 3 stages x 4 components + Lasers_V2 6-frame animated sheets)
     for (const color of LASER_COLORS) {
       for (let st = 1; st <= 3; st++) {
         for (const part of ['Origin', 'Body', 'Tip', 'Full']) {
           paths.add(`lasers/${color}/Laser_${color}_Stage_0${st}_${part}.png`);
         }
+      }
+      for (const part of ['Beam', 'Muzzle', 'Charge']) {
+        paths.add(`effects/Lasers_V2/${part}_${color}_Sheet.png`);
       }
     }
 
@@ -503,6 +538,22 @@
       paths.add(`effects/Chronos_Time/${sheet}`);
     }
 
+    for(let i=1;i<=4;i++) paths.add(`enemies/Tier_15/Enemy_0${i}.png`);
+    paths.add('bosses/Tier_15/Boss.png');
+    for (const fxSheet of [
+      'Acid_Gas_Puff_Sheet.png',
+      'Acid_Fireman_Cloud_Sheet.png',
+      'Acid_Extinguisher_Core_Sheet.png',
+      'Acid_Spray_Stream_Sheet.png',
+      'Acid_Spray_Nozzle_Sheet.png',
+      'Acid_Edge_Splash_Sheet.png',
+      'Acid_Drum_Sheet.png',
+      'Acid_Splash_Burst_Sheet.png',
+      'Acid_Pool_Sheet.png'
+    ]) {
+      paths.add(`effects/Acid_Bio/${fxSheet}`);
+    }
+
     paths.add('effects/Electric_Laser/Electric_Laser_Blue_Spritesheet.png');
     paths.add('effects/Electric_Laser/Electric_Laser_Red_Spritesheet.png');
     paths.add('effects/Electric_Laser/Electric_Laser_Spritesheet.png');
@@ -563,7 +614,8 @@
     10: 20000, // Final_Revealed
     12: 10000, // Error boss
     13: 11000, // Singularity / Black Hole / Neutron Star boss
-    14: 11500  // Chronos Time Boss
+    14: 11500, // Chronos Time Boss
+    15: 7000   // Acid Bio-Chemical Boss (Displayed Stage 9)
   };
 
   /** Regular enemy HP follows displayed campaign stages, never asset/pattern IDs.
@@ -626,6 +678,12 @@
       const base = bases[Math.max(0, Math.min(3, (enemyIdx || 1) - 1))];
       const jitter = 0.86 + Math.random() * 0.28;
       return Math.max(2.20, Math.min(4.00, base * jitter));
+    }
+    if (tier === 15) {
+      const bases = [2.45, 2.75, 3.05, 3.35];
+      const base = bases[Math.max(0, Math.min(3, (enemyIdx || 1) - 1))];
+      const jitter = 0.86 + Math.random() * 0.28;
+      return Math.max(2.10, Math.min(3.90, base * jitter));
     }
     const base = (3.30 - (tier - 1) * 0.11) + (enemyIdx - 1) * 0.14;
     const jitter = 0.82 + Math.random() * 0.36; // +/- 18% jitter
@@ -822,6 +880,7 @@
     microBlackHoles: [],
     singularityDeath: null,
     chronosExecution: null,
+    acidExecution: null,
     supernovaWhiteout: null,
     chronoZones: [],
     chronoArrows: [],
@@ -833,6 +892,14 @@
     chronoTimeStop: null,
     chronoRewind: null,
     chronoRewindFx: null,
+    acidSprays: [],
+    acidJets: [],
+    acidGasPuffs: [],
+    acidBombs: [],
+    acidDrums: [],
+    acidExplosions: [],
+    acidPools: [],
+    acidGas: null,
     particles: [],
     floatingTexts: [],
 
@@ -908,6 +975,8 @@
       stunRemaining: 0.0,
       magneticSlowRemaining: 0.0,
       corruptionRemaining: 0,
+      acidExposure: 0,
+      acidExposureFlash: 0,
       electrocutionRemaining: 0.0,
       electrocutionColor: 'Blue',
       empRemaining: 0,
@@ -959,6 +1028,7 @@
     state.microBlackHoles = [];
     state.singularityDeath = null;
     state.chronosExecution = null;
+    state.acidExecution = null;
     state.chronoZones = [];
     state.chronoArrows = [];
     state.chronoEchoBombs = [];
@@ -969,6 +1039,14 @@
     state.chronoTimeStop = null;
     state.chronoRewind = null;
     state.chronoRewindFx = null;
+    state.acidSprays = [];
+    state.acidJets = [];
+    state.acidGasPuffs = [];
+    state.acidBombs = [];
+    state.acidDrums = [];
+    state.acidExplosions = [];
+    state.acidPools = [];
+    state.acidGas = null;
     state.escorts = [];
     state.enemies = [];
   }
@@ -1185,6 +1263,10 @@
     state.tierWaveElapsed = 0.0;
     state.cumulativeWaveTime = (getStageNumber(nextTier) - 1) * CONFIG.WAVE_DURATION;
     state.enemySpawnTimer = 0.85;
+    if (nextTier !== 15 && state.player) {
+      state.player.acidExposure = 0;
+      state.player.acidExposureFlash = 0;
+    }
     if(nextTier===11)startChainBoss({combat:false,campaign:true});
     state.floatingTexts.push({
       text: `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} WAVE START!`,
@@ -1380,13 +1462,15 @@
   function fireSmallEnemyLaser(e) {
     const owned = state.lasers.filter(b => b.followEnemyId);
     if (owned.length >= CONFIG.ENEMY_SMALL_LASER_LIMIT || owned.some(b => b.followEnemyId === e.id)) return false;
-    const m = getWorldMuzzles(e.x, e.y, e.spec, false, e.scale)[0];
+    const m = getRotatedEntityMuzzles(e.x, e.y, e.spec, e.scale, -Math.PI / 2)[0];
     const p = state.player;
     const angle = Math.PI + Math.max(-0.3, Math.min(0.3,
       Math.atan2((p?.y || 362) - m.y, Math.max(1, m.x - (p?.x || 160))) * -1));
+    e.rotation = angle + Math.PI / 2;
+    const rm = getRotatedEntityMuzzles(e.x, e.y, e.spec, e.scale, e.rotation)[0];
     spawnLaserBeam({ color: 'Cyan', scale: 1, widthMultiplier: 0.85,
       stage1Time: 0.6, stage2Time: 0.25, stage3Time: 0.5,
-      ox: m.x, oy: m.y, angle, followEnemyId: e.id, damage: 1 });
+      ox: rm.x, oy: rm.y, angle, followEnemyId: e.id, damage: 1 });
     return true;
   }
 
@@ -2192,11 +2276,16 @@
   function startTierBoss(tier) {
     stopErrorHandPreview();
     if(tier===11)return startChainBoss({combat:true,campaign:true});
+    const preserveAcidExposure = state.phase === 'WAVE' && state.currentTier === 15 && tier === 15;
     state.phase = 'BOSS';
     state.errorNodes=[];state.errorClones=[];state.errorWaves=[];state.errorEchoes=[];
     if(state.player) {
       state.player.corruptionRemaining=0;
       state.player.magneticSlowRemaining=0;
+      if (!preserveAcidExposure) {
+        state.player.acidExposure = 0;
+        state.player.acidExposureFlash = 0;
+      }
     }
     state.errorFx.remaining=0;state.errorFx.cooldown=7;
     state.electricVolleys = [];
@@ -2213,6 +2302,7 @@
     state.microBlackHoles = [];
     state.singularityDeath = null;
     state.chronosExecution = null;
+    state.acidExecution = null;
     state.chronoZones = [];
     state.chronoArrows = [];
     state.chronoEchoBombs = [];
@@ -2223,6 +2313,14 @@
     state.chronoTimeStop = null;
     state.chronoRewind = null;
     state.chronoRewindFx = null;
+    state.acidSprays = [];
+    state.acidJets = [];
+    state.acidGasPuffs = [];
+    state.acidBombs = [];
+    state.acidDrums = [];
+    state.acidExplosions = [];
+    state.acidPools = [];
+    state.acidGas = null;
     state.escorts = [];
     state.enemies = state.enemies.filter(e => !e.deathHandled && !e.isTier8Phase2Raider);
     for (const e of state.enemies) {
@@ -2330,6 +2428,7 @@
     if(tier===12)initErrorBoss(boss);
     if(tier===13)initTier13Boss(boss);
     if(tier===14)initTier14Boss(boss);
+    if(tier===15)initTier15Boss(boss);
 
     if (tier === 4) {
       state.escorts = [
@@ -2662,7 +2761,7 @@
       return;
     }
     const bSpec = BULLET_SHAPES[shape] || BULLET_SHAPES.Orb;
-    state.enemyBullets.push({
+    const eb = {
       glitch: isErrorAttackContext(),
       path: `bullets/Colors/${color}/${shape === 'Needle' ? 'Needle' : 'Orb'}.png`,
       shape,
@@ -2675,7 +2774,9 @@
       vx,
       vy,
       angle: Math.atan2(vy, vx)
-    });
+    };
+    state.enemyBullets.push(eb);
+    return eb;
   }
 
   // Links exist only between launched orbs: one point, one line, then a closed triangle.
@@ -3023,8 +3124,11 @@
     if(state.lasers.some(l=>isBoss?l.kind==='EMP_CURRENT'&&l.followBossMuzzleIndex!==null:l.followEnemyId===owner.id)) return false;
     if(!isBoss&&state.lasers.filter(l=>l.kind==='EMP_CURRENT'&&l.followEnemyId).length>=4) return false;
     const m=getWorldMuzzles(owner.x,owner.y,owner.spec,false,owner.scale)[0];
+    const angle=Math.atan2(state.player.y-m.y,state.player.x-m.x);
+    owner.rotation=angle+Math.PI/2;
+    const rm=getRotatedEntityMuzzles(owner.x,owner.y,owner.spec,owner.scale,owner.rotation)[0];
     spawnLaserBeam({kind:'EMP_CURRENT',color:'Violet',empLarge:isBoss,
-      ox:m.x,oy:m.y,angle:Math.atan2(state.player.y-m.y,state.player.x-m.x),
+      ox:rm.x,oy:rm.y,angle,
       followBossMuzzleIndex:isBoss?0:null,followEnemyId:isBoss?null:owner.id,
       stage1Time:isBoss?1.15:0.85,stage2Time:0.7,aimLockTime:0.5,stage3Time:isBoss?1.5:0.65,
       damage:1,stunDuration:0,
@@ -3109,6 +3213,10 @@
       fireTier14MinionPattern(enemy);
       return;
     }
+    if (enemy.tier === 15) {
+      fireTier15MinionPattern(enemy);
+      return;
+    }
     if (enemy.tier === 9) {
       // Stages 1/2 fire orbs, stage 3 a slow-tracking laser, stage 4 a linked pair.
       if (enemy.enemyIdx === 4) {
@@ -3171,7 +3279,7 @@
    * Standard Boss Bullet Pattern (Preserved for Tier 01~03, Tier 04 main body, Tier 05 NORMAL state, Tier 07 non-laser interval)
    */
   function fireTierBossPattern(boss) {
-    if (boss.tier === 6 || boss.tier === 8 || boss.tier === 13 || boss.tier === 14) return; // Strictly excluded for Tier 06, Tier 08, Tier 13, and Tier 14!
+    if (boss.tier === 6 || boss.tier === 8 || boss.tier === 13 || boss.tier === 14 || boss.tier === 15) return; // Strictly excluded for Tier 06, Tier 08, Tier 13, Tier 14, and Tier 15!
 
     const muzzles = getWorldMuzzles(boss.x, boss.y, boss.spec, false, boss.scale);
     const pal = TIER_PALETTES[boss.tier] || TIER_PALETTES[1];
@@ -3281,24 +3389,45 @@
     return beam;
   }
 
-  function getFacingBossMuzzles(boss) {
-    if (boss.tier !== 7 || !boss.phase2Triggered) {
-      return getWorldMuzzles(boss.x, boss.y, boss.spec, false, boss.scale);
+  function getRotatedEntityMuzzles(x, y, spec, scale = CONFIG.SHIP_SCALE, rotation = -Math.PI / 2) {
+    if (!spec?.muzzles?.length) {
+      return getWorldMuzzles(x, y, spec, false, scale);
     }
-    const rotation = boss.rotation ?? -Math.PI / 2;
-    const cos = Math.cos(rotation), sin = Math.sin(rotation);
-    return boss.spec.muzzles.map(m => {
-      const x = (m.x - boss.spec.size[0] / 2) * boss.scale;
-      const y = (m.y - boss.spec.size[1] / 2) * boss.scale;
-      return { x: boss.x + x * cos - y * sin, y: boss.y + x * sin + y * cos };
+    const delta = Math.atan2(Math.sin(rotation + Math.PI / 2), Math.cos(rotation + Math.PI / 2));
+    if (Math.abs(delta) < 1e-6) {
+      return getWorldMuzzles(x, y, spec, false, scale);
+    }
+    const cos = Math.cos(rotation);
+    const sin = Math.sin(rotation);
+    return spec.muzzles.map(m => {
+      const lx = (m.x - spec.size[0] / 2) * scale;
+      const ly = (m.y - spec.size[1] / 2) * scale;
+      return {
+        x: x + lx * cos - ly * sin,
+        y: y + lx * sin + ly * cos,
+        kind: m.kind || 'muzzle'
+      };
     });
+  }
+
+  function isSingleAimBossLaser(beam) {
+    return beam &&
+      beam.followBossMuzzleIndex !== null &&
+      !beam.glitch &&
+      !['FINAL_VOLLEY', 'ELECTRIC_BOSS', 'CHAIN_HEAD', 'CHAIN_CURRENT'].includes(beam.kind);
+  }
+
+  function getFacingBossMuzzles(boss) {
+    return getRotatedEntityMuzzles(boss.x, boss.y, boss.spec, boss.scale, boss.rotation ?? -Math.PI / 2);
   }
 
   function syncLaserBeamOrigin(beam) {
     if (beam.followEnemyId) {
       const enemy = state.enemies.find(e => e.id === beam.followEnemyId && e.hp > 0 && !e.retreating);
       if (enemy) {
-        const muzzles = getWorldMuzzles(enemy.x, enemy.y, enemy.spec, false, enemy.scale);
+        const muzzles = beam.kind === 'ELECTRIC_ENEMY'
+          ? getWorldMuzzles(enemy.x, enemy.y, enemy.spec, false, enemy.scale)
+          : getRotatedEntityMuzzles(enemy.x, enemy.y, enemy.spec, enemy.scale, enemy.rotation ?? -Math.PI / 2);
         const m = muzzles[beam.followEnemyMuzzleIndex || 0] || muzzles[0];
         beam.ox = m.x;
         beam.oy = m.y;
@@ -3306,8 +3435,11 @@
       return;
     }
     if (beam.followBossMuzzleIndex !== null && state.boss) {
-      const muzzles = beam.kind==='ELECTRIC_BOSS'
-        ? getElectricBossLaserMuzzles(state.boss) : getFacingBossMuzzles(state.boss);
+      const muzzles = beam.kind === 'ELECTRIC_BOSS'
+        ? getElectricBossLaserMuzzles(state.boss)
+        : (beam.kind === 'FINAL_VOLLEY'
+          ? getWorldMuzzles(state.boss.x, state.boss.y, state.boss.spec, false, state.boss.scale)
+          : getFacingBossMuzzles(state.boss));
       const m = muzzles[beam.followBossMuzzleIndex] || muzzles[0];
       if (m) {
         beam.ox = m.x;
@@ -3316,7 +3448,7 @@
     } else if (beam.followEscortId !== null) {
       const esc = state.escorts.find((e) => e.id === beam.followEscortId);
       if (esc) {
-        const muzzles = getWorldMuzzles(esc.x, esc.y, esc.spec, false, esc.scale);
+        const muzzles = getRotatedEntityMuzzles(esc.x, esc.y, esc.spec, esc.scale, esc.rotation ?? -Math.PI / 2);
         const m = muzzles[beam.followEscortMuzzleIndex] || muzzles[0];
         if (m) {
           beam.ox = m.x;
@@ -3348,6 +3480,8 @@
       const startOffset = startUpper ? -0.22 : 0.22;
       const sweepRate = startUpper ? 0.21 : -0.21; // rad/s
       const startAngle = Math.PI + startOffset;
+      boss.rotation = startAngle + Math.PI / 2;
+      const rm = getFacingBossMuzzles(boss)[0];
       state.telemetry.sweepingLasersFired += 1;
 
       spawnLaserBeam({
@@ -3356,8 +3490,8 @@
         stage1Time: s1,
         stage2Time: s2,
         stage3Time: s3,
-        ox: m.x,
-        oy: m.y,
+        ox: rm.x,
+        oy: rm.y,
         angle: startAngle,
         followBossMuzzleIndex: 0,
         updateFn: (beam) => {
@@ -3371,6 +3505,8 @@
       const rawAim = Math.atan2(py - m.y, px - m.x);
       const diff = Math.atan2(Math.sin(rawAim - Math.PI), Math.cos(rawAim - Math.PI));
       const lockedAngle = Math.PI + Math.max(-0.24, Math.min(0.24, diff));
+      boss.rotation = lockedAngle + Math.PI / 2;
+      const rm = getFacingBossMuzzles(boss)[0];
 
       spawnLaserBeam({
         color,
@@ -3378,13 +3514,14 @@
         stage1Time: s1,
         stage2Time: s2,
         stage3Time: s3,
-        ox: m.x,
-        oy: m.y,
+        ox: rm.x,
+        oy: rm.y,
         angle: lockedAngle,
         followBossMuzzleIndex: 0
       });
     } else {
       // Variant 0: Horizontal beam from current off-center boss height while boss continues gliding vertically
+      boss.rotation = -Math.PI / 2;
       spawnLaserBeam({
         color,
         widthMultiplier,
@@ -3417,6 +3554,9 @@
       angle = Math.PI + Math.max(-0.18, Math.min(0.18, diff));
     }
 
+    escort.rotation = angle + Math.PI / 2;
+    const rm = getRotatedEntityMuzzles(escort.x, escort.y, escort.spec, escort.scale, escort.rotation)[0];
+
     const beam = spawnLaserBeam({
       color: escort.laserColor || 'Lime',
       damage: 1,
@@ -3424,8 +3564,8 @@
       stage1Time: 0.65,
       stage2Time: 0.35,
       stage3Time: 0.75,
-      ox: m.x,
-      oy: m.y,
+      ox: rm.x,
+      oy: rm.y,
       angle,
       followEscortId: escort.id,
       followEscortMuzzleIndex: 0
@@ -3439,6 +3579,7 @@
 
   function startFinalSweep(boss) {
     if (boss.finalSweep || state.lasers.some(b => b.kind === 'FINAL_VOLLEY')) return null;
+    boss.rotation = -Math.PI / 2;
     // Four normal-width rainbow beams fire together from the photographed ports.
     // Their shared timing preserves the existing descent and escape corridors.
     const upward = (boss.sweepCount || 0) % 2 === 1;
@@ -3860,6 +4001,7 @@
     else if (boss.tier === 12) enterErrorPhase2(boss);
     else if (boss.tier === 13) enterTier13Phase2(boss);
     else if (boss.tier === 14) enterTier14Phase2(boss);
+    else if (boss.tier === 15) enterTier15Phase2(boss);
     return true;
   }
 
@@ -5136,13 +5278,15 @@
     const cycle = boss.primaryLaserCount || 0;
     boss.primaryLaserCount = cycle + 1;
     const index = cycle % ports.length;
-    const m = ports[index];
     const direction = cycle % 2 === 0 ? 1 : -1;
     const startOffset = -direction * 0.25;
+    const startAngle = Math.PI + startOffset;
+    boss.rotation = startAngle + Math.PI / 2;
+    const m = getFacingBossMuzzles(boss)[index] || ports[index];
     const colors = ['Cyan', 'Violet', 'Red', 'Yellow'];
     // A single sustained beam sweeps at a constant rate through charging and firing.
     spawnLaserBeam({ kind: 'FINAL_PRIMARY', color: colors[index],
-      ox: m.x, oy: m.y, angle: Math.PI + startOffset, followBossMuzzleIndex: index,
+      ox: m.x, oy: m.y, angle: startAngle, followBossMuzzleIndex: index,
       stage1Time: 0.9, stage2Time: 0.3, stage3Time: 2.4,
       updateFn: beam => {
         beam.angle = Math.PI + startOffset + direction * 0.14 * beam.elapsed;
@@ -6257,9 +6401,9 @@
     if (state.cameraShake.timer > 0) {
       state.cameraShake.timer = Math.max(0, state.cameraShake.timer - dt);
     }
-    for (let i = state.particles.length - 1; i >= 0; i--) {
-      const pt = state.particles[i];
-      if (d.kind === 'BLACK_HOLE') {
+    if (d.kind === 'BLACK_HOLE') {
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
         const dx = d.cx - pt.x;
         const dy = d.cy - pt.y;
         const dist = Math.hypot(dx, dy);
@@ -6268,11 +6412,8 @@
           pt.vy += (dy / dist) * 520 * dt;
         }
       }
-      pt.x += pt.vx * dt;
-      pt.y += pt.vy * dt;
-      pt.life -= dt;
-      if (pt.life <= 0) state.particles.splice(i, 1);
     }
+    stepParticles(dt);
 
     const u = Math.min(1, d.elapsed / d.duration);
     if (d.kind === 'BLACK_HOLE') {
@@ -10241,13 +10382,7 @@
     if (state.cameraShake.timer > 0) {
       state.cameraShake.timer = Math.max(0, state.cameraShake.timer - dt);
     }
-    for (let i = state.particles.length - 1; i >= 0; i--) {
-      const pt = state.particles[i];
-      pt.x += pt.vx * dt;
-      pt.y += pt.vy * dt;
-      pt.life -= dt;
-      if (pt.life <= 0) state.particles.splice(i, 1);
-    }
+    stepParticles(dt);
 
     // Beat 2 trigger: Second deep toll + Twin Swords snap into X-scissor lock
     if (!ex.bell2Played && t >= 0.95) {
@@ -11364,6 +11499,2461 @@
   }
 
   // ============================================================================
+  // 11c. TIER 15 ACID BIO-CHEMICAL BOSS & MINIONS (DISPLAYED STAGE 5)
+  // ============================================================================
+  function spawnAcidSprayDroplet(x, y, vx, vy, opts = {}) {
+    const cap = CONFIG.TIER15_SPRAY_MAX_DROPLETS || 145;
+    if (state.acidSprays.length >= cap) {
+      if (opts.force) state.acidSprays.shift();
+      else return null;
+    }
+    const d = {
+      x,
+      y,
+      prevX: x,
+      prevY: y,
+      vx,
+      vy,
+      radius: opts.radius ?? 5.5,
+      age: 0,
+      maxLife: opts.maxLife ?? 3.4,
+      isMinion: !!opts.isMinion,
+      glowSeed: Math.random() * Math.PI * 2
+    };
+    state.acidSprays.push(d);
+    return d;
+  }
+
+  function spawnAcidPool(x, y, opts = {}) {
+    const radius = opts.radius ?? CONFIG.TIER15_POOL_RADIUS ?? 72;
+    const life = opts.life ?? CONFIG.TIER15_POOL_LIFE ?? 5.5;
+    const cap = opts.cap ?? CONFIG.TIER15_POOL_CAP ?? 5;
+    if (state.acidPools.length >= cap) {
+      state.acidPools.shift();
+    }
+    const cx = Math.max(46, Math.min(CONFIG.CANVAS_WIDTH - 46, x));
+    const cy = Math.max(76, Math.min(CONFIG.CANVAS_HEIGHT - 34, y));
+    const bubbles = [];
+    for (let i = 0; i < 11; i++) {
+      bubbles.push({
+        a: (i / 11) * Math.PI * 2 + (Math.random() - 0.5) * 0.45,
+        dist: 0.14 + Math.random() * 0.68,
+        size: 3.4 + (i % 3) * 2.1,
+        speed: 0.9 + Math.random() * 0.85,
+        phase: Math.random()
+      });
+    }
+    const fumes = [];
+    for (let i = 0; i < 6; i++) {
+      fumes.push({
+        xOff: (Math.random() - 0.5) * 1.15,
+        yOff: (Math.random() - 0.5) * 0.72,
+        speed: 0.45 + Math.random() * 0.4,
+        phase: Math.random(),
+        size: 7 + (i % 3) * 3.5
+      });
+    }
+    const pool = {
+      x: cx,
+      y: cy,
+      radius,
+      life,
+      maxLife: life,
+      age: 0,
+      rot: Math.random() * Math.PI * 2,
+      isMinion: !!opts.isMinion,
+      bubbles,
+      fumes
+    };
+    state.acidPools.push(pool);
+    return pool;
+  }
+
+  function fireAcidCoreBomb(originX, originY, targetX, targetY, opts = {}) {
+    const p = state.player;
+    const rawTx = targetX ?? (p ? p.x : 220);
+    const rawTy = targetY ?? (p ? p.y : CONFIG.CANVAS_HEIGHT / 2);
+    const tx = Math.max(64, Math.min(CONFIG.PLAYER_MAX_RIGHT_X - 18, rawTx));
+    const ty = Math.max(88, Math.min(CONFIG.CANVAS_HEIGHT - 52, rawTy));
+    const dx = tx - originX;
+    const dy = ty - originY;
+    const dist = Math.max(12, Math.hypot(dx, dy));
+    const speed = opts.speed ?? (state.boss?.phase2Triggered ? (CONFIG.TIER15_BOMB_SPEED_P2 || 610) : (CONFIG.TIER15_BOMB_SPEED || 540));
+    const bomb = {
+      x: originX,
+      y: originY,
+      prevX: originX,
+      prevY: originY,
+      vx: (dx / dist) * speed,
+      vy: (dy / dist) * speed,
+      speed,
+      targetX: tx,
+      targetY: ty,
+      remainingDist: dist,
+      radius: opts.radius ?? 9,
+      poolRadius: opts.poolRadius ?? CONFIG.TIER15_POOL_RADIUS ?? 72,
+      poolLife: opts.poolLife ?? CONFIG.TIER15_POOL_LIFE ?? 5.5,
+      age: 0,
+      isMinion: !!opts.isMinion
+    };
+    state.acidBombs.push(bomb);
+    spawnExplosion(originX, originY, '#8dff2b', 9);
+    return bomb;
+  }
+
+  function detonateAcidBomb(bomb, bx = bomb.targetX, by = bomb.targetY) {
+    spawnAcidPool(bx, by, { radius: bomb.poolRadius, life: bomb.poolLife, isMinion: !!bomb.isMinion });
+    spawnExplosion(bx, by, '#7cff2b', 18);
+    spawnExplosion(bx, by, '#e7ff78', 8);
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2 + Math.random() * 0.35;
+      const spd = 70 + Math.random() * 115;
+      state.particles.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        size: 3 + (k % 2),
+        color: k % 2 === 0 ? '#7cff2b' : '#d8ff5e',
+        life: 0.35 + Math.random() * 0.25
+      });
+    }
+  }
+
+  let acidJetUid = 0;
+
+  function createTier15Jet(boss, cannonIndex, angle, kind = 'SPRAY', nonLethal = false) {
+    const muzzles = getWorldMuzzles(boss.x, boss.y, boss.spec, false, boss.scale);
+    const m = muzzles[cannonIndex] || muzzles[0] || { x: boss.x - 16, y: boss.y };
+    const wallDist = computeRayDistanceToScreenEdge(m.x, m.y, angle);
+    const extendedLen = Math.max(wallDist + 360, 1580);
+    return {
+      id: `acid-jet-${++acidJetUid}`,
+      bossId: boss.id,
+      cannonIndex,
+      kind, // 'SPRAY' | 'GAS_FAN'
+      phase: kind === 'GAS_FAN' ? 'ACTIVE' : 'WARN', // 'WARN' | 'ACTIVE'
+      ox: m.x,
+      oy: m.y,
+      angle,
+      wallDist,
+      fullLen: extendedLen,
+      currentLen: 0,
+      elapsed: 0,
+      activeElapsed: 0,
+      fade: 1,
+      nonLethal,
+      sparkAccum: 0,
+      plumeClouds: [],
+      powderMotes: [],
+      emitAccum: 0,
+      moteAccum: 0,
+      emitSeq: 0,
+      warnPuffAccum: 0
+    };
+  }
+
+  let acidDrumUid = 0;
+
+  function spawnAcidDrum(originX, originY, targetX, targetY, opts = {}) {
+    const p = state.player;
+    const rawTx = targetX ?? (p ? p.x : 220);
+    const rawTy = targetY ?? (p ? p.y : CONFIG.CANVAS_HEIGHT / 2);
+    const tx = Math.max(68, Math.min(CONFIG.PLAYER_MAX_RIGHT_X - 24, rawTx));
+    const ty = Math.max(92, Math.min(CONFIG.CANVAS_HEIGHT - 54, rawTy));
+    const dx = tx - originX;
+    const dy = ty - originY;
+    const dist = Math.max(40, Math.hypot(dx, dy));
+    const baseSpeed = state.boss?.phase2Triggered
+      ? (CONFIG.TIER15_DRUM_SPEED_P2 || 490)
+      : (CONFIG.TIER15_DRUM_SPEED || 430);
+    const speed = opts.speed ?? baseSpeed;
+    const travelTime = Math.max(1.05, dist / speed);
+    const arcHeight = opts.arcHeight ?? Math.min(185, 92 + dist * 0.085);
+    const drum = {
+      id: `acid-drum-${++acidDrumUid}`,
+      startX: originX,
+      startY: originY,
+      x: originX,
+      y: originY,
+      groundX: originX,
+      groundY: originY,
+      targetX: tx,
+      targetY: ty,
+      age: 0,
+      travelTime,
+      arcHeight,
+      u: 0,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (3.8 + Math.random() * 1.6),
+      radius: opts.radius ?? 28,
+      blastRadius: opts.blastRadius ?? (CONFIG.TIER15_DRUM_BLAST_RADIUS || 92),
+      damage: opts.damage ?? (CONFIG.TIER15_DRUM_DAMAGE ?? 1),
+      poolRadius: opts.poolRadius ?? (CONFIG.TIER15_DRUM_POOL_RADIUS || 84),
+      poolLife: opts.poolLife ?? (CONFIG.TIER15_DRUM_POOL_LIFE || 6.0),
+      leakAccum: 0
+    };
+    state.acidDrums.push(drum);
+    return drum;
+  }
+
+  function launchTier15AcidDrums(boss) {
+    if (!boss || boss.tier !== 15) return null;
+    const count = boss.phase2Triggered ? 3 : 2;
+    const p = state.player;
+    const px = p ? p.x : 220;
+    const py = p ? p.y : CONFIG.CANVAS_HEIGHT / 2;
+    const launched = [];
+    const queue = [];
+
+    for (let i = 0; i < count; i++) {
+      const originX = CONFIG.CANVAS_WIDTH + 48;
+      const originY = Math.max(88, Math.min(CONFIG.CANVAS_HEIGHT - 74, boss.y + (i - (count - 1) * 0.5) * 95));
+      let tx = px;
+      let ty = py;
+      if (i > 0) {
+        const ang = (i === 1 ? -0.95 : 1.05) + (Math.random() - 0.5) * 0.55;
+        const spread = 115 + Math.random() * 75;
+        tx = px + Math.cos(ang) * spread;
+        ty = py + Math.sin(ang) * spread;
+      }
+      tx = Math.max(68, Math.min(CONFIG.PLAYER_MAX_RIGHT_X - 24, tx));
+      ty = Math.max(92, Math.min(CONFIG.CANVAS_HEIGHT - 54, ty));
+      const spec = { originX, originY, targetX: tx, targetY: ty };
+      if (i === 0) {
+        launched.push(spawnAcidDrum(spec.originX, spec.originY, spec.targetX, spec.targetY));
+      } else {
+        queue.push(spec);
+      }
+    }
+
+    // Drums launch in parallel without interrupting continuous morning-glory sprays
+    boss.acidDrumQueue = queue;
+    boss.acidDrumDelay = queue.length > 0 ? 0.38 : 0;
+    boss.acidDrumFlashTimer = 1.6;
+    return launched[0] || null;
+  }
+
+  function detonateAcidDrum(drum, bx = drum.targetX, by = drum.targetY) {
+    const dmg = drum.damage ?? CONFIG.TIER15_DRUM_DAMAGE ?? 1;
+    const blastRadius = drum.blastRadius ?? CONFIG.TIER15_DRUM_BLAST_RADIUS ?? 92;
+    const p = state.player;
+    if (p && p.hp > 0) {
+      if (Math.hypot(p.x - bx, p.y - by) <= blastRadius + p.hitboxRadius) {
+        damagePlayer(dmg, 'ACID DRUM', 0, null, CONFIG.TIER15_EXPOSURE_DRUM_HIT || 40);
+      }
+    }
+
+    spawnAcidPool(bx, by, {
+      radius: drum.poolRadius ?? CONFIG.TIER15_DRUM_POOL_RADIUS ?? 84,
+      life: drum.poolLife ?? CONFIG.TIER15_DRUM_POOL_LIFE ?? 6.0,
+      force: true
+    });
+
+    const shards = [];
+    for (let s = 0; s < 12; s++) {
+      const a = (s / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const spd = 175 + Math.random() * 240;
+      shards.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 55,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 16,
+        w: 9 + (s % 3) * 2.5,
+        h: 5 + (s % 2) * 2.5,
+        color: s % 3 === 0 ? '#242b34' : '#ffd836'
+      });
+    }
+
+    const droplets = [];
+    for (let d = 0; d < 20; d++) {
+      const a = (d / 20) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+      const spd = 110 + Math.random() * 250;
+      droplets.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 4.5 + (d % 4) * 1.8,
+        color: d % 3 === 0 ? '#eaff7a' : (d % 2 === 0 ? '#8cff36' : '#3ed424')
+      });
+    }
+
+    state.acidExplosions.push({
+      x: bx,
+      y: by,
+      age: 0,
+      life: 0.58,
+      radius: blastRadius,
+      shards,
+      droplets
+    });
+
+    for (let g = 0; g < 6; g++) {
+      const a = (g / 6) * Math.PI * 2 + Math.random() * 0.4;
+      const spd = 65 + Math.random() * 95;
+      spawnAcidGasPuff(bx, by, Math.cos(a) * spd, Math.sin(a) * spd, {
+        startSize: 38,
+        endSize: 130,
+        life: 0.72,
+        alpha: 0.62,
+        force: true
+      });
+    }
+
+    for (let k = 0; k < 22; k++) {
+      const a = (k / 22) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+      const spd = 110 + Math.random() * 240;
+      state.particles.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        size: 3 + (k % 3),
+        color: k % 4 === 0 ? '#ffd836' : (k % 2 === 0 ? '#7cff2b' : '#e6ff6a'),
+        life: 0.36 + Math.random() * 0.28
+      });
+    }
+
+    spawnExplosion(bx, by, '#7cff2b', 30);
+    spawnExplosion(bx, by, '#ffd836', 16);
+    triggerCameraShake(0.28, 6.2);
+  }
+
+  function startTier15AcidSpray(boss) {
+    if (!boss || boss.tier !== 15) return false;
+    boss.acidMode = 'SPRAY_WARN';
+    boss.acidTimer = CONFIG.TIER15_SPRAY_WARN || 0.72;
+    boss.acidSprayTick = 0;
+    boss.acidSprayTime = 0;
+    const ang0 = Math.PI + 0.42;
+    const ang1 = Math.PI - 0.42;
+    boss.acidCannonAngles = [ang0, ang1];
+    state.acidJets = state.acidJets.filter(j => j.kind !== 'SPRAY');
+    state.acidJets.push(
+      createTier15Jet(boss, 0, ang0, 'SPRAY', false),
+      createTier15Jet(boss, 1, ang1, 'SPRAY', false)
+    );
+    return true;
+  }
+
+  function initTier15Boss(boss) {
+    boss.acidMode = 'IDLE'; // 'IDLE' | 'SPRAY_WARN' | 'SPRAY_ACTIVE' | 'GAS_BURST'
+    boss.acidTimer = 0.25;
+    boss.acidSprayTime = 0;
+    boss.acidSprayTick = 0;
+    boss.acidCannonAngles = [Math.PI + 0.42, Math.PI - 0.42];
+    boss.acidDrumCooldown = 4.6;
+    boss.acidDrumFlashTimer = 0;
+    boss.acidDrumQueue = [];
+    boss.acidDrumDelay = 0;
+    boss.acidBombTimer = 2.6;
+  }
+
+  /**
+   * Triggers lethal bio-corrosive execution when player acid exposure reaches 100%.
+   */
+  function killPlayerByAcidExposure() {
+    const p = state.player;
+    if (!p || state.debugInvincible || state.acidExecution) return false;
+    p.hp = 0;
+    p.invulnTimer = 0;
+    p.hitFlashTimer = 0.45;
+    p.acidExposure = CONFIG.TIER15_EXPOSURE_MAX || 100;
+    p.acidExposureFlash = 0.6;
+
+    const bubbles = [];
+    for (let i = 0; i < 18; i++) {
+      bubbles.push({
+        a: (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.3,
+        dist: 10 + Math.random() * 28,
+        size: 3.5 + (i % 4) * 1.6,
+        rise: 24 + Math.random() * 44,
+        phase: Math.random()
+      });
+    }
+    const droplets = [];
+    for (let i = 0; i < 24; i++) {
+      const ang = (i / 24) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+      const spd = 140 + Math.random() * 260;
+      droplets.push({
+        x: p.x,
+        y: p.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 4 + (i % 4) * 1.8,
+        color: i % 3 === 0 ? '#ecff82' : (i % 2 === 0 ? '#7cff2b' : '#36cf22')
+      });
+    }
+
+    state.acidExecution = {
+      elapsed: 0,
+      duration: CONFIG.TIER15_EXECUTION_DURATION || 1.45,
+      x: p.x,
+      y: p.y,
+      burstDone: false,
+      bubbles,
+      droplets
+    };
+    spawnExplosion(p.x, p.y, '#7cff2b', 22);
+    triggerCameraShake(0.32, 6.0);
+    state.floatingTexts.push({
+      text: '피폭 100% · 산성 처형!',
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 190,
+      color: '#b8ff42',
+      timer: 1.8,
+      stationary: true
+    });
+    updateHudBadges();
+    return true;
+  }
+
+  /**
+   * Accumulates player acid exposure percentage and executes upon reaching 100%.
+   */
+  function addAcidExposure(amount, sourceLabel = 'ACID', opts = {}) {
+    const p = state.player;
+    if (!p || amount <= 0 || state.mode !== 'PLAYING' || state.acidExecution) return 0;
+    const maxExp = CONFIG.TIER15_EXPOSURE_MAX || 100;
+    const prev = p.acidExposure || 0;
+    const next = Math.min(maxExp, prev + amount);
+    p.acidExposure = next;
+    p.acidExposureFlash = 0.48;
+    if (!opts.silent && next > prev) {
+      state.floatingTexts.push({
+        text: `+${amount}% 피폭`,
+        x: p.x,
+        y: p.y - 46,
+        color: next >= 75 ? '#ff7448' : '#a8ff46',
+        timer: 1.05
+      });
+    }
+    if (next >= maxExp) {
+      killPlayerByAcidExposure();
+    }
+    void sourceLabel;
+    return next;
+  }
+
+  function updateAcidExecution(dt) {
+    const ex = state.acidExecution;
+    const p = state.player;
+    if (!ex || !p) return;
+    ex.elapsed += dt;
+    p.x = ex.x;
+    p.y = ex.y;
+
+    if (!ex.burstDone && ex.elapsed >= 0.56) {
+      ex.burstDone = true;
+      spawnExplosion(ex.x, ex.y, '#7cff2b', 38);
+      spawnExplosion(ex.x, ex.y, '#eaff70', 22);
+      triggerCameraShake(0.45, 9.0);
+    }
+
+    if (ex.burstDone && ex.droplets) {
+      const damp = Math.max(0.15, 1 - 2.2 * dt);
+      for (const dr of ex.droplets) {
+        dr.x += dr.vx * dt;
+        dr.y += dr.vy * dt;
+        dr.vx *= damp;
+        dr.vy *= damp;
+      }
+    }
+
+    if (state.cameraShake.timer > 0) {
+      state.cameraShake.timer = Math.max(0, state.cameraShake.timer - dt);
+    }
+    stepParticles(dt);
+
+    if (ex.elapsed >= ex.duration) {
+      state.acidExecution = null;
+      triggerGameOver();
+    }
+  }
+
+  function renderAcidExecution() {
+    const ex = state.acidExecution;
+    if (!ex) return;
+    const W = CONFIG.CANVAS_WIDTH;
+    const H = CONFIG.CANVAS_HEIGHT;
+    const t = ex.elapsed;
+    const u = Math.min(1, t / Math.max(0.01, ex.duration));
+
+    ctx.save();
+    // Full-screen radioactive acid surge veil during execution
+    const flash = !ex.burstDone
+      ? 0.14 + 0.16 * (t / 0.56)
+      : Math.max(0.14, 0.42 * (1 - (t - 0.56) / Math.max(0.01, ex.duration - 0.56)));
+    ctx.fillStyle = `rgba(42, 224, 34, ${flash.toFixed(2)})`;
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = Math.round(ex.x);
+    const cy = Math.round(ex.y);
+
+    if (!ex.burstDone) {
+      const bu = Math.min(1, t / 0.56);
+      const containmentR = 54 - bu * 22;
+      const orbGrad = makeSafeRadialGradient(cx, cy, 4, cx, cy, containmentR + 14, [
+        [0, 'rgba(218, 255, 128, 0.72)'],
+        [0.65, 'rgba(72, 232, 42, 0.48)'],
+        [1, 'rgba(20, 120, 26, 0)']
+      ]);
+      ctx.fillStyle = orbGrad || 'rgba(72, 232, 42, 0.50)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, containmentR + 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = bu > 0.65 ? '#eaff78' : '#78ff38';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, containmentR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (const bb of ex.bubbles) {
+        const bp = (bu * 1.4 + bb.phase) % 1;
+        const bx = cx + Math.cos(bb.a + t * 4) * bb.dist * (1 - bu * 0.4);
+        const by = cy + Math.sin(bb.a + t * 4) * bb.dist * 0.75 - bp * bb.rise * 0.4;
+        ctx.fillStyle = bp > 0.6 ? '#eaff92' : '#7cff2b';
+        ctx.beginPath();
+        ctx.arc(Math.round(bx), Math.round(by), bb.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      const bu = Math.min(1, (t - 0.56) / Math.max(0.01, ex.duration - 0.56));
+      const splashDrawn = drawAcidLocalSheetFrame(
+        'effects/Acid_Bio/Acid_Splash_Burst_Sheet.png',
+        96,
+        96,
+        Math.min(7, bu * 9),
+        cx,
+        cy,
+        240,
+        240,
+        0.5
+      );
+      if (!splashDrawn) {
+        ctx.fillStyle = `rgba(124, 255, 43, ${(0.72 * (1 - bu)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34 + bu * 95, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (ex.droplets) {
+        ctx.globalAlpha = Math.max(0, 1 - bu * 0.9);
+        for (const dr of ex.droplets) {
+          ctx.fillStyle = dr.color;
+          ctx.beginPath();
+          ctx.arc(Math.round(dr.x), Math.round(dr.y), Math.max(1.5, dr.r * (1 - bu * 0.5)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Pulsing warning banner
+    const warnPulse = 0.72 + 0.28 * Math.sin(u * 24);
+    ctx.fillStyle = `rgba(10, 28, 12, ${(0.82 * warnPulse).toFixed(2)})`;
+    ctx.fillRect(W / 2 - 190, 118, 380, 42);
+    ctx.strokeStyle = '#a8ff42';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(W / 2 - 190, 118, 380, 42);
+    ctx.fillStyle = '#e6ff84';
+    ctx.font = 'bold 20px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('피폭 100% · CORROSIVE EXECUTION', W / 2, 146);
+    ctx.restore();
+  }
+
+  function makeTier15GasCloud(x, y, vx, vy, startSize, endSize, life, frameOffset = 0) {
+    return {
+      x,
+      y,
+      vx,
+      vy,
+      startSize,
+      endSize,
+      size: startSize,
+      age: 0,
+      life,
+      frameOffset,
+      spin: (Math.random() - 0.5) * 0.45,
+      rot: Math.random() * Math.PI * 2,
+      alpha: 0.72 + Math.random() * 0.22
+    };
+  }
+
+  function enterTier15Phase2(boss) {
+    if (!boss || boss.tier !== 15) return false;
+    boss.phase2Active = true;
+    const dur = CONFIG.TIER15_GAS_BURST_DURATION || 1.95;
+    boss.acidMode = 'GAS_BURST';
+    boss.acidTimer = dur;
+    boss.acidDrumQueue = [];
+    boss.acidDrumDelay = 0;
+    state.acidJets = [];
+
+    const eruptionClouds = [];
+    for (let i = 0; i < 36; i++) {
+      const frac = i / 35 - 0.5;
+      const ang = Math.PI + frac * 2.55 + (Math.random() - 0.5) * 0.16;
+      const spd = 380 + Math.random() * 540;
+      const startSize = 54 + Math.random() * 28;
+      const endSize = 210 + Math.random() * 120;
+      eruptionClouds.push(makeTier15GasCloud(
+        boss.x - 12 + (Math.random() - 0.5) * 28,
+        boss.y + (Math.random() - 0.5) * 44,
+        Math.cos(ang) * spd,
+        Math.sin(ang) * spd,
+        startSize,
+        endSize,
+        1.35 + Math.random() * 0.65,
+        i % 6
+      ));
+    }
+
+    const ambientClouds = [];
+    const W = CONFIG.CANVAS_WIDTH;
+    const H = CONFIG.CANVAS_HEIGHT;
+    const spanW = W + 320;
+    // Layer 0: 18 deep wide rolling smog clouds stratified cleanly across map interior (6 cols x 3 rows)
+    for (let i = 0; i < 18; i++) {
+      const col = i % 6;
+      const row = Math.floor(i / 6);
+      const cx = -140 + ((col + 0.5 + (Math.random() - 0.5) * 0.5) / 6) * spanW;
+      const cy = 96 + ((row + 0.5 + (Math.random() - 0.5) * 0.45) / 3) * (H - 150);
+      ambientClouds.push({
+        x: cx,
+        y: Math.max(76, Math.min(H - 36, cy)),
+        vx: -(32 + (i % 5) * 6),
+        bobPhase: i * 0.95,
+        bobAmp: 14 + (i % 3) * 6,
+        size: 210 + (i % 4) * 32,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.22,
+        frameOffset: i % 6,
+        alpha: 0.38 + (i % 3) * 0.05,
+        layer: 0
+      });
+    }
+    // Layer 1: 22 mid billowing interior clouds across the map (6 cols x 4 rows)
+    for (let k = 0; k < 22; k++) {
+      const col = k % 6;
+      const row = Math.floor(k / 6);
+      const cx = -120 + ((col + 0.5 + (Math.random() - 0.5) * 0.6) / 6) * (W + 260);
+      const cy = 84 + ((row + 0.5 + (Math.random() - 0.5) * 0.55) / 4) * (H - 130);
+      ambientClouds.push({
+        x: cx,
+        y: Math.max(72, Math.min(H - 32, cy)),
+        vx: -(62 + (k % 5) * 11),
+        bobPhase: k * 1.27,
+        bobAmp: 10 + (k % 3) * 5,
+        size: 118 + (k % 5) * 17,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.34,
+        frameOffset: (k + 2) % 6,
+        alpha: 0.42 + (k % 4) * 0.04,
+        layer: 1
+      });
+    }
+
+    state.acidGas = {
+      phase: 'BURST',
+      elapsed: 0,
+      burstDuration: dur,
+      opacity: 0,
+      driftPhase: 0,
+      exposureTickAccum: 0,
+      originX: boss.x,
+      originY: boss.y,
+      waveFrontX: boss.x,
+      ventTimer: 0,
+      ambientVentTimer: 0,
+      eruptionClouds,
+      ambientClouds
+    };
+
+    spawnExplosion(boss.x, boss.y, '#7cff2b', 34);
+    spawnExplosion(boss.x, boss.y, '#d8ff66', 24);
+    triggerCameraShake(0.45, 8.0);
+    state.floatingTexts.push({
+      text: 'PHASE 2 · 전맵 독성 가스 확산! 3초마다 피폭 +2%!',
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 215,
+      color: '#9aff42',
+      timer: 2.6,
+      stationary: true
+    });
+    return true;
+  }
+
+  function updateTier15Boss(boss, dt) {
+    const isSpraying = boss.acidMode === 'SPRAY_WARN' || boss.acidMode === 'SPRAY_ACTIVE';
+    boss.phaseX += dt * (boss.phase2Triggered ? 0.92 : 0.72);
+    boss.phaseY += dt * (boss.phase2Triggered ? 0.80 : 0.62) * (isSpraying ? 0.42 : 1);
+    boss.x = boss.homeX + Math.sin(boss.phaseX) * 28;
+    boss.y = boss.homeY + Math.sin(boss.phaseY) * 145;
+    enforceRightThirdBound(boss);
+
+    if (boss.hp > 0 && !boss.phase2Triggered) {
+      checkAndTriggerBossPhase2(boss);
+    }
+
+    const muzzles = getWorldMuzzles(boss.x, boss.y, boss.spec, false, boss.scale);
+    const cUpper = muzzles[0] || { x: boss.x - 16, y: boss.y - 20 };
+    const cLower = muzzles[1] || { x: boss.x - 16, y: boss.y + 20 };
+    const cCore = muzzles[2] || { x: boss.x, y: boss.y };
+
+    if (boss.acidMode === 'GAS_BURST') {
+      boss.acidTimer -= dt;
+      if (state.particles.length < 210 && Math.random() < 0.75) {
+        const a = Math.PI + (Math.random() - 0.5) * 2.5;
+        const spd = 280 + Math.random() * 440;
+        state.particles.push({
+          x: boss.x - 16,
+          y: boss.y + (Math.random() - 0.5) * 44,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          size: 4 + Math.floor(Math.random() * 4),
+          color: Math.random() < 0.55 ? '#58dd28' : '#b7ff4a',
+          life: 0.75 + Math.random() * 0.55
+        });
+      }
+      if (boss.acidTimer <= 0) {
+        startTier15AcidSpray(boss);
+      }
+      return;
+    }
+
+    boss.acidBombTimer -= dt;
+    if (boss.acidBombTimer <= 0) {
+      const px = state.player ? state.player.x : 220;
+      const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+      fireAcidCoreBomb(cCore.x, cCore.y, px, py);
+      boss.acidBombTimer = boss.phase2Triggered ? 2.6 : 3.2;
+    }
+
+    // Parallel yellow acid drum launch scheduler (never interrupts continuous morning-glory spray)
+    boss.acidDrumFlashTimer = Math.max(0, (boss.acidDrumFlashTimer || 0) - dt);
+    if (boss.acidDrumQueue && boss.acidDrumQueue.length > 0) {
+      boss.acidDrumDelay = (boss.acidDrumDelay || 0) - dt;
+      if (boss.acidDrumDelay <= 0) {
+        const next = boss.acidDrumQueue.shift();
+        spawnAcidDrum(next.originX, next.originY, next.targetX, next.targetY);
+        boss.acidDrumDelay = 0.40;
+      }
+    }
+    boss.acidDrumCooldown = (boss.acidDrumCooldown ?? 4.8) - dt;
+    if (boss.acidDrumCooldown <= 0) {
+      launchTier15AcidDrums(boss);
+      boss.acidDrumCooldown = boss.phase2Triggered ? 5.2 : 6.4;
+    }
+
+    if (boss.acidMode === 'SPRAY_WARN') {
+      boss.acidTimer -= dt;
+      const ang0 = Math.PI + 0.42;
+      const ang1 = Math.PI - 0.42;
+      boss.acidCannonAngles = [ang0, ang1];
+      const sprayJets = state.acidJets.filter(j => j.kind === 'SPRAY');
+      if (sprayJets.length < 2) {
+        state.acidJets = state.acidJets.filter(j => j.kind !== 'SPRAY');
+        state.acidJets.push(
+          createTier15Jet(boss, 0, ang0, 'SPRAY', false),
+          createTier15Jet(boss, 1, ang1, 'SPRAY', false)
+        );
+      } else {
+        for (const jet of sprayJets) {
+          const m = jet.cannonIndex === 0 ? cUpper : cLower;
+          jet.ox = m.x;
+          jet.oy = m.y;
+          jet.angle = jet.cannonIndex === 0 ? ang0 : ang1;
+          jet.phase = 'WARN';
+          jet.wallDist = computeRayDistanceToScreenEdge(m.x, m.y, jet.angle);
+          const extLen = Math.max(jet.wallDist + 360, 1580);
+          jet.fullLen = extLen;
+          jet.currentLen = extLen;
+          jet.fade = 1;
+        }
+      }
+      if (boss.acidTimer <= 0) {
+        boss.acidMode = 'SPRAY_ACTIVE';
+        boss.acidSprayTick = 0;
+        for (const jet of state.acidJets) {
+          if (jet.kind !== 'SPRAY') continue;
+          jet.phase = 'ACTIVE';
+          jet.activeElapsed = 0;
+          jet.currentLen = 0;
+          jet.fade = 1;
+          jet.emitAccum = 0.016;
+          jet.moteAccum = 0.018;
+        }
+      }
+    } else if (boss.acidMode === 'SPRAY_ACTIVE') {
+      boss.acidSprayTime += dt;
+      const swayFreq = boss.phase2Triggered ? 0.68 : 0.54;
+      const sway = Math.sin(boss.acidSprayTime * swayFreq) * 0.24;
+      const spread = 0.42 + 0.03 * Math.sin(boss.acidSprayTime * 0.50);
+      const ang0 = Math.PI + sway + spread;
+      const ang1 = Math.PI + sway - spread;
+      boss.acidCannonAngles = [ang0, ang1];
+
+      let sprayJets = state.acidJets.filter(j => j.kind === 'SPRAY');
+      if (sprayJets.length < 2) {
+        state.acidJets = state.acidJets.filter(j => j.kind !== 'SPRAY');
+        const j0 = createTier15Jet(boss, 0, ang0, 'SPRAY', false);
+        const j1 = createTier15Jet(boss, 1, ang1, 'SPRAY', false);
+        j0.phase = j1.phase = 'ACTIVE';
+        j0.activeElapsed = j1.activeElapsed = 0.3;
+        j0.emitAccum = j1.emitAccum = 0.016;
+        j0.moteAccum = j1.moteAccum = 0.018;
+        state.acidJets.push(j0, j1);
+        sprayJets = [j0, j1];
+      }
+
+      for (const jet of sprayJets) {
+        const m = jet.cannonIndex === 0 ? cUpper : cLower;
+        jet.ox = m.x;
+        jet.oy = m.y;
+        jet.angle = jet.cannonIndex === 0 ? ang0 : ang1;
+        jet.wallDist = computeRayDistanceToScreenEdge(m.x, m.y, jet.angle);
+        jet.fullLen = Math.max(jet.wallDist + 360, 1580);
+        jet.fade = 1;
+      }
+    } else {
+      boss.acidTimer -= dt;
+      if (boss.acidTimer <= 0) {
+        startTier15AcidSpray(boss);
+      }
+    }
+  }
+
+  function fireTier15MinionPattern(enemy) {
+    const muzzles = getWorldMuzzles(enemy.x, enemy.y, enemy.spec, false, enemy.scale);
+    const px = state.player ? state.player.x : 180;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const expGain = CONFIG.TIER15_EXPOSURE_WAVE_HIT || 10;
+
+    if (enemy.enemyIdx <= 2) {
+      const m = muzzles[0] || { x: enemy.x - 16, y: enemy.y };
+      const aim = Math.atan2(py - m.y, px - m.x);
+      const speed = enemy.enemyIdx === 1 ? 175 : 185;
+      if (state.enemyBullets.length < 48) {
+        const eb = spawnEnemyBullet(m.x, m.y, Math.cos(aim) * speed, Math.sin(aim) * speed, 'Orb', 'Lime');
+        if (eb) eb.acidExposureAmount = expGain;
+      }
+      spawnExplosion(m.x, m.y, '#7cff2b', 6);
+    } else {
+      const leftM = muzzles[0] || { x: enemy.x - 18, y: enemy.y - 12 };
+      const rightM = muzzles[1] || { x: enemy.x - 18, y: enemy.y + 12 };
+      const speed = enemy.enemyIdx === 3 ? 195 : 205;
+      for (const [m, bias] of [[leftM, -0.06], [rightM, 0.06]]) {
+        const aim = Math.atan2(py - m.y, px - m.x) + bias;
+        if (state.enemyBullets.length < 48) {
+          const eb = spawnEnemyBullet(m.x, m.y, Math.cos(aim) * speed, Math.sin(aim) * speed, 'Orb', 'Lime');
+          if (eb) eb.acidExposureAmount = expGain;
+        }
+      }
+      spawnExplosion(enemy.x - 12, enemy.y, '#9aff42', 8);
+    }
+  }
+
+  function updateAcidSprays(dt) {
+    const p = state.player;
+    for (let i = state.acidSprays.length - 1; i >= 0; i--) {
+      const dr = state.acidSprays[i];
+      dr.prevX = dr.x;
+      dr.prevY = dr.y;
+      dr.age += dt;
+      dr.x += dr.vx * dt;
+      dr.y += dr.vy * dt;
+
+      if (p && p.hp > 0) {
+        const hitR = dr.radius + p.hitboxRadius;
+        if (distSqPointToSegment(p.x, p.y, dr.prevX, dr.prevY, dr.x, dr.y) <= hitR * hitR) {
+          const expGain = dr.isMinion ? (CONFIG.TIER15_EXPOSURE_WAVE_HIT || 10) : (CONFIG.TIER15_EXPOSURE_BOSS_HIT || 10);
+          damagePlayer(CONFIG.TIER15_SPRAY_DAMAGE || 1, 'ACID SPRAY', 0, null, expGain);
+          state.acidSprays.splice(i, 1);
+          continue;
+        }
+      }
+      if (
+        dr.age >= dr.maxLife ||
+        dr.x < -40 || dr.x > CONFIG.CANVAS_WIDTH + 60 ||
+        dr.y < 10 || dr.y > CONFIG.CANVAS_HEIGHT + 40
+      ) {
+        state.acidSprays.splice(i, 1);
+      }
+    }
+  }
+
+  function updateAcidBombs(dt) {
+    const p = state.player;
+    for (let i = state.acidBombs.length - 1; i >= 0; i--) {
+      const b = state.acidBombs[i];
+      b.prevX = b.x;
+      b.prevY = b.y;
+      b.age += dt;
+      const stepDist = b.speed * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.remainingDist -= stepDist;
+
+      if (p && p.hp > 0) {
+        const hitR = b.radius + p.hitboxRadius;
+        if (distSqPointToSegment(p.x, p.y, b.prevX, b.prevY, b.x, b.y) <= hitR * hitR) {
+          const expGain = b.isMinion ? (CONFIG.TIER15_EXPOSURE_WAVE_HIT || 10) : (CONFIG.TIER15_EXPOSURE_BOSS_HIT || 10);
+          damagePlayer(CONFIG.ENEMY_BULLET_DAMAGE || 1, 'ACID BOMB', 0, null, expGain);
+          detonateAcidBomb(b, b.x, b.y);
+          state.acidBombs.splice(i, 1);
+          continue;
+        }
+      }
+
+      if (b.remainingDist <= 0) {
+        detonateAcidBomb(b, b.targetX, b.targetY);
+        state.acidBombs.splice(i, 1);
+      }
+    }
+  }
+
+  function updateAcidPools(dt) {
+    const p = state.player;
+    for (let i = state.acidPools.length - 1; i >= 0; i--) {
+      const pool = state.acidPools[i];
+      pool.age += dt;
+      pool.life -= dt;
+      if (p && p.hp > 0) {
+        const hitR = pool.radius + p.hitboxRadius - 6;
+        if (Math.hypot(p.x - pool.x, p.y - pool.y) <= hitR) {
+          const expGain = pool.isMinion ? (CONFIG.TIER15_EXPOSURE_WAVE_HIT || 10) : (CONFIG.TIER15_EXPOSURE_POOL_HIT || 10);
+          damagePlayer(CONFIG.TIER15_POOL_DAMAGE || 1, 'ACID POOL', 0, null, expGain);
+        }
+      }
+      if (pool.life <= 0) state.acidPools.splice(i, 1);
+    }
+  }
+
+  function updateAcidGas(dt) {
+    const g = state.acidGas;
+    if (!g) return;
+    g.elapsed += dt;
+    g.driftPhase += dt;
+
+    const W = CONFIG.CANVAS_WIDTH;
+    const H = CONFIG.CANVAS_HEIGHT;
+    if (g.ambientClouds) {
+      for (const cl of g.ambientClouds) {
+        cl.x += (cl.vx || -54) * dt;
+        cl.rot = (cl.rot || 0) + (cl.spin || 0) * dt;
+        if (cl.x < -cl.size) cl.x += W + cl.size * 2;
+      }
+    }
+
+    // Phase 2 atmospheric gas exposure: +2% every 3.0s while Tier 15 Acid boss lives
+    if (state.boss?.tier === 15 && state.boss.hp > 0 && state.player && state.player.hp > 0 && !state.acidExecution) {
+      const tickInterval = CONFIG.TIER15_EXPOSURE_P2_INTERVAL || 3.0;
+      g.exposureTickAccum = (g.exposureTickAccum || 0) + dt;
+      while (g.exposureTickAccum >= tickInterval) {
+        g.exposureTickAccum -= tickInterval;
+        addAcidExposure(CONFIG.TIER15_EXPOSURE_P2_TICK || 2, 'P2 GAS', { silent: true });
+        if (state.acidExecution) break;
+      }
+    }
+
+    if (g.phase === 'BURST') {
+      const dur = Math.max(0.01, g.burstDuration || 1.95);
+      const u = Math.min(1, g.elapsed / dur);
+      const sweepFrac = Math.min(1, g.elapsed / (dur * 0.78));
+      const ox = g.originX ?? 1080;
+      g.waveFrontX = ox - sweepFrac * (ox + 220);
+      g.opacity = Math.min(1, u * u * (3 - 2 * u));
+
+      if (g.elapsed < dur * 0.65 && state.boss?.tier === 15 && state.boss.hp > 0 && (g.eruptionClouds?.length || 0) < 80) {
+        g.ventTimer = (g.ventTimer || 0) + dt;
+        while (g.ventTimer >= 0.055 && g.eruptionClouds.length < 80) {
+          g.ventTimer -= 0.055;
+          const a = Math.PI + (Math.random() - 0.5) * 2.2;
+          const spd = 420 + Math.random() * 520;
+          g.eruptionClouds.push(makeTier15GasCloud(
+            state.boss.x - 14,
+            state.boss.y + (Math.random() - 0.5) * 38,
+            Math.cos(a) * spd,
+            Math.sin(a) * spd,
+            46 + Math.random() * 20,
+            190 + Math.random() * 110,
+            1.2 + Math.random() * 0.5,
+            Math.floor(Math.random() * 6)
+          ));
+        }
+      }
+
+      if (g.eruptionClouds) {
+        const drag = Math.max(0.2, 1 - 0.52 * dt);
+        for (let i = g.eruptionClouds.length - 1; i >= 0; i--) {
+          const cl = g.eruptionClouds[i];
+          cl.age += dt;
+          cl.x += cl.vx * dt;
+          cl.y += cl.vy * dt;
+          cl.vx *= drag;
+          cl.vy *= drag;
+          cl.rot = (cl.rot || 0) + (cl.spin || 0) * dt;
+          const grow = Math.min(1, cl.age / Math.max(0.01, cl.life * 0.75));
+          cl.size = cl.startSize + (cl.endSize - cl.startSize) * (1 - Math.pow(1 - grow, 2));
+          if (cl.age >= cl.life) g.eruptionClouds.splice(i, 1);
+        }
+      }
+
+      if (u >= 1) {
+        g.phase = 'ACTIVE';
+        g.opacity = 1;
+        g.eruptionClouds = [];
+      }
+    } else {
+      g.opacity = 1;
+      if (state.boss?.tier === 15 && state.boss.hp > 0) {
+        g.ambientVentTimer = (g.ambientVentTimer || 0) + dt;
+        if (g.ambientVentTimer >= 0.26) {
+          g.ambientVentTimer -= 0.26;
+          g.ventAlternator = (g.ventAlternator || 0) + 1;
+          const fromInterior = g.ventAlternator % 2 === 0;
+          const vx = fromInterior ? (360 + Math.random() * 760) : (state.boss.x - 14 + (Math.random() - 0.5) * 24);
+          const vy = fromInterior ? (110 + Math.random() * (H - 180)) : (state.boss.y + (Math.random() - 0.5) * 44);
+          const a = Math.PI + (Math.random() - 0.5) * 1.4;
+          const spd = fromInterior ? (70 + Math.random() * 75) : (150 + Math.random() * 140);
+          spawnAcidGasPuff(
+            vx,
+            vy,
+            Math.cos(a) * spd,
+            Math.sin(a) * spd,
+            { startSize: 48, endSize: 165, life: 2.0, alpha: 0.38 }
+          );
+        }
+      }
+    }
+  }
+
+  function renderAcidPools() {
+    for (const pool of state.acidPools) {
+      const cx = Math.round(pool.x);
+      const cy = Math.round(pool.y);
+      const r = pool.radius;
+      const appear = Math.min(1, (pool.age + 0.12) / 0.28);
+      const fadeOut = Math.min(1, pool.life / 0.65);
+      const curR = Math.max(8, r * appear);
+      const pulse = 0.5 + 0.5 * Math.sin(pool.age * 5.2);
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.15, fadeOut * 0.98);
+
+      // 1. Deep scorched toxic ground halo beneath the molten acid crater
+      const scorch = makeSafeRadialGradient(cx, cy, curR * 0.55, cx, cy, curR * 1.24, [
+        [0, 'rgba(6, 26, 10, 0.72)'],
+        [0.74, 'rgba(12, 48, 16, 0.36)'],
+        [1, 'rgba(6, 24, 10, 0)']
+      ]);
+      ctx.fillStyle = scorch || 'rgba(8, 36, 14, 0.55)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, curR * 1.24, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Entry impact shockwave ring on freshly formed crater
+      if (pool.age < 0.34) {
+        const spU = pool.age / 0.34;
+        ctx.strokeStyle = `rgba(218, 255, 118, ${(0.82 * (1 - spU)).toFixed(2)})`;
+        ctx.lineWidth = Math.max(1.5, 4 * (1 - spU));
+        ctx.beginPath();
+        ctx.arc(cx, cy, curR * (0.45 + spU * 0.85), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 3. Crisp 128x128 animated molten Voronoi convection acid crater spritesheet
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (pool.rot) ctx.rotate(pool.rot);
+      const drawSz = Math.round(curR * 2.28);
+      const poolDrawn = drawAcidLocalSheetFrame(
+        'effects/Acid_Bio/Acid_Pool_Sheet.png',
+        128,
+        128,
+        pool.age * 11,
+        0,
+        0,
+        drawSz,
+        drawSz,
+        0.5
+      );
+      if (!poolDrawn) {
+        const lobes = 24;
+        ctx.beginPath();
+        for (let k = 0; k <= lobes; k++) {
+          const a = (k / lobes) * Math.PI * 2;
+          const w = 0.94 + 0.06 * Math.sin(a * 7 + 0.4);
+          const px = Math.cos(a) * curR * w;
+          const py = Math.sin(a) * curR * w;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#1d8a28';
+        ctx.fill();
+        ctx.strokeStyle = '#072410';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. Rotating segmented industrial hazard perimeter ring indicating exact damage boundary
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(pool.age * 0.42);
+      ctx.strokeStyle = `rgba(182, 255, 76, ${(0.34 + pulse * 0.24).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, curR * 0.98, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 5. Cel-shaded dark-outlined swelling bubbles popping into caustic ripple rings + droplets
+      for (const bb of pool.bubbles) {
+        const cyc = ((pool.age * bb.speed + bb.phase) % 1 + 1) % 1;
+        const bx = cx + Math.cos(bb.a) * curR * bb.dist;
+        const by = cy + Math.sin(bb.a) * curR * bb.dist;
+        if (cyc < 0.72) {
+          const grow = Math.pow(cyc / 0.72, 0.75);
+          const br = Math.max(1.8, bb.size * (0.40 + 0.75 * grow));
+          const bY = by - grow * 4.2;
+          ctx.fillStyle = '#b4ff4e';
+          ctx.beginPath();
+          ctx.arc(Math.round(bx), Math.round(bY), br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#072410';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.fillStyle = '#f6ffe4';
+          ctx.beginPath();
+          ctx.arc(Math.round(bx - br * 0.32), Math.round(bY - br * 0.32), Math.max(1.0, br * 0.28), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const popU = (cyc - 0.72) / 0.28;
+          ctx.strokeStyle = `rgba(222, 255, 118, ${(0.82 * (1 - popU)).toFixed(2)})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(Math.round(bx), Math.round(by - 4.2), bb.size * (0.75 + popU * 1.6), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#c8ff5c';
+          for (let sp = 0; sp < 3; sp++) {
+            const sa = bb.a + (sp - 1) * 1.1;
+            const sd = 4 + popU * 9;
+            ctx.fillRect(Math.round(bx + Math.cos(sa) * sd), Math.round(by - 4.2 + Math.sin(sa) * sd - popU * 6), 2, 2);
+          }
+        }
+      }
+
+      // 6. Crisp rising cel-shaded vapor wisps & hot sizzling neon sparks
+      if (pool.fumes) {
+        for (const fm of pool.fumes) {
+          const fu = ((pool.age * fm.speed + fm.phase) % 1 + 1) % 1;
+          const fx = cx + fm.xOff * curR * 0.62 + Math.sin(fu * Math.PI * 2 + fm.phase * 6) * 5;
+          const fy = cy + fm.yOff * curR * 0.45 - fu * (22 + curR * 0.35);
+          const fAlpha = Math.sin(fu * Math.PI) * 0.55;
+          if (fAlpha > 0.04) {
+            ctx.save();
+            ctx.globalAlpha = fadeOut * fAlpha;
+            const fSz = fm.size * (1.2 + fu * 1.3);
+            if (!drawAcidLocalSheetFrame('effects/Acid_Bio/Acid_Gas_Puff_Sheet.png', 64, 64, pool.age * 8 + fm.phase * 6, fx, fy, fSz, fSz, 0.5)) {
+              ctx.fillStyle = '#8cff36';
+              ctx.fillRect(Math.round(fx - 2), Math.round(fy - 2), 4, 4);
+            }
+            ctx.restore();
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+  }
+
+  function renderAcidBombs() {
+    for (const b of state.acidBombs) {
+      const pulse = 0.5 + 0.5 * Math.sin(b.age * 24);
+      ctx.save();
+      ctx.strokeStyle = `rgba(148, 255, 64, ${(0.42 + pulse * 0.34).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(Math.round(b.targetX), Math.round(b.targetY), Math.min(28, b.poolRadius * 0.42), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const backA = Math.atan2(b.vy, b.vx) + Math.PI;
+      for (let ti = 1; ti <= 3; ti++) {
+        ctx.fillStyle = `rgba(128, 255, 52, ${(0.48 - ti * 0.12).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(Math.round(b.x + Math.cos(backA) * ti * 9), Math.round(b.y + Math.sin(backA) * ti * 9), Math.max(2, b.radius - ti * 2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(110, 255, 48, 0.36)';
+      ctx.beginPath();
+      ctx.arc(Math.round(b.x), Math.round(b.y), b.radius * 1.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#8aff38';
+      ctx.beginPath();
+      ctx.arc(Math.round(b.x), Math.round(b.y), b.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8ffb8';
+      ctx.beginPath();
+      ctx.arc(Math.round(b.x), Math.round(b.y), Math.max(2.5, b.radius * 0.48), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function spawnAcidGasPuff(x, y, vx, vy, opts = {}) {
+    const cap = 110;
+    if (state.acidGasPuffs.length >= cap) {
+      if (opts.force) state.acidGasPuffs.shift();
+      else return null;
+    }
+    const startSize = opts.startSize ?? 32;
+    const endSize = opts.endSize ?? 128;
+    const puff = {
+      x,
+      y,
+      vx,
+      vy,
+      drag: opts.drag ?? 0.65,
+      age: 0,
+      life: opts.life ?? 1.25,
+      startSize,
+      endSize,
+      size: startSize,
+      frameOffset: opts.frameOffset ?? Math.floor(Math.random() * 6),
+      rot: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.9,
+      alpha: opts.alpha ?? 0.72
+    };
+    state.acidGasPuffs.push(puff);
+    return puff;
+  }
+
+  function updateAcidGasPuffs(dt) {
+    for (let i = state.acidGasPuffs.length - 1; i >= 0; i--) {
+      const pf = state.acidGasPuffs[i];
+      pf.age += dt;
+      pf.x += pf.vx * dt;
+      pf.y += pf.vy * dt;
+      const d = Math.max(0.15, 1 - pf.drag * dt);
+      pf.vx *= d;
+      pf.vy *= d;
+      pf.rot += pf.spin * dt;
+      const u = Math.min(1, pf.age / Math.max(0.01, pf.life * 0.8));
+      pf.size = pf.startSize + (pf.endSize - pf.startSize) * (1 - Math.pow(1 - u, 2));
+      if (pf.age >= pf.life) {
+        state.acidGasPuffs.splice(i, 1);
+      }
+    }
+  }
+
+  function updateAcidDrums(dt) {
+    if (state.boss && state.boss.tier === 15 && state.boss.hp <= 0) {
+      if (state.acidDrums.length > 0) state.acidDrums = [];
+      return;
+    }
+    for (let i = state.acidDrums.length - 1; i >= 0; i--) {
+      const dr = state.acidDrums[i];
+      dr.age += dt;
+      dr.rot += (dr.rotSpeed || 6) * dt;
+      const u = Math.min(1, dr.age / Math.max(0.05, dr.travelTime));
+      dr.u = u;
+      dr.groundX = dr.startX + (dr.targetX - dr.startX) * u;
+      dr.groundY = dr.startY + (dr.targetY - dr.startY) * u;
+      dr.x = dr.groundX;
+      dr.y = dr.groundY - Math.sin(u * Math.PI) * (dr.arcHeight || 130);
+
+      dr.leakAccum = (dr.leakAccum || 0) + dt;
+      if (dr.leakAccum >= 0.042 && dr.x <= CONFIG.CANVAS_WIDTH + 12) {
+        dr.leakAccum -= 0.042;
+        spawnAcidGasPuff(
+          dr.x + (Math.random() - 0.5) * 16,
+          dr.y + (Math.random() - 0.5) * 16,
+          24 + (Math.random() - 0.5) * 44,
+          (Math.random() - 0.5) * 44,
+          { startSize: 28, endSize: 82, life: 0.48, alpha: 0.50, drag: 1.4 }
+        );
+      }
+
+      if (u >= 1) {
+        detonateAcidDrum(dr, dr.targetX, dr.targetY);
+        state.acidDrums.splice(i, 1);
+      }
+    }
+  }
+
+  function updateAcidExplosions(dt) {
+    for (let i = state.acidExplosions.length - 1; i >= 0; i--) {
+      const ex = state.acidExplosions[i];
+      ex.age += dt;
+      if (ex.shards) {
+        for (const s of ex.shards) {
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vy += 320 * dt;
+          s.rot += s.rotSpeed * dt;
+        }
+      }
+      if (ex.droplets) {
+        for (const d of ex.droplets) {
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          const damp = Math.max(0.1, 1 - 2.6 * dt);
+          d.vx *= damp;
+          d.vy *= damp;
+        }
+      }
+      if (ex.age >= ex.life) {
+        state.acidExplosions.splice(i, 1);
+      }
+    }
+  }
+
+  const ACID_PLUME_REF_DIST = 640;
+
+  function getAcidPlumeFlareDist(wallDist) {
+    return Math.max(460, Math.min(wallDist || ACID_PLUME_REF_DIST, 660));
+  }
+
+  /**
+   * Morning-glory (나팔꽃) concave trumpet flare half-width: short pressurized nozzle
+   * stem blooming smoothly into a wide, organic extinguisher mist/foam bell.
+   */
+  function getAcidPlumeHalfWidth(u, maxFlare = 175) {
+    const c = Math.max(0, u);
+    const core = Math.min(1, c);
+    const extra = Math.max(0, c - 1);
+    return 5 + 10 * core + maxFlare * Math.pow(core, 2.25) + extra * maxFlare * 0.42;
+  }
+
+  const ACID_PLUME_LANES = [0, -0.72, 0.72, 0, -0.36, 0.36, -1.0, 1.0, 0, -0.58, 0.58, -0.22, 0.22];
+
+  function advanceAcidPlumeParticle(pt, stepDt) {
+    pt.age += stepDt;
+    pt.dist += pt.speed * stepDt;
+    pt.speed *= Math.max(0.2, 1 - pt.drag * stepDt);
+    const u = pt.dist / Math.max(1, pt.flareDist);
+    const spread = getAcidPlumeHalfWidth(u, pt.maxFlare);
+    const swirl = Math.sin(pt.age * 3.8 + pt.seed) * (3 + Math.min(1.4, u) * 14);
+    const lat = pt.lane * spread + swirl;
+    pt.x = pt.originX + pt.cosA * pt.dist - pt.sinA * lat;
+    pt.y = pt.originY + pt.sinA * pt.dist + pt.cosA * lat;
+    return u;
+  }
+
+  function updateAcidJets(dt) {
+    if (!state.boss || state.boss.tier !== 15 || state.boss.hp <= 0) {
+      if (state.acidJets.length > 0) state.acidJets = [];
+      return;
+    }
+    const p = state.player;
+    const moteColors = ['#d8ff72', '#8cff32', '#42dc24'];
+    for (let i = state.acidJets.length - 1; i >= 0; i--) {
+      const jet = state.acidJets[i];
+      jet.elapsed += dt;
+      if (!jet.plumeClouds) jet.plumeClouds = [];
+      if (!jet.powderMotes) jet.powderMotes = [];
+      const flareDist = getAcidPlumeFlareDist(jet.wallDist);
+      const ca = Math.cos(jet.angle);
+      const sa = Math.sin(jet.angle);
+
+      if (jet.phase === 'WARN') {
+        jet.currentLen = 0;
+        jet.warnPuffAccum = (jet.warnPuffAccum || 0) + dt;
+        while (jet.warnPuffAccum >= 0.045) {
+          jet.warnPuffAccum -= 0.045;
+          if (jet.powderMotes.length >= 30) jet.powderMotes.shift();
+          jet.powderMotes.push({
+            originX: jet.ox,
+            originY: jet.oy,
+            cosA: ca,
+            sinA: sa,
+            flareDist,
+            dist: 0,
+            speed: 240 + Math.random() * 80,
+            drag: 0.45,
+            maxFlare: 26,
+            lane: (Math.random() - 0.5) * 1.4,
+            size: 2 + Math.floor(Math.random() * 2),
+            color: moteColors[(jet.emitSeq++) % 2],
+            age: 0,
+            life: 0.25 + Math.random() * 0.08,
+            seed: Math.random() * Math.PI * 2,
+            initDt: Math.min(dt, jet.warnPuffAccum),
+            x: jet.ox,
+            y: jet.oy
+          });
+        }
+        for (let m = jet.powderMotes.length - 1; m >= 0; m--) {
+          const mt = jet.powderMotes[m];
+          const stepDt = mt.initDt !== undefined ? mt.initDt : dt;
+          delete mt.initDt;
+          advanceAcidPlumeParticle(mt, stepDt);
+          if (mt.age >= mt.life) jet.powderMotes.splice(m, 1);
+        }
+        continue;
+      }
+
+      if (jet.phase !== 'ACTIVE') continue;
+
+      jet.activeElapsed += dt;
+      jet.emitAccum = (jet.emitAccum || 0) + dt;
+      while (jet.emitAccum >= 0.016) {
+        jet.emitAccum -= 0.016;
+        if (jet.plumeClouds.length >= 160) jet.plumeClouds.shift();
+        const seq = jet.emitSeq || 0;
+        jet.emitSeq = seq + 1;
+        const baseLane = ACID_PLUME_LANES[seq % ACID_PLUME_LANES.length];
+        const lane = Math.max(-1.08, Math.min(1.08, baseLane + (Math.random() - 0.5) * 0.18));
+        const startSize = 36 + Math.random() * 14;
+        const endSize = 155 + Math.random() * 58;
+        jet.plumeClouds.push({
+          originX: jet.ox,
+          originY: jet.oy,
+          cosA: ca,
+          sinA: sa,
+          flareDist,
+          lane,
+          dist: 0,
+          speed: 820 + (1 - Math.abs(lane)) * 120 + (Math.random() - 0.5) * 70,
+          drag: 0.22 + Math.abs(lane) * 0.12,
+          maxFlare: 120 + Math.random() * 26,
+          startSize,
+          endSize,
+          size: startSize,
+          age: 0,
+          life: 2.20 + Math.random() * 0.35,
+          rot: Math.random() * Math.PI * 2,
+          spin: (lane >= 0 ? 1 : -1) * (0.55 + Math.random() * 0.75),
+          scaleX: 0.92 + Math.random() * 0.24,
+          scaleY: 0.88 + Math.random() * 0.22,
+          frameOffset: Math.floor(Math.random() * 6),
+          seed: Math.random() * Math.PI * 2,
+          baseAlpha: 0.90 + (1 - Math.abs(lane)) * 0.10,
+          underHaze: seq % 2 === 0,
+          hitEdge: false,
+          initDt: Math.min(dt, jet.emitAccum),
+          x: jet.ox,
+          y: jet.oy
+        });
+      }
+
+      jet.moteAccum = (jet.moteAccum || 0) + dt;
+      while (jet.moteAccum >= 0.018) {
+        jet.moteAccum -= 0.018;
+        if (jet.powderMotes.length >= 75) jet.powderMotes.shift();
+        const mSeq = (jet.emitSeq || 0) + jet.powderMotes.length;
+        const lane = (Math.random() - 0.5) * 2.24;
+        jet.powderMotes.push({
+          originX: jet.ox,
+          originY: jet.oy,
+          cosA: ca,
+          sinA: sa,
+          flareDist,
+          lane,
+          dist: 0,
+          speed: 960 + Math.random() * 220,
+          drag: 0.18 + Math.abs(lane) * 0.08,
+          maxFlare: 132 + Math.random() * 28,
+          size: 2 + Math.floor(Math.random() * 4),
+          color: moteColors[mSeq % moteColors.length],
+          age: 0,
+          life: 1.45 + Math.random() * 0.50,
+          seed: Math.random() * Math.PI * 2,
+          initDt: Math.min(dt, jet.moteAccum),
+          x: jet.ox,
+          y: jet.oy
+        });
+      }
+
+      jet.sparkAccum = (jet.sparkAccum || 0) + dt;
+      let maxDist = 0;
+      for (let c = jet.plumeClouds.length - 1; c >= 0; c--) {
+        const cl = jet.plumeClouds[c];
+        const stepDt = cl.initDt !== undefined ? cl.initDt : dt;
+        delete cl.initDt;
+        const u = advanceAcidPlumeParticle(cl, stepDt);
+        cl.rot += cl.spin * stepDt;
+        const grow = Math.min(1, Math.pow(Math.min(1, u), 0.78) + Math.max(0, u - 1) * 0.28);
+        cl.size = cl.startSize + (cl.endSize - cl.startSize) * grow;
+
+        if (!cl.hitEdge && (cl.x <= 18 || cl.y <= 58 || cl.y >= CONFIG.CANVAS_HEIGHT - 12)) {
+          cl.hitEdge = true;
+          if (jet.sparkAccum >= 0.075) {
+            jet.sparkAccum = 0;
+            const wx = Math.max(8, Math.min(CONFIG.CANVAS_WIDTH - 8, cl.x));
+            const wy = Math.max(54, Math.min(CONFIG.CANVAS_HEIGHT - 8, cl.y));
+            const reboundAng = Math.atan2(cl.sinA, cl.cosA) + Math.PI + (Math.random() - 0.5) * 2.1;
+            const rsp = 80 + Math.random() * 130;
+            spawnAcidGasPuff(wx, wy, Math.cos(reboundAng) * rsp, Math.sin(reboundAng) * rsp, {
+              startSize: 54,
+              endSize: 128,
+              drag: 2.0,
+              life: 0.65 + Math.random() * 0.30,
+              alpha: 0.26
+            });
+          }
+        }
+
+        if (
+          cl.age >= cl.life ||
+          cl.x < -260 || cl.x > CONFIG.CANVAS_WIDTH + 260 ||
+          cl.y < -220 || cl.y > CONFIG.CANVAS_HEIGHT + 220
+        ) {
+          jet.plumeClouds.splice(c, 1);
+          continue;
+        }
+        if (cl.dist > maxDist) maxDist = cl.dist;
+      }
+      jet.currentLen = maxDist;
+
+      for (let m = jet.powderMotes.length - 1; m >= 0; m--) {
+        const mt = jet.powderMotes[m];
+        const stepDt = mt.initDt !== undefined ? mt.initDt : dt;
+        delete mt.initDt;
+        advanceAcidPlumeParticle(mt, stepDt);
+        if (
+          mt.age >= mt.life ||
+          mt.x < -120 || mt.x > CONFIG.CANVAS_WIDTH + 120 ||
+          mt.y < -80 || mt.y > CONFIG.CANVAS_HEIGHT + 80
+        ) {
+          jet.powderMotes.splice(m, 1);
+        }
+      }
+
+      if (!jet.nonLethal && (jet.fade ?? 1) >= 0.35 && p && p.hp > 0) {
+        for (const cl of jet.plumeClouds) {
+          if (cl.age < 0.03) continue;
+          const fadeOut = Math.min(1, (cl.life - cl.age) / Math.max(0.18, cl.life * 0.28));
+          if (fadeOut < 0.25) continue;
+          const hitR = cl.size * 0.30 + p.hitboxRadius;
+          if (Math.hypot(p.x - cl.x, p.y - cl.y) <= hitR) {
+            damagePlayer(CONFIG.TIER15_SPRAY_DAMAGE || 1, 'ACID SPRAY', 0, null, CONFIG.TIER15_EXPOSURE_BOSS_HIT || 10);
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  function drawAcidScrollingStrip(relPath, frameW, frameH, frameIdx, length, startHalfH, endHalfH, wallDist, scrollSpeedPx, elapsed, curveExp = 1, smooth = false) {
+    const info = getLoadedSheetInfo(relPath, frameW, frameH);
+    if (!info || length <= 1) return false;
+    const idx = ((Math.floor(frameIdx) % info.frameCount) + info.frameCount) % info.frameCount;
+    const syFrame = info.vertical ? idx * frameH : 0;
+    const sxBase = info.vertical ? 0 : idx * frameW;
+    const tileScreenW = frameW * 2.1;
+    const isMorningGlory = curveExp > 1;
+    const minSteps = isMorningGlory ? 48 : (Math.abs(endHalfH - startHalfH) < 0.5 ? 1 : 12);
+    const steps = isMorningGlory
+      ? Math.max(minSteps, Math.ceil(length / 28))
+      : Math.max(minSteps, Math.ceil(length / tileScreenW));
+    const segStep = length / steps;
+    const refDist = Math.max(1, wallDist || ACID_PLUME_REF_DIST);
+
+    const prevSmooth = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = !!smooth;
+    for (let s = 0; s < steps; s++) {
+      const x0 = s * segStep;
+      const x1 = Math.min(length, (s + 1) * segStep);
+      const w = x1 - x0;
+      if (w <= 0.5) continue;
+      const rawMidU = (x0 + w * 0.5) / refDist;
+      const halfH = isMorningGlory
+        ? getAcidPlumeHalfWidth(rawMidU, endHalfH)
+        : startHalfH + (endHalfH - startHalfH) * Math.min(1, rawMidU);
+      const drawH = Math.round(halfH * 2);
+      const u0 = (((x0 - elapsed * scrollSpeedPx) / tileScreenW) % 1 + 1) % 1;
+      const sxOff = u0 * frameW;
+      const swTotal = (w / tileScreenW) * frameW;
+      if (sxOff + swTotal <= frameW) {
+        ctx.drawImage(info.img, sxBase + sxOff, syFrame, swTotal, frameH, x0, -drawH / 2, w + 0.8, drawH);
+      } else {
+        const firstSrcW = frameW - sxOff;
+        const firstDstW = (firstSrcW / swTotal) * w;
+        ctx.drawImage(info.img, sxBase + sxOff, syFrame, firstSrcW, frameH, x0, -drawH / 2, firstDstW + 0.8, drawH);
+        ctx.drawImage(info.img, sxBase, syFrame, swTotal - firstSrcW, frameH, x0 + firstDstW, -drawH / 2, (w - firstDstW) + 0.8, drawH);
+      }
+    }
+    ctx.imageSmoothingEnabled = prevSmooth;
+    return true;
+  }
+
+  function drawAcidLocalSheetFrame(relPath, frameW, frameH, frameIdx, x, y, drawW, drawH, anchorRatioX = 0.5, smooth = false) {
+    const info = getLoadedSheetInfo(relPath, frameW, frameH);
+    if (!info) return false;
+    const idx = ((Math.floor(frameIdx) % info.frameCount) + info.frameCount) % info.frameCount;
+    const sx = info.vertical ? 0 : idx * frameW;
+    const sy = info.vertical ? idx * frameH : 0;
+    const prevSmooth = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = !!smooth;
+    ctx.drawImage(info.img, sx, sy, frameW, frameH, Math.round(x - drawW * anchorRatioX), Math.round(y - drawH / 2), Math.round(drawW), Math.round(drawH));
+    ctx.imageSmoothingEnabled = prevSmooth;
+    return true;
+  }
+
+  function renderAcidSprays() {
+    for (const dr of state.acidSprays) {
+      const ang = Math.atan2(dr.vy, dr.vx);
+      const cx = Math.round(dr.x);
+      const cy = Math.round(dr.y);
+      const wobble = 1 + 0.16 * Math.sin(dr.age * 22 + (dr.glowSeed || 0));
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+
+      ctx.fillStyle = 'rgba(68, 255, 58, 0.28)';
+      ctx.beginPath();
+      ctx.arc(0, 0, dr.radius * 1.8 * wobble, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#6eff24';
+      ctx.fillRect(-dr.radius * 1.9, -dr.radius * 0.72, dr.radius * 3.2, dr.radius * 1.44);
+
+      ctx.fillStyle = '#f2ff9e';
+      ctx.fillRect(-dr.radius * 0.5, -Math.max(1.5, dr.radius * 0.35), dr.radius * 1.6, Math.max(3, dr.radius * 0.70));
+      ctx.restore();
+    }
+  }
+
+  function renderAcidGasPuffs() {
+    for (const pf of state.acidGasPuffs) {
+      const appear = Math.min(1, pf.age / 0.08);
+      const fadeOut = Math.min(1, (pf.life - pf.age) / Math.max(0.15, pf.life * 0.42));
+      const alpha = Math.max(0, Math.min(1, pf.alpha * appear * fadeOut));
+      if (alpha <= 0.02) continue;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(Math.round(pf.x), Math.round(pf.y));
+      if (pf.rot) ctx.rotate(pf.rot);
+      const drawn = drawAcidLocalSheetFrame(
+        'effects/Acid_Bio/Acid_Gas_Puff_Sheet.png',
+        64,
+        64,
+        pf.age * 10 + pf.frameOffset,
+        0,
+        0,
+        pf.size,
+        pf.size,
+        0.5
+      );
+      if (!drawn) {
+        ctx.fillStyle = 'rgba(72, 224, 48, 0.55)';
+        ctx.beginPath();
+        ctx.arc(0, 0, pf.size * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function renderAcidDrums() {
+    for (const dr of state.acidDrums) {
+      const tx = Math.round(dr.targetX);
+      const ty = Math.round(dr.targetY);
+      const u = Math.max(0, Math.min(1, dr.u || 0));
+      const pulse = 0.5 + 0.5 * Math.sin(dr.age * 24);
+      const br = dr.blastRadius || 92;
+
+      ctx.save();
+      // Right-edge launch surge flare when thrown from behind boss
+      if (u < 0.16) {
+        const launchFade = 1 - u / 0.16;
+        ctx.fillStyle = `rgba(255, 224, 62, ${(0.34 * launchFade).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(CONFIG.CANVAS_WIDTH - 6, Math.round(dr.startY), 38 * launchFade, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Target blast danger zone + rotating industrial locking brackets
+      ctx.fillStyle = u > 0.78
+        ? `rgba(255, 88, 48, ${(0.10 + pulse * 0.12).toFixed(2)})`
+        : `rgba(255, 214, 48, ${(0.06 + u * 0.11).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(tx, ty, br, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Faint biohazard trefoil emblem at target center
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(-dr.age * 0.9);
+      ctx.strokeStyle = `rgba(255, 224, 58, ${(0.22 + u * 0.25).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      for (let tIdx = 0; tIdx < 3; tIdx++) {
+        const ta = (tIdx * Math.PI * 2) / 3;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ta) * 14, Math.sin(ta) * 14, 9, ta + 0.8, ta + Math.PI * 2 - 0.8);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Rotating 4-quadrant yellow-black locking bracket arcs
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(dr.age * 1.45);
+      const lockR = br + (1 - u) * 16;
+      ctx.strokeStyle = u > 0.78 ? (pulse > 0.5 ? '#ff5252' : '#ffe548') : '#ffd836';
+      ctx.lineWidth = 3.0;
+      for (let q = 0; q < 4; q++) {
+        const qa = (q * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, lockR, qa - 0.34, qa + 0.34);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Dashed perimeter + shrinking impact countdown ring
+      ctx.strokeStyle = u > 0.78 ? '#ff6448' : `rgba(182, 255, 76, ${(0.52 + pulse * 0.32).toFixed(2)})`;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(tx, ty, br, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const countR = Math.max(8, br * (1 - u));
+      ctx.strokeStyle = u > 0.78 ? '#ffffff' : 'rgba(255, 232, 68, 0.92)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(tx, ty, countR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Crisp industrial hazard badge (flashes urgent red-yellow near detonation)
+      const urgent = u > 0.78 && pulse > 0.5;
+      ctx.fillStyle = urgent ? 'rgba(68, 16, 12, 0.90)' : 'rgba(18, 28, 12, 0.88)';
+      ctx.fillRect(tx - 64, ty - br - 18, 128, 15);
+      ctx.strokeStyle = urgent ? '#ff5c48' : '#ffd836';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(tx - 64, ty - br - 18, 128, 15);
+      ctx.fillStyle = urgent ? '#ffd6c8' : '#ffe954';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`! DRUM · ${dr.damage ?? 1} DMG · +40%`, tx, ty - br - 7);
+
+      // Ground shadow beneath flying heavy barrel
+      const gx = Math.round(dr.groundX ?? dr.x);
+      const gy = Math.round(dr.groundY ?? dr.y);
+      const shadowScale = 0.55 + 0.45 * (1 - Math.sin(u * Math.PI) * 0.65);
+      ctx.fillStyle = 'rgba(8, 16, 6, 0.46)';
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, Math.round(42 * shadowScale), Math.round(15 * shadowScale), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Tumbling 64x64 pixel-art yellow hazard drum drawn at 2x scale (112x112)
+      ctx.save();
+      ctx.translate(Math.round(dr.x), Math.round(dr.y));
+      ctx.rotate(dr.rot || 0);
+      const drawn = drawAcidLocalSheetFrame(
+        'effects/Acid_Bio/Acid_Drum_Sheet.png',
+        64,
+        64,
+        dr.age * 11,
+        0,
+        0,
+        112,
+        112,
+        0.5
+      );
+      if (!drawn) {
+        ctx.fillStyle = '#ffd21f';
+        ctx.fillRect(-32, -40, 64, 80);
+        ctx.fillStyle = '#242b33';
+        ctx.fillRect(-32, -10, 64, 20);
+        ctx.fillStyle = '#7cff2b';
+        ctx.fillRect(-10, -8, 20, 16);
+      }
+      ctx.restore();
+    }
+  }
+
+  function renderAcidExplosions() {
+    for (const ex of state.acidExplosions) {
+      const u = Math.min(1, ex.age / Math.max(0.05, ex.life));
+      const fade = Math.max(0, 1 - Math.pow(u, 1.55));
+      const cx = Math.round(ex.x);
+      const cy = Math.round(ex.y);
+      const br = ex.radius || 92;
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      // Pressurized hot rupture flash under burst crown
+      const splashGrad = makeSafeRadialGradient(cx, cy, br * 0.08, cx, cy, br * (0.72 + u * 0.55), [
+        [0, 'rgba(255, 255, 224, 0.90)'],
+        [0.38, 'rgba(138, 255, 52, 0.62)'],
+        [0.78, 'rgba(255, 224, 58, 0.30)'],
+        [1, 'rgba(12, 64, 18, 0)']
+      ]);
+      ctx.fillStyle = splashGrad || 'rgba(120, 255, 48, 0.5)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, br * (0.72 + u * 0.55), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Double expanding high-velocity acid shock rings
+      ctx.strokeStyle = '#d8ff66';
+      ctx.lineWidth = Math.max(1.8, 5.2 * (1 - u));
+      ctx.beginPath();
+      ctx.arc(cx, cy, br * (0.28 + u * 1.18), 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 232, 86, 0.85)';
+      ctx.lineWidth = Math.max(1.2, 3.0 * (1 - u));
+      ctx.beginPath();
+      ctx.arc(cx, cy, br * (0.18 + u * 0.88), 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Animated 96x96 pixel-art Acid_Splash_Burst_Sheet (8 frames drawn crisp at 260x260)
+      const frameIdx = Math.min(7, Math.floor(u * 8));
+      const drawn = drawAcidLocalSheetFrame(
+        'effects/Acid_Bio/Acid_Splash_Burst_Sheet.png',
+        96,
+        96,
+        frameIdx,
+        cx,
+        cy,
+        260,
+        260,
+        0.5
+      );
+      if (!drawn) {
+        ctx.fillStyle = '#8aff38';
+        ctx.beginPath();
+        ctx.arc(cx, cy, br * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dark-outlined viscous lime slime globs with wet white specular reflections
+      if (ex.droplets) {
+        for (const d of ex.droplets) {
+          const dr = Math.max(2.2, d.r * (1 - u * 0.45));
+          const dx = Math.round(d.x);
+          const dy = Math.round(d.y);
+          ctx.fillStyle = d.color;
+          ctx.beginPath();
+          ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#072410';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = '#f6ffe6';
+          ctx.fillRect(Math.round(dx - dr * 0.4), Math.round(dy - dr * 0.4), 2, 2);
+        }
+      }
+
+      // Tumbling yellow/black steel drum casing shards with dark rims
+      if (ex.shards) {
+        for (const s of ex.shards) {
+          ctx.save();
+          ctx.translate(Math.round(s.x), Math.round(s.y));
+          ctx.rotate(s.rot);
+          ctx.fillStyle = '#141a22';
+          ctx.fillRect(-s.w * 0.5 - 1, -s.h * 0.5 - 1, s.w + 2, s.h + 2);
+          ctx.fillStyle = s.color;
+          ctx.fillRect(-s.w * 0.5, -s.h * 0.5, s.w, s.h);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  function renderAcidJets() {
+    for (const jet of state.acidJets) {
+      const isWarn = jet.phase === 'WARN';
+      const wallDist = Math.max(1, jet.wallDist || ACID_PLUME_REF_DIST);
+      const flareDist = getAcidPlumeFlareDist(wallDist);
+      const fade = isWarn ? 1 : (jet.fade ?? 1);
+      if (fade <= 0.01) continue;
+
+      if (isWarn) {
+        const warnLen = Math.min(jet.fullLen || 1580, 1050);
+        const pulse = 0.5 + 0.5 * Math.sin(jet.elapsed * 18);
+        const warnSteps = 32;
+
+        // Subtle curving dashed morning-glory boundary lines (zero filled laser cone)
+        ctx.save();
+        ctx.translate(Math.round(jet.ox), Math.round(jet.oy));
+        ctx.rotate(jet.angle);
+        if (Math.cos(jet.angle) < 0) ctx.scale(1, -1);
+
+        ctx.strokeStyle = `rgba(186, 255, 118, ${(0.36 + pulse * 0.20).toFixed(2)})`;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([12, 9]);
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          for (let s = 0; s <= warnSteps; s++) {
+            const x = (warnLen * s) / warnSteps;
+            const hw = sign * getAcidPlumeHalfWidth(x / flareDist, 140);
+            if (s === 0) ctx.moveTo(x, hw);
+            else ctx.lineTo(x, hw);
+          }
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Small pressurized priming mist puffs bubbling directly out of the nozzle
+        for (let k = 0; k < 3; k++) {
+          const px = 12 + k * 14 + pulse * 4;
+          const py = Math.sin(jet.elapsed * 16 + k * 2.1) * (3 + k * 2);
+          ctx.fillStyle = `rgba(224, 255, 198, ${(0.46 - k * 0.11).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(Math.round(px), Math.round(py), 5 + k * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Hissing pre-spray motes drifting softly ahead of the nozzle
+        if (jet.powderMotes) {
+          ctx.save();
+          for (const mt of jet.powderMotes) {
+            const mFade = Math.max(0, Math.min(1, (mt.life - mt.age) / Math.max(0.08, mt.life * 0.4)));
+            ctx.globalAlpha = 0.72 * mFade;
+            ctx.fillStyle = mt.color;
+            ctx.fillRect(Math.round(mt.x - mt.size * 0.5), Math.round(mt.y - mt.size * 0.5), mt.size, mt.size);
+          }
+          ctx.restore();
+        }
+        continue;
+      }
+
+      const clouds = jet.plumeClouds;
+      if (clouds && clouds.length > 0) {
+        // Pass 1: Soft cohesive gas under-haze binding traveling clouds into an organic plume
+        for (let c = 0; c < clouds.length; c++) {
+          const cl = clouds[c];
+          if (!cl.underHaze) continue;
+          const appear = Math.min(1, cl.age / 0.04);
+          const fadeOut = Math.min(1, (cl.life - cl.age) / Math.max(0.16, cl.life * 0.20));
+          const hazeA = Math.max(0, Math.min(1, 0.42 * appear * fadeOut * fade));
+          if (hazeA <= 0.015) continue;
+          const hazeSz = cl.size * 1.32;
+          ctx.save();
+          ctx.globalAlpha = hazeA;
+          ctx.translate(Math.round(cl.x), Math.round(cl.y));
+          ctx.rotate(cl.rot * 0.6);
+          if (!drawAcidLocalSheetFrame(
+            'effects/Acid_Bio/Acid_Gas_Puff_Sheet.png',
+            64,
+            64,
+            cl.age * 9 + cl.frameOffset,
+            0,
+            0,
+            hazeSz,
+            hazeSz,
+            0.5,
+            true
+          )) {
+            ctx.fillStyle = 'rgba(44, 198, 34, 0.60)';
+            ctx.beginPath();
+            ctx.arc(0, 0, hazeSz * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Pass 2: Billowing Zombie High School Fireman extinguisher clouds (oldest wide billows -> newest bright nozzle froth)
+        for (let c = 0; c < clouds.length; c++) {
+          const cl = clouds[c];
+          const appear = Math.min(1, cl.age / 0.04);
+          const fadeOut = Math.min(1, (cl.life - cl.age) / Math.max(0.16, cl.life * 0.20));
+          const alpha = Math.max(0, Math.min(1, cl.baseAlpha * appear * fadeOut * fade));
+          if (alpha <= 0.02) continue;
+          const u = cl.dist / Math.max(1, cl.flareDist);
+          const animIdx = cl.age * 11 + cl.frameOffset;
+
+          ctx.save();
+          ctx.translate(Math.round(cl.x), Math.round(cl.y));
+          ctx.rotate(cl.rot);
+          ctx.scale(cl.scaleX, cl.scaleY);
+
+          let drawn = false;
+          if (u < 0.30) {
+            ctx.globalAlpha = alpha;
+            drawn = drawAcidLocalSheetFrame('effects/Acid_Bio/Acid_Extinguisher_Core_Sheet.png', 64, 64, animIdx, 0, 0, cl.size, cl.size, 0.5, false);
+          } else if (u < 0.54) {
+            const blend = (u - 0.30) / 0.24;
+            ctx.globalAlpha = alpha * (1 - blend);
+            const coreOk = drawAcidLocalSheetFrame('effects/Acid_Bio/Acid_Extinguisher_Core_Sheet.png', 64, 64, animIdx, 0, 0, cl.size, cl.size, 0.5, false);
+            ctx.globalAlpha = alpha * blend;
+            const cloudOk = drawAcidLocalSheetFrame('effects/Acid_Bio/Acid_Fireman_Cloud_Sheet.png', 64, 64, animIdx, 0, 0, cl.size, cl.size, 0.5, false);
+            drawn = coreOk || cloudOk;
+          } else {
+            ctx.globalAlpha = alpha;
+            drawn = drawAcidLocalSheetFrame('effects/Acid_Bio/Acid_Fireman_Cloud_Sheet.png', 64, 64, animIdx, 0, 0, cl.size, cl.size, 0.5, false);
+          }
+
+          if (!drawn) {
+            const r = cl.size * 0.42;
+            ctx.globalAlpha = alpha * 0.72;
+            ctx.fillStyle = u < 0.35 ? 'rgba(218, 255, 198, 0.85)' : 'rgba(92, 236, 68, 0.72)';
+            for (let lb = 0; lb < 3; lb++) {
+              const la = lb * ((Math.PI * 2) / 3) + cl.seed;
+              ctx.beginPath();
+              ctx.arc(Math.cos(la) * r * 0.26, Math.sin(la) * r * 0.26, r * 0.68, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      // Pass 3: Fine pressurized extinguisher powder & aerosol motes racing through the plume
+      if (jet.powderMotes && jet.powderMotes.length > 0) {
+        ctx.save();
+        for (const mt of jet.powderMotes) {
+          const mFade = Math.max(0, Math.min(1, (mt.life - mt.age) / Math.max(0.12, mt.life * 0.32))) * fade;
+          if (mFade <= 0.03) continue;
+          ctx.globalAlpha = mFade * 0.90;
+          ctx.fillStyle = mt.color;
+          ctx.fillRect(Math.round(mt.x - mt.size * 0.5), Math.round(mt.y - mt.size * 0.5), mt.size, mt.size);
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function renderTier15BossFx(boss) {
+    if (!boss || boss.tier !== 15 || boss.entering) return;
+    const muzzles = getWorldMuzzles(boss.x, boss.y, boss.spec, false, boss.scale);
+    const cUpper = muzzles[0];
+    const cLower = muzzles[1];
+    const core = muzzles[2];
+    const pulse = 0.5 + 0.5 * Math.sin((boss.age || 0) * 16);
+
+    ctx.save();
+    if (core && boss.acidBombTimer <= 0.65) {
+      const charge = 1 - Math.max(0, boss.acidBombTimer) / 0.65;
+      ctx.fillStyle = `rgba(148, 255, 58, ${(0.28 + charge * 0.48).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(Math.round(core.x), Math.round(core.y), 10 + charge * 15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if ((boss.acidMode === 'SPRAY_WARN' || boss.acidMode === 'SPRAY_ACTIVE') && cUpper && cLower) {
+      const angles = boss.acidCannonAngles || [Math.PI + 0.42, Math.PI - 0.42];
+      const isWarn = boss.acidMode === 'SPRAY_WARN';
+      [[cUpper, angles[0], 0], [cLower, angles[1], 1]].forEach(([m, ang, idx]) => {
+        ctx.save();
+        ctx.translate(Math.round(m.x), Math.round(m.y));
+        ctx.rotate(ang);
+        if (Math.cos(ang) < 0) ctx.scale(1, -1);
+        if (isWarn) {
+          ctx.fillStyle = '#d8ff66';
+          ctx.beginPath();
+          ctx.arc(0, 0, 9 + pulse * 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#072410';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          for (let sp = 0; sp < 4; sp++) {
+            const sa = (sp - 1.5) * 0.4 + Math.sin((boss.age || 0) * 14 + sp) * 0.2;
+            const sr = 12 + (((boss.age || 0) * 70 + sp * 7) % 16);
+            ctx.fillStyle = '#f4ffe2';
+            ctx.fillRect(Math.round(Math.cos(sa) * sr), Math.round(Math.sin(sa) * sr), 3, 2);
+          }
+        } else {
+          const nozzleDrawn = drawAcidLocalSheetFrame(
+            'effects/Acid_Bio/Acid_Spray_Nozzle_Sheet.png',
+            64,
+            64,
+            (boss.age || 0) * 18 + idx * 2,
+            0,
+            0,
+            82,
+            82,
+            0.10
+          );
+          if (!nozzleDrawn) {
+            ctx.fillStyle = 'rgba(220, 255, 164, 0.72)';
+            ctx.beginPath();
+            ctx.arc(4, 0, 11 + pulse * 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      });
+    }
+
+    if ((boss.acidDrumFlashTimer || 0) > 0 || (boss.acidDrumQueue && boss.acidDrumQueue.length > 0)) {
+      ctx.fillStyle = `rgba(255, 224, 58, ${(0.26 + pulse * 0.24).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(Math.round(boss.x + 30), Math.round(boss.y), 20 + pulse * 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffd836';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderAcidGasOverlay() {
+    const gas = state.acidGas;
+    if (!gas) return;
+    const W = CONFIG.CANVAS_WIDTH, H = CONFIG.CANVAS_HEIGHT;
+    const op = Math.max(0, Math.min(1, gas.opacity || 0));
+    const hasEruption = (gas.eruptionClouds?.length || 0) > 0;
+    if (op <= 0.01 && !hasEruption) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 50, W, H - 50);
+    ctx.clip();
+
+    const t = gas.driftPhase || 0;
+    const puffInfo = getLoadedSheetInfo('effects/Acid_Bio/Acid_Gas_Puff_Sheet.png', 64, 64);
+
+    // 1. Atmospheric semi-opaque corrosive green tint across the arena
+    if (gas.phase === 'BURST') {
+      const wfX = gas.waveFrontX ?? W;
+      const frontStart = Math.max(0, wfX - 220);
+      const frontEnd = Math.min(W, wfX + 260);
+      const sweepGrad = makeSafeLinearGradient(frontStart, 0, frontEnd, 0, [
+        [0, 'rgba(24, 108, 34, 0)'],
+        [0.45, `rgba(48, 178, 38, ${(0.28 + 0.16 * op).toFixed(2)})`],
+        [1, `rgba(28, 128, 36, ${(0.34 + 0.12 * op).toFixed(2)})`]
+      ]);
+      ctx.fillStyle = sweepGrad || `rgba(34, 138, 36, ${(0.32 * Math.max(0.35, op)).toFixed(2)})`;
+      ctx.fillRect(0, 50, W, H - 50);
+    }
+
+    const baseVeil = makeSafeLinearGradient(0, 50, W, H, [
+      [0, `rgba(14, 78, 22, ${(0.44 * op).toFixed(2)})`],
+      [0.5, `rgba(28, 134, 30, ${(0.38 * op).toFixed(2)})`],
+      [1, `rgba(12, 68, 20, ${(0.46 * op).toFixed(2)})`]
+    ]);
+    ctx.fillStyle = baseVeil || `rgba(22, 112, 28, ${(0.42 * op).toFixed(2)})`;
+    ctx.fillRect(0, 50, W, H - 50);
+
+    // 2. Map-wide interior drifting smog bands + rolling ambient toxic gas clouds across full playfield
+    if (op > 0.04) {
+      for (let bIdx = 0; bIdx < 5; bIdx++) {
+        const bandY = 128 + bIdx * 116 + Math.sin(t * 0.7 + bIdx * 1.4) * 18;
+        const bandGrad = makeSafeLinearGradient(0, bandY - 58, 0, bandY + 58, [
+          [0, 'rgba(38, 188, 34, 0)'],
+          [0.5, `rgba(52, 212, 40, ${(0.22 * op).toFixed(2)})`],
+          [1, 'rgba(38, 188, 34, 0)']
+        ]);
+        ctx.fillStyle = bandGrad || `rgba(52, 212, 40, ${(0.18 * op).toFixed(2)})`;
+        ctx.fillRect(0, bandY - 58, W, 116);
+      }
+
+      if (gas.ambientClouds) {
+        const wfX = gas.waveFrontX ?? W;
+        for (const cl of gas.ambientClouds) {
+          const reveal = gas.phase === 'BURST'
+            ? Math.max(0, Math.min(1, (cl.x - (wfX - 160)) / 260))
+            : 1;
+          const cy = cl.y + Math.sin(t * 0.85 + cl.bobPhase) * cl.bobAmp;
+          const a = (cl.alpha || 0.42) * op * reveal;
+          if (a <= 0.02) continue;
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.translate(Math.round(cl.x), Math.round(cy));
+          if (cl.rot) ctx.rotate(cl.rot);
+          if (puffInfo) {
+            drawAcidLocalSheetFrame(
+              'effects/Acid_Bio/Acid_Gas_Puff_Sheet.png',
+              64,
+              64,
+              t * 6 + cl.frameOffset,
+              0,
+              0,
+              cl.size,
+              cl.size,
+              0.5
+            );
+          } else {
+            ctx.fillStyle = 'rgba(42, 194, 34, 0.56)';
+            ctx.beginPath();
+            ctx.arc(0, 0, cl.size * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      // Perimeter aerosol mist banks anchoring screen borders
+      const bankCount = 14;
+      for (let i = 0; i < bankCount; i++) {
+        const bx = (((i * (W + 140) / bankCount) - t * 65) % (W + 140) + (W + 140)) % (W + 140) - 70;
+        const sz = 128 + (i % 3) * 28;
+        for (const by of [62 + (i % 2) * 14, H - 14 - (i % 2) * 14]) {
+          ctx.save();
+          ctx.globalAlpha = 0.42 * op;
+          if (puffInfo) {
+            drawAcidLocalSheetFrame('effects/Acid_Bio/Acid_Gas_Puff_Sheet.png', 64, 64, t * 6 + i, bx, by, sz, sz, 0.5);
+          } else {
+            ctx.fillStyle = '#187a22';
+            ctx.beginPath();
+            ctx.arc(Math.round(bx), Math.round(by), sz * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      for (let j = 0; j < 7; j++) {
+        const py = 90 + (((j * 110 + t * 28) % (H - 110) + (H - 110)) % (H - 110));
+        const sz = 118 + (j % 2) * 24;
+        for (const px of [12, W - 12]) {
+          ctx.save();
+          ctx.globalAlpha = 0.36 * op;
+          if (puffInfo) {
+            drawAcidLocalSheetFrame('effects/Acid_Bio/Acid_Gas_Puff_Sheet.png', 64, 64, t * 6 + j + 2, px, py, sz, sz, 0.5);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // 3. Initial Phase 2 eruption storm: billowing toxic clouds bursting from the boss across the map
+    if (hasEruption) {
+      for (const cl of gas.eruptionClouds) {
+        const lifeFrac = cl.age / Math.max(0.01, cl.life);
+        const fade = lifeFrac < 0.12 ? lifeFrac / 0.12 : Math.max(0, 1 - Math.max(0, lifeFrac - 0.58) / 0.42);
+        const a = Math.max(0, Math.min(1, cl.alpha * fade));
+        if (a <= 0.02) continue;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.translate(Math.round(cl.x), Math.round(cl.y));
+        if (cl.rot) ctx.rotate(cl.rot);
+        if (puffInfo) {
+          drawAcidLocalSheetFrame(
+            'effects/Acid_Bio/Acid_Gas_Puff_Sheet.png',
+            64,
+            64,
+            cl.age * 9 + cl.frameOffset,
+            0,
+            0,
+            cl.size,
+            cl.size,
+            0.5
+          );
+        } else {
+          ctx.fillStyle = 'rgba(92, 240, 48, 0.55)';
+          ctx.beginPath();
+          ctx.arc(0, 0, cl.size * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 4. Deep perimeter green smog gradient + drifting interior toxic spore motes & soft gas streaks
+    const depth = 68;
+    const edgeA = (0.34 * op).toFixed(2);
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [
+      [0, 50, 0, 50 + depth, 0, 50, W, depth],
+      [0, H, 0, H - depth, 0, H - depth, W, depth],
+      [0, 0, depth, 0, 0, 50, depth, H - 50],
+      [W, 0, W - depth, 0, W - depth, 50, depth, H - 50]
+    ]) {
+      ctx.fillStyle = makeSafeLinearGradient(x0, y0, x1, y1, [[0, `rgba(58, 218, 46, ${edgeA})`], [1, 'rgba(58, 218, 46, 0)']]) || `rgba(58, 218, 46, ${(0.14 * op).toFixed(2)})`;
+      ctx.fillRect(rx, ry, rw, rh);
+    }
+
+    ctx.fillStyle = `rgba(198, 255, 96, ${(0.52 * op).toFixed(2)})`;
+    for (let m = 0; m < 44; m++) {
+      const mx = ((m * 97 - t * (52 + (m % 4) * 18)) % W + W) % W;
+      const my = 56 + (((m * 73 + Math.sin(t * 0.9 + m) * 28) % (H - 64) + (H - 64)) % (H - 64));
+      const mw = m % 4 === 0 ? 12 : 3;
+      ctx.fillRect(Math.round(mx), Math.round(my), mw, 2);
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * Renders the progressive green screen-border vignette & toxic bio-veins as Acid Exposure builds (1..100%).
+   */
+  function renderAcidExposureBorder() {
+    const p = state.player;
+    const exp = state.acidExecution ? 100 : (p?.acidExposure || 0);
+    if (exp <= 0) return;
+
+    const W = CONFIG.CANVAS_WIDTH;
+    const H = CONFIG.CANVAS_HEIGHT;
+    const ratio = Math.max(0, Math.min(1, exp / (CONFIG.TIER15_EXPOSURE_MAX || 100)));
+    const flashBoost = Math.min(1, (p?.acidExposureFlash || 0) / 0.48) * 0.22;
+    const nowT = (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.001;
+    const dangerPulse = ratio >= 0.75 ? (0.5 + 0.5 * Math.sin(nowT * 10)) * 0.14 : 0;
+    const depth = Math.round(22 + 114 * Math.pow(ratio, 0.85) + flashBoost * 45);
+    const edgeAlpha = Math.min(0.92, 0.10 + 0.72 * Math.pow(ratio, 0.82) + flashBoost + dangerPulse);
+
+    ctx.save();
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [
+      [0, 0, 0, depth, 0, 0, W, depth],
+      [0, H, 0, H - depth, 0, H - depth, W, depth],
+      [0, 0, depth, 0, 0, 0, depth, H],
+      [W, 0, W - depth, 0, W - depth, 0, depth, H]
+    ]) {
+      const grad = makeSafeLinearGradient(x0, y0, x1, y1, [
+        [0, `rgba(22, 196, 36, ${edgeAlpha.toFixed(3)})`],
+        [0.42, `rgba(92, 248, 52, ${(edgeAlpha * 0.48).toFixed(3)})`],
+        [1, 'rgba(30, 175, 40, 0)']
+      ]);
+      ctx.fillStyle = grad || `rgba(48, 212, 42, ${(edgeAlpha * 0.45).toFixed(3)})`;
+      ctx.fillRect(rx, ry, rw, rh);
+    }
+
+    const cornerR = 95 + 195 * ratio;
+    for (const [cx, cy] of [[0, 0], [W, 0], [0, H], [W, H]]) {
+      const cGrad = makeSafeRadialGradient(cx, cy, 4, cx, cy, cornerR, [
+        [0, `rgba(46, 224, 38, ${(edgeAlpha * 0.82).toFixed(3)})`],
+        [0.55, `rgba(94, 242, 52, ${(edgeAlpha * 0.34).toFixed(3)})`],
+        [1, 'rgba(30, 168, 36, 0)']
+      ]);
+      ctx.fillStyle = cGrad || `rgba(46, 224, 38, ${(edgeAlpha * 0.30).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cornerR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (ratio >= 0.30) {
+      const veinAlpha = Math.min(0.65, (ratio - 0.30) * 0.90);
+      ctx.fillStyle = `rgba(176, 255, 84, ${veinAlpha.toFixed(2)})`;
+      for (let v = 0; v < 12; v++) {
+        const vx = ((v + 0.5) / 12) * W;
+        const reachTop = 8 + ratio * 26 + Math.sin(nowT * 3.5 + v * 1.7) * 5;
+        const reachBot = 8 + ratio * 24 + Math.cos(nowT * 3.2 + v * 1.3) * 5;
+        ctx.fillRect(Math.round(vx), 0, 2, Math.round(reachTop));
+        ctx.fillRect(Math.round(W - vx), Math.round(H - reachBot), 2, Math.round(reachBot));
+      }
+    }
+
+    if (ratio >= 0.75) {
+      const pulseCol = Math.sin(nowT * 12) > 0 ? '#b8ff42' : '#ff5a42';
+      ctx.strokeStyle = pulseCol;
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.55 + dangerPulse * 2.0;
+      ctx.strokeRect(1.5, 1.5, W - 3, H - 3);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Renders the compact Acid Exposure ("피폭 XX%") HUD meter in the top-right corner of the canvas.
+   */
+  function renderAcidExposureHUD() {
+    const p = state.player;
+    const exp = state.acidExecution ? 100 : (p?.acidExposure || 0);
+    const active = state.currentTier === 15 || state.boss?.tier === 15 || exp > 0 || !!state.acidExecution;
+    if (!active) return;
+
+    const maxExp = CONFIG.TIER15_EXPOSURE_MAX || 100;
+    const ratio = Math.max(0, Math.min(1, exp / maxExp));
+    const nowT = (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.001;
+    const flash = Math.min(1, (p?.acidExposureFlash || 0) / 0.48);
+
+    const boxW = 214;
+    const boxH = 52;
+    const boxX = CONFIG.CANVAS_WIDTH - boxW - 18;
+    const boxY = 14;
+
+    let accentCol = '#6eff38';
+    let pctCol = '#b8ff78';
+    if (ratio >= 0.75) {
+      const urgent = Math.sin(nowT * 12) > 0;
+      accentCol = urgent ? '#ff5244' : '#d8ff48';
+      pctCol = urgent ? '#ff7c6a' : '#f2ff86';
+    } else if (ratio >= 0.40) {
+      accentCol = '#d4ff36';
+      pctCol = '#ecff88';
+    }
+
+    ctx.save();
+    // Dark bio-containment panel background
+    ctx.fillStyle = flash > 0.1 ? 'rgba(18, 42, 16, 0.92)' : 'rgba(6, 20, 12, 0.86)';
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeStyle = accentCol;
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+    // Left vertical biohazard strip
+    ctx.fillStyle = accentCol;
+    ctx.fillRect(boxX, boxY, 4, boxH);
+
+    // Mini hazard diamond/trefoil icon on top-left inside box
+    const ix = boxX + 20;
+    const iy = boxY + 19;
+    ctx.fillStyle = '#ffd836';
+    ctx.beginPath();
+    ctx.moveTo(ix, iy - 8);
+    ctx.lineTo(ix + 8, iy + 6);
+    ctx.lineTo(ix - 8, iy + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#08180c';
+    ctx.fillRect(ix - 1, iy - 3, 2, 5);
+    ctx.fillRect(ix - 1, iy + 3, 2, 2);
+
+    // Title & Percentage readout
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#d8ffc8';
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText('피폭', boxX + 34, boxY + 23);
+
+    if (state.acidGas && state.boss?.tier === 15) {
+      ctx.fillStyle = '#9aff68';
+      ctx.font = '10px monospace';
+      ctx.fillText('P2 +2%/3s', boxX + 70, boxY + 22);
+    }
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pctCol;
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText(`${Math.round(exp)}%`, boxX + boxW - 12, boxY + 23);
+
+    // Segmented progress bar (0..100%)
+    const barX = boxX + 12;
+    const barY = boxY + 32;
+    const barW = boxW - 24;
+    const barH = 11;
+    ctx.fillStyle = 'rgba(12, 34, 18, 0.95)';
+    ctx.fillRect(barX, barY, barW, barH);
+
+    const fillW = Math.round(barW * ratio);
+    if (fillW > 0) {
+      const barGrad = makeSafeLinearGradient(barX, 0, barX + barW, 0, [
+        [0, '#36cf22'],
+        [0.6, '#b8ff38'],
+        [1, '#ff5244']
+      ]);
+      ctx.fillStyle = barGrad || accentCol;
+      ctx.fillRect(barX, barY, fillW, barH);
+      // Bright animated shimmer highlight along top edge of active fill
+      ctx.fillStyle = 'rgba(244, 255, 224, 0.55)';
+      ctx.fillRect(barX, barY, fillW, 2);
+    }
+
+    ctx.strokeStyle = 'rgba(138, 232, 92, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(barX, barY, barW, barH);
+
+    // Quarter tick marks (25 / 50 / 75%)
+    ctx.fillStyle = 'rgba(6, 20, 12, 0.85)';
+    for (const q of [0.25, 0.50, 0.75]) {
+      ctx.fillRect(Math.round(barX + barW * q), barY, 1.5, barH);
+    }
+    ctx.restore();
+  }
+
+  // ============================================================================
   // 12. CONTINUOUS COLLISION DETECTION HELPERS
   // ============================================================================
   function distSqPointToSegment(px, py, ax, ay, bx, by) {
@@ -11437,7 +14027,7 @@
     return dx * dx + dy * dy <= radius * radius;
   }
 
-  function damagePlayer(amount, sourceLabel, stunDuration = 0, electricColor = null) {
+  function damagePlayer(amount, sourceLabel, stunDuration = 0, electricColor = null, acidExposureGain = 0) {
     const p = state.player;
     if (!p || p.invulnTimer > 0 || p.skills?.shield.remaining > 0 || state.debugInvincible || state.mode !== 'PLAYING') return false;
 
@@ -11461,25 +14051,178 @@
       timer: 1.0
     });
 
-    if (p.hp <= 0) {
+    let expGain = acidExposureGain || 0;
+    if (expGain === 0 && state.currentTier === 15 && state.phase !== 'BOSS' && sourceLabel === 'BULLET') {
+      expGain = CONFIG.TIER15_EXPOSURE_WAVE_HIT || 10;
+    } else if (expGain === 0 && state.boss?.tier === 15 && typeof sourceLabel === 'string' && sourceLabel.startsWith('ACID')) {
+      expGain = CONFIG.TIER15_EXPOSURE_BOSS_HIT || 10;
+    }
+    if (expGain > 0) {
+      addAcidExposure(expGain, sourceLabel);
+    }
+
+    if (p.hp <= 0 && !state.acidExecution) {
       triggerGameOver();
     }
     return true;
   }
 
+  function hexToRgbTriplet(col) {
+    if (typeof col !== 'string') return null;
+    const m6 = col.match(/^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
+    if (m6) return `${parseInt(m6[1], 16)}, ${parseInt(m6[2], 16)}, ${parseInt(m6[3], 16)}`;
+    const m3 = col.match(/^#([a-f\d])([a-f\d])([a-f\d])$/i);
+    if (m3) return `${parseInt(m3[1] + m3[1], 16)}, ${parseInt(m3[2] + m3[2], 16)}, ${parseInt(m3[3] + m3[3], 16)}`;
+    return null;
+  }
+
+  function pushCappedExplosionParticle(pt) {
+    const cap = 420;
+    if (state.particles.length >= cap) {
+      const rmIdx = state.particles.findIndex(p => p.kind !== 'FLASH');
+      state.particles.splice(rmIdx >= 0 ? rmIdx : 0, 1);
+    }
+    state.particles.push(pt);
+  }
+
   function spawnExplosion(x, y, color = '#ff9b3d', count = 16) {
-    for (let i = 0; i < count; i++) {
+    const flashLife = 0.10 + Math.min(0.08, count * 0.0025);
+    pushCappedExplosionParticle({
+      kind: 'FLASH',
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      drag: 0,
+      size: 10,
+      radius: 9 + Math.min(34, count * 1.05),
+      starburst: count >= 12,
+      color,
+      age: 0,
+      life: flashLife,
+      maxLife: flashLife
+    });
+
+    if (count >= 10) {
+      const ringLife = 0.24 + Math.min(0.14, count * 0.004);
+      const ringEndR = 22 + Math.min(62, count * 1.8);
+      pushCappedExplosionParticle({
+        kind: 'RING',
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        drag: 0,
+        size: 8,
+        startR: 5,
+        endR: ringEndR,
+        lineWidth: count >= 24 ? 3.2 : 2.2,
+        color,
+        age: 0,
+        life: ringLife,
+        maxLife: ringLife
+      });
+      if (count >= 26) {
+        const ring2Life = ringLife * 1.18;
+        pushCappedExplosionParticle({
+          kind: 'RING',
+          x,
+          y,
+          vx: 0,
+          vy: 0,
+          drag: 0,
+          size: 6,
+          startR: 3,
+          endR: ringEndR * 0.68,
+          lineWidth: 2.0,
+          color,
+          age: 0,
+          life: ring2Life,
+          maxLife: ring2Life
+        });
+      }
+
+      const puffCount = Math.min(10, Math.max(2, Math.round(count * 0.25)));
+      for (let i = 0; i < puffCount; i++) {
+        const ang = (i / puffCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
+        const spd = 25 + Math.random() * 70;
+        const life = 0.28 + Math.random() * 0.18;
+        const startSize = 6 + Math.min(8, count * 0.22);
+        pushCappedExplosionParticle({
+          kind: 'PUFF',
+          x: x + Math.cos(ang) * 4,
+          y: y + Math.sin(ang) * 4,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          drag: 2.2 + Math.random() * 1.4,
+          startSize,
+          endSize: startSize + 10 + Math.min(20, count * 0.45),
+          size: startSize,
+          color,
+          age: 0,
+          life,
+          maxLife: life
+        });
+      }
+    }
+
+    const sparkCount = Math.max(2, Math.round(count * 0.55));
+    for (let i = 0; i < sparkCount; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 40 + Math.random() * 190;
-      state.particles.push({
+      const spd = 110 + Math.random() * 230;
+      const life = 0.20 + Math.random() * 0.22;
+      pushCappedExplosionParticle({
+        kind: 'SPARK',
         x,
         y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        size: 2 + Math.floor(Math.random() * 3) * 2,
+        drag: 3.4 + Math.random() * 2.0,
+        len: 6 + Math.random() * 12,
+        thick: 1.6 + Math.random() * 1.2,
+        size: 3,
         color,
-        life: 0.25 + Math.random() * 0.35
+        age: 0,
+        life,
+        maxLife: life
       });
+    }
+
+    const emberCount = Math.max(1, count - sparkCount);
+    for (let i = 0; i < emberCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 45 + Math.random() * 120;
+      const life = 0.26 + Math.random() * 0.22;
+      pushCappedExplosionParticle({
+        kind: 'EMBER',
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        drag: 2.0 + Math.random() * 1.4,
+        size: 2 + Math.floor(Math.random() * 4),
+        color,
+        age: 0,
+        life,
+        maxLife: life
+      });
+    }
+  }
+
+  function stepParticles(dt) {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      if (pt.maxLife === undefined) pt.maxLife = Math.max(0.01, pt.life);
+      pt.age = (pt.age || 0) + dt;
+      pt.x += (pt.vx || 0) * dt;
+      pt.y += (pt.vy || 0) * dt;
+      if (pt.drag > 0) {
+        const damp = Math.max(0.1, 1 - pt.drag * dt);
+        pt.vx *= damp;
+        pt.vy *= damp;
+      }
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
     }
   }
 
@@ -11487,13 +14230,21 @@
   // 13. MAIN UPDATE LOOP
   // ============================================================================
   function updateGame(dt) {
+    if (!assets.ready) return;
+    if (state.mode === 'REWARD' && state.supernovaWhiteout) {
+      state.supernovaWhiteout.elapsed += dt;
+      if (state.supernovaWhiteout.elapsed >= state.supernovaWhiteout.duration) {
+        state.supernovaWhiteout = null;
+      }
+      return;
+    }
     // Freeze all gameplay, timers, background scroll, and spawns during PAUSED, REWARD, GAMEOVER, CLEAR
-    if (!assets.ready || state.mode !== 'PLAYING') return;
+    if (state.mode !== 'PLAYING') return;
 
     if(state.boss?.errorP3?.capture) {
       updateErrorPhase3(state.boss,dt);state.errorFx.age+=dt;
       state.cameraShake.timer=Math.max(0,state.cameraShake.timer-dt);
-      for(let i=state.particles.length-1;i>=0;i--){const pt=state.particles[i];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.life-=dt;if(pt.life<=0)state.particles.splice(i,1);}
+      stepParticles(dt);
       return;
     }
     if (state.singularityDeath) {
@@ -11502,6 +14253,10 @@
     }
     if (state.chronosExecution) {
       updateChronosExecution(dt);
+      return;
+    }
+    if (state.acidExecution) {
+      updateAcidExecution(dt);
       return;
     }
     if (state.supernovaWhiteout) {
@@ -11532,6 +14287,7 @@
       p.prevY = p.y;
       if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
       if (p.hitFlashTimer > 0) p.hitFlashTimer = Math.max(0, p.hitFlashTimer - dt);
+      if (p.acidExposureFlash > 0) p.acidExposureFlash = Math.max(0, p.acidExposureFlash - dt);
 
       const moveTime = Math.max(0,dt-(p.stunRemaining || 0));
       p.stunRemaining=Math.max(0,(p.stunRemaining || 0)-dt);
@@ -11721,12 +14477,6 @@
       } else {
         // Recover rotation back toward left facing after firing mini railgun when done
       }
-      if (!e.miniRailgun && e.tier === 13 && e.rotation !== undefined && e.rotation !== -Math.PI / 2) {
-        let diff = (-Math.PI / 2) - e.rotation;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        e.rotation += diff * Math.min(1, dt * 7);
-      }
 
       enforceRightThirdBound(e);
 
@@ -11755,16 +14505,43 @@
     updateEscorts(dt);
 
     // 9. Update Active 3-Stage Lasers & Player Collision
+    const enemyLaserCounts = new Map();
+    const escortLaserCounts = new Map();
+    let singleBossLaserCount = 0;
+    for (const beam of state.lasers) {
+      if (beam.followEnemyId) enemyLaserCounts.set(beam.followEnemyId, (enemyLaserCounts.get(beam.followEnemyId) || 0) + 1);
+      if (beam.followEscortId !== null) escortLaserCounts.set(beam.followEscortId, (escortLaserCounts.get(beam.followEscortId) || 0) + 1);
+      if (isSingleAimBossLaser(beam)) singleBossLaserCount += 1;
+    }
+
     for (let i = state.lasers.length - 1; i >= 0; i--) {
       const beam = state.lasers[i];
       if (beam.followEnemyId && !state.enemies.some(e => e.id === beam.followEnemyId && e.hp > 0 && !e.retreating)) {
         state.lasers.splice(i, 1); continue;
       }
       beam.elapsed += dt;
+      const aimLocked = beam.aimLockTime > 0 && beam.stage === 2 && beam.stageTimer <= beam.aimLockTime + 1e-9;
       syncLaserBeamOrigin(beam);
-      const aimLocked=beam.aimLockTime>0 && beam.stage===2 && beam.stageTimer<=beam.aimLockTime+1e-9;
       if (beam.updateFn && !aimLocked) {
         beam.updateFn(beam, dt);
+      }
+
+      // Face single-beam laser firers along the live firing angle and re-anchor muzzle origin
+      if (beam.followEnemyId && beam.kind !== 'ELECTRIC_ENEMY' && enemyLaserCounts.get(beam.followEnemyId) === 1) {
+        const ownerEnemy = state.enemies.find(e => e.id === beam.followEnemyId && e.hp > 0 && !e.retreating);
+        if (ownerEnemy) {
+          ownerEnemy.rotation = beam.angle + Math.PI / 2;
+          syncLaserBeamOrigin(beam);
+        }
+      } else if (state.boss && isSingleAimBossLaser(beam) && singleBossLaserCount === 1) {
+        state.boss.rotation = beam.angle + Math.PI / 2;
+        syncLaserBeamOrigin(beam);
+      } else if (beam.followEscortId !== null && escortLaserCounts.get(beam.followEscortId) === 1) {
+        const ownerEscort = state.escorts.find(esc => esc.id === beam.followEscortId);
+        if (ownerEscort) {
+          ownerEscort.rotation = beam.angle + Math.PI / 2;
+          syncLaserBeamOrigin(beam);
+        }
       }
 
       // Advance stage timer one stage at a time, preserving fractional remainder so stages never skip or flicker
@@ -11790,6 +14567,43 @@
       if (p && beam.stage === 3 && checkLaserHitsPlayer(beam, p)) {
         damagePlayer(beam.damage ?? CONFIG.LASER_DAMAGE, 'LASER', beam.stunDuration || 0,
           beam.kind==='CHAIN_CURRENT'?'Red':['ELECTRIC_ENEMY','ELECTRIC_BOSS'].includes(beam.kind)?'Cyan':null);
+      }
+    }
+
+    // 9b. Smoothly recover ship rotation toward left-facing (-PI/2) once single lasers finish
+    const easeLeftFacing = (entity, rate) => {
+      if (!entity || entity.rotation === undefined) return;
+      let diff = (-Math.PI / 2) - entity.rotation;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) < 0.002) {
+        entity.rotation = -Math.PI / 2;
+      } else {
+        entity.rotation += diff * Math.min(1, dt * rate);
+      }
+    };
+    for (const e of state.enemies) {
+      if (e.miniRailgun || ['FLYBY', 'DASH', 'SUICIDE_APPROACH'].includes(e.specialState)) continue;
+      if (e.rotation !== undefined && !state.lasers.some(b => b.followEnemyId === e.id)) {
+        easeLeftFacing(e, 7);
+      }
+    }
+    if (state.boss &&
+        state.boss.kind !== 'CHAIN_BOSS' &&
+        !state.boss.gravityRailgun &&
+        !(state.boss.tier === 7 && state.boss.phase2Triggered) &&
+        !(state.boss.tier === 13 && state.boss.tier13P3?.ending) &&
+        !(state.boss.tier === 12 && state.boss.errorBlink) &&
+        !state.lasers.some(b => isSingleAimBossLaser(b))) {
+      if (state.boss.finalSweep) {
+        state.boss.rotation = -Math.PI / 2;
+      } else if (state.boss.rotation !== undefined) {
+        easeLeftFacing(state.boss, 7);
+      }
+    }
+    for (const esc of state.escorts) {
+      if (esc.rotation !== undefined && !state.lasers.some(b => b.followEscortId === esc.id)) {
+        easeLeftFacing(esc, 8);
       }
     }
 
@@ -11976,6 +14790,14 @@
     updateMicroBlackHoles(dt);
     updateChronoZones(dt);
     updateChronoEchoBombs(dt);
+    updateAcidJets(dt);
+    updateAcidGasPuffs(dt);
+    updateAcidSprays(dt);
+    updateAcidBombs(dt);
+    updateAcidDrums(dt);
+    updateAcidExplosions(dt);
+    updateAcidPools(dt);
+    updateAcidGas(dt);
 
     // 13. Update Enemy Bullets & Player Collision
     for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
@@ -12021,7 +14843,7 @@
       }
 
       if (p && checkBulletHitsPlayer(eb, p)) {
-        damagePlayer(CONFIG.ENEMY_BULLET_DAMAGE, 'BULLET', eb.stunDuration || 0, eb.electrocutionColor || null);
+        damagePlayer(CONFIG.ENEMY_BULLET_DAMAGE, 'BULLET', eb.stunDuration || 0, eb.electrocutionColor || null, eb.acidExposureAmount || 0);
         state.enemyBullets.splice(i, 1);
         continue;
       }
@@ -12051,13 +14873,7 @@
     updateSupplies(dt);
 
     // 14. Update Particles & Floating Texts
-    for (let i = state.particles.length - 1; i >= 0; i--) {
-      const pt = state.particles[i];
-      pt.x += pt.vx * dt;
-      pt.y += pt.vy * dt;
-      pt.life -= dt;
-      if (pt.life <= 0) state.particles.splice(i, 1);
-    }
+    stepParticles(dt);
 
     for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
       const ft = state.floatingTexts[i];
@@ -12127,6 +14943,7 @@
     if(boss.kind==='TIER_BOSS' && boss.tier===12) {updateErrorBoss(boss,dt);return;}
     if(boss.kind==='TIER_BOSS' && boss.tier===13) {updateTier13Boss(boss,dt);return;}
     if(boss.kind==='TIER_BOSS' && boss.tier===14) {updateTier14Boss(boss,dt);return;}
+    if(boss.kind==='TIER_BOSS' && boss.tier===15) {updateTier15Boss(boss,dt);return;}
 
     if(boss.kind==='TIER_BOSS' && boss.tier===10) {
       boss.empFlashTimer=Math.max(0,(boss.empFlashTimer || 0)-dt);
@@ -13143,6 +15960,13 @@
     } else if (boss.kind === 'TIER_BOSS') {
       const defeatedTier = getStageNumber(boss.tier);
       state.score += 1500 * defeatedTier;
+      if (boss.tier === 15) {
+        if (state.player) {
+          state.player.acidExposure = 0;
+          state.player.acidExposureFlash = 0;
+        }
+        state.acidExecution = null;
+      }
 
       // Clean up all active boss hazards & Tier 04 escorts immediately
       clearAllCombatHazards();
@@ -13979,6 +16803,9 @@
     if (state.chronoZones.length > 0) {
       renderChronoZones();
     }
+    if (state.acidPools.length > 0) {
+      renderAcidPools();
+    }
     if (state.boss && state.boss.tier === 14 && state.boss.tier14P3) {
       renderTier14Phase3(state.boss);
     }
@@ -14037,23 +16864,31 @@
     for (const beam of state.lasers) {
       if(!['CHAIN_HEAD','CHAIN_CURRENT'].includes(beam.kind))renderLaserBeam(beam);
     }
+    if (state.acidJets.length > 0) renderAcidJets();
+    if (state.acidGasPuffs.length > 0) renderAcidGasPuffs();
 
     if(state.player?.skills.laser.remaining>0) {
       const m=getPlayerSkillLaserOrigin();
-      ctx.save();ctx.fillStyle='rgba(80,229,255,0.16)';
-      ctx.fillRect(m.x,m.y-22,CONFIG.CANVAS_WIDTH-m.x,44);ctx.restore();
-      renderLaserBeam({kind:'PLAYER_SKILL',stage:3,color:'Cyan',scale:2,widthMultiplier:32/24,
-        ox:m.x,oy:m.y,angle:0,length:CONFIG.CANVAS_WIDTH-m.x,followBossMuzzleIndex:null,followEscortId:null,followEnemyId:'player'});
-      ctx.save();
-      ctx.fillStyle='rgba(184,250,255,0.65)';
-      ctx.beginPath();ctx.moveTo(m.x,m.y-19);ctx.lineTo(m.x+26,m.y);ctx.lineTo(m.x,m.y+19);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#a8f7ff';
-      const length=CONFIG.CANVAS_WIDTH-m.x;
-      for(let i=0;i<6;i++) {
-        const x=m.x+(state.player.skills.laser.elapsed*1200+i*190)%Math.max(1,length);
-        ctx.fillRect(Math.round(x),m.y-20,12,2);ctx.fillRect(Math.round(x),m.y+18,12,2);
-      }
-      ctx.restore();
+      const laser=state.player.skills.laser;
+      renderLaserBeam({
+        kind:'PLAYER_SKILL',
+        stage:3,
+        color:'Cyan',
+        scale:2,
+        widthMultiplier:32/24,
+        ox:m.x,
+        oy:m.y,
+        angle:0,
+        length:CONFIG.CANVAS_WIDTH-m.x,
+        elapsed:laser.elapsed,
+        stageTimer:laser.remaining,
+        stage1Time:0,
+        stage2Time:0,
+        stage3Time:6,
+        followBossMuzzleIndex:null,
+        followEscortId:null,
+        followEnemyId:'player'
+      });
     }
 
     renderElectricVolleys();
@@ -14087,7 +16922,7 @@
       if (e.tier === 14) {
         renderChronosClockworkShip(e, rotation, enemyFlash);
       } else {
-        drawRotatedSprite(e.path, e.x, e.y, e.spec.size, e.scale, rotation, enemyFlash);
+        drawRotatedSprite(e.path, e.x, e.y, e.spec.size, e.scale, rotation, enemyFlash, null, e.phaseOffset || 0);
       }
       if (e.miniRailgun) renderEnemyMiniRailgun(e);
       if (e.tier === 13) renderTier13MinionAttackFx(e);
@@ -14098,7 +16933,7 @@
         ctx.fillText('Lv1',Math.round(e.x),Math.round(e.y-32)); ctx.restore();
       }
       if (!e.entering && !e.retreating && !e.isTier8Phase2Raider && e.tier !== 13 && e.tier !== 14 && e.fireCooldown < 0.32) {
-        const muzzles = getWorldMuzzles(e.x, e.y, e.spec, false, e.scale);
+        const muzzles = getRotatedEntityMuzzles(e.x, e.y, e.spec, e.scale, rotation);
         ctx.save();
         ctx.fillStyle = '#ffe366';
         for (const m of muzzles) {
@@ -14117,7 +16952,7 @@
         renderAwakenedDasher(d);
       } else {
         // Native sprite faces UP (-PI/2), so rotating by d.angle + PI/2 points nose along velocity vector
-        drawRotatedSprite(d.path, d.x, d.y, d.spec.size, d.scale, d.angle + Math.PI / 2, false);
+        drawRotatedSprite(d.path, d.x, d.y, d.spec.size, d.scale, d.angle + Math.PI / 2, false, null, (d.angle || 0) * 3.1);
       }
       if (state.debugShowHitboxes && !(d.awakened && d.delayTimer > 0)) {
         ctx.strokeStyle = '#ff526b';
@@ -14194,6 +17029,9 @@
       if (b.tier === 14) {
         renderTier14Swords(b);
       }
+      if (b.tier === 15) {
+        renderTier15BossFx(b);
+      }
 
       if (b.tier===8 && b.phase2Active) {
         const bounds=getRotatedBounds(b.x,b.y,b.spec,false,b.scale);
@@ -14229,7 +17067,7 @@
     // 11. Render Escort Fighters (Tier 04 destructible escorts & Final_Revealed invulnerable escorts)
     for (const esc of state.escorts) {
       const flash = esc.hitFlash > 0 || esc.shieldFlash > 0;
-      drawRotatedSprite(esc.path, esc.x, esc.y, esc.spec.size, esc.scale, -Math.PI / 2, flash);
+      drawRotatedSprite(esc.path, esc.x, esc.y, esc.spec.size, esc.scale, esc.rotation ?? -Math.PI / 2, flash, null, (esc.idx || 0) * 1.37);
       if (esc.invulnerable && esc.shieldFlash > 0) {
         ctx.save();
         ctx.strokeStyle = '#a8ec46';
@@ -14249,26 +17087,109 @@
       renderMissile(ms);
     }
     for (const ex of state.explosions) {
-      const alpha = Math.max(0, ex.timer / ex.maxTimer);
+      const ratio = Math.max(0, Math.min(1, ex.timer / Math.max(0.01, ex.maxTimer)));
+      const u = 1 - ratio;
+      const cx = Math.round(msRound(ex.x));
+      const cy = Math.round(msRound(ex.y));
+      const r = Math.max(8, ex.radius || 32);
+      const seed = (ex.x || 0) * 0.073 + (ex.y || 0) * 0.119;
+
       ctx.save();
-      ctx.globalAlpha = alpha * 0.65;
-      ctx.fillStyle = ex.glitch?errorColor(ex.x*0.01):'#ff9b3d';
+      // 1. Expanding outer shockwave ring racing outward ahead of fireball
+      const ringR = r * (0.55 + u * 0.72);
+      ctx.strokeStyle = ex.glitch
+        ? `rgba(0, 238, 255, ${(ratio * 0.78).toFixed(2)})`
+        : `rgba(255, 224, 128, ${(ratio * 0.65).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.2, 4.6 * ratio * ratio);
       ctx.beginPath();
-      ctx.arc(Math.round(msRound(ex.x)), Math.round(msRound(ex.y)), ex.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = ex.glitch?'#d9ffff':'#ffe366';
+      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
       ctx.stroke();
-      if(ex.glitch) for(let i=0;i<12;i++) {
-        const angle=i*Math.PI/6,r=ex.radius*(0.6+0.35*errorNoise(i+Math.floor(state.errorFx.age*12)));
-        ctx.fillStyle=i%2?'#00eeff':'#ff55b5';ctx.fillRect(ex.x+Math.cos(angle)*r,ex.y+Math.sin(angle)*r,7,2);
+
+      // 2. Asymmetrical billowing outer crimson/smoke fireball clusters
+      const clusterCount = 8;
+      for (let i = 0; i < clusterCount; i++) {
+        const hashA = Math.sin(seed + i * 3.17);
+        const hashB = Math.cos(seed * 1.4 - i * 2.31);
+        const ang = (i / clusterCount) * Math.PI * 2 + seed + hashA * 0.42;
+        const dist = r * (0.16 + Math.abs(hashB) * 0.24 + u * 0.26);
+        const lobeR = r * (0.24 + Math.abs(hashA) * 0.18) * (0.85 + 0.25 * (1 - u));
+        const lx = Math.round(cx + Math.cos(ang) * dist);
+        const ly = Math.round(cy + Math.sin(ang) * dist);
+        if (ex.glitch) {
+          ctx.fillStyle = i % 2
+            ? `rgba(0, 238, 255, ${(ratio * 0.56).toFixed(2)})`
+            : `rgba(255, 85, 181, ${(ratio * 0.56).toFixed(2)})`;
+        } else {
+          ctx.fillStyle = i % 3 === 0
+            ? `rgba(214, 48, 16, ${(ratio * 0.62).toFixed(2)})`
+            : i % 3 === 1
+              ? `rgba(255, 118, 22, ${(ratio * 0.66).toFixed(2)})`
+              : `rgba(255, 184, 52, ${(ratio * 0.58).toFixed(2)})`;
+        }
+        ctx.beginPath();
+        ctx.arc(lx, ly, lobeR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Blazing radial incandescent fireball core
+      const fireR = r * (0.64 + u * 0.28);
+      const fireStops = ex.glitch
+        ? [
+            [0, `rgba(255, 255, 255, ${Math.min(1, ratio * 1.1).toFixed(2)})`],
+            [0.30, `rgba(180, 255, 255, ${(ratio * 0.85).toFixed(2)})`],
+            [0.64, `rgba(0, 238, 255, ${(ratio * 0.54).toFixed(2)})`],
+            [1, 'rgba(80, 10, 60, 0)']
+          ]
+        : [
+            [0, `rgba(255, 255, 245, ${Math.min(1, ratio * 1.15).toFixed(2)})`],
+            [0.24, `rgba(255, 236, 128, ${(ratio * 0.90).toFixed(2)})`],
+            [0.56, `rgba(255, 132, 24, ${(ratio * 0.66).toFixed(2)})`],
+            [0.84, `rgba(210, 36, 12, ${(ratio * 0.34).toFixed(2)})`],
+            [1, 'rgba(110, 12, 8, 0)']
+          ];
+      const fireGrad = makeSafeRadialGradient(cx, cy, fireR * 0.04, cx, cy, fireR, fireStops);
+      ctx.fillStyle = fireGrad || (ex.glitch ? errorColor(ex.x * 0.01) : '#ff9b3d');
+      if (!fireGrad) ctx.globalAlpha = ratio * 0.72;
+      ctx.beginPath();
+      ctx.arc(cx, cy, fireR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Crisp irregular flash spikes & white-hot core punch during peak detonation
+      if (ratio > 0.35) {
+        const rayFrac = (ratio - 0.35) / 0.65;
+        ctx.fillStyle = `rgba(255, 255, 245, ${(rayFrac * 0.95).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(4, r * 0.24 * rayFrac), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = ex.glitch
+          ? `rgba(210, 255, 255, ${(rayFrac * 0.88).toFixed(2)})`
+          : `rgba(255, 248, 196, ${(rayFrac * 0.88).toFixed(2)})`;
+        ctx.lineWidth = Math.max(1.2, 2.6 * rayFrac);
+        for (let k = 0; k < 5; k++) {
+          const a = seed + k * ((Math.PI * 2) / 5) + Math.sin(seed + k) * 0.22;
+          const reach = r * (0.42 + 0.38 * Math.abs(Math.cos(seed + k * 2.1))) * rayFrac;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a) * reach, cy + Math.sin(a) * reach);
+          ctx.stroke();
+        }
+      }
+
+      if (ex.glitch) {
+        for (let i = 0; i < 12; i++) {
+          const angle = i * Math.PI / 6;
+          const gr = r * (0.6 + 0.35 * errorNoise(i + Math.floor(state.errorFx.age * 12)));
+          ctx.fillStyle = i % 2 ? '#00eeff' : '#ff55b5';
+          ctx.fillRect(Math.round(cx + Math.cos(angle) * gr), Math.round(cy + Math.sin(angle) * gr), 7, 2);
+        }
       }
       ctx.restore();
     }
 
     // 13. Render Chronos Rewind Anchor Ghost & Player
     renderChronoRewindGhost();
-    if (state.player && !state.boss?.errorP3?.capture && !state.singularityDeath && !state.chronosExecution) {
+    if (state.player && !state.boss?.errorP3?.capture && !state.singularityDeath && !state.chronosExecution && !(state.acidExecution && state.acidExecution.elapsed >= 0.56)) {
       const p = state.player;
       if(p.skills.shield.remaining>0) {
         const bounds=getRotatedBounds(p.x,p.y,p.spec,true,p.scale);
@@ -14300,7 +17221,7 @@
       }
       if(p.corruptionRemaining>0) {renderErrorSpriteFringe(p.path,p.x,p.y,p.spec.size,p.scale,Math.PI/2,true);renderErrorEnemyArtifacts({...p,errorVariant:25,phaseOffset:0},Math.PI/2);}
       if (!blinkSkip) {
-        drawRotatedSprite(p.path, p.x, p.y, p.spec.size, p.scale, Math.PI / 2, p.hitFlashTimer > 0);
+        drawRotatedSprite(p.path, p.x, p.y, p.spec.size, p.scale, Math.PI / 2, p.hitFlashTimer > 0, null, 0.5);
       }
       if (state.debugShowHitboxes) {
         drawDebugEntityBoundsAndMuzzles(p, true);
@@ -14369,11 +17290,13 @@
       drawRotatedSprite(errorPath, eb.x, eb.y, eb.size, eb.scale, rot, false);
     }
 
+    if (state.acidBombs.length > 0) renderAcidBombs();
+    if (state.acidDrums.length > 0) renderAcidDrums();
+    if (state.acidSprays.length > 0) renderAcidSprays();
+    if (state.acidExplosions.length > 0) renderAcidExplosions();
+
     // 15. Render Particles & Floating Announcements
-    for (const pt of state.particles) {
-      ctx.fillStyle = pt.color;
-      ctx.fillRect(Math.round(pt.x - pt.size / 2), Math.round(pt.y - pt.size / 2), pt.size, pt.size);
-    }
+    renderParticles();
 
     for (const ft of state.floatingTexts) {
       ctx.save();
@@ -14405,8 +17328,11 @@
     renderErrorScreenEffect();
     if (state.chronoArrows.length > 0) renderChronoArrows();
     renderChronosScreenEffect();
+    renderAcidGasOverlay();
+    if (state.acidExecution) renderAcidExecution();
     ctx.restore(); // Camera vibration never moves health, timer, or boss bar.
 
+    renderAcidExposureBorder();
     // 16. Render Pixel UI (Top-left Player HP, Top-center Timer, Top-center 64x32 Boss Health Bar)
     if (state.chronosExecution) {
       updatePlayerSkillUI();
@@ -14414,6 +17340,7 @@
     } else {
       renderPixelUI();
       renderErrorCorruptionHUD();
+      renderAcidExposureHUD();
       renderSupernovaWhiteout();
     }
   }
@@ -14641,19 +17568,145 @@
     points.push({x:length,y:0});return points;
   }
 
+  function renderParticles() {
+    for (const pt of state.particles) {
+      const maxL = pt.maxLife || Math.max(0.25, pt.life);
+      const frac = Math.max(0, Math.min(1, pt.life / maxL));
+      const u = 1 - frac;
+      const rgb = hexToRgbTriplet(pt.color);
+      const cx = Math.round(pt.x);
+      const cy = Math.round(pt.y);
+
+      if (pt.kind === 'PUFF') {
+        const curSz = (pt.startSize || 8) + ((pt.endSize || 24) - (pt.startSize || 8)) * (1 - Math.pow(frac, 1.5));
+        const pAlpha = frac * 0.62;
+        ctx.save();
+        if (rgb) {
+          const puffGrad = makeSafeRadialGradient(cx, cy, curSz * 0.08, cx, cy, curSz, [
+            [0, `rgba(255, 255, 240, ${(pAlpha * 0.65).toFixed(2)})`],
+            [0.42, `rgba(${rgb}, ${(pAlpha * 0.78).toFixed(2)})`],
+            [1, `rgba(${rgb}, 0)`]
+          ]);
+          ctx.fillStyle = puffGrad || `rgba(${rgb}, ${(pAlpha * 0.5).toFixed(2)})`;
+        } else {
+          ctx.globalAlpha = pAlpha;
+          ctx.fillStyle = pt.color;
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, curSz, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (pt.kind === 'RING') {
+        const r = (pt.startR || 5) + ((pt.endR || 32) - (pt.startR || 5)) * (1 - Math.pow(frac, 1.8));
+        ctx.save();
+        ctx.strokeStyle = rgb ? `rgba(${rgb}, ${(frac * 0.90).toFixed(2)})` : pt.color;
+        if (!rgb) ctx.globalAlpha = frac * 0.90;
+        ctx.lineWidth = Math.max(1, (pt.lineWidth || 2.4) * frac);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(frac * 0.55).toFixed(2)})`;
+        ctx.lineWidth = Math.max(0.8, 1.4 * frac);
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(2, r * 0.86), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (pt.kind === 'FLASH') {
+        const r = (pt.radius || 16) * (0.55 + u * 0.72);
+        ctx.save();
+        if (rgb) {
+          const flGrad = makeSafeRadialGradient(cx, cy, 1, cx, cy, r, [
+            [0, `rgba(255, 255, 255, ${Math.min(1, frac * 1.15).toFixed(2)})`],
+            [0.38, `rgba(${rgb}, ${(frac * 0.72).toFixed(2)})`],
+            [1, `rgba(${rgb}, 0)`]
+          ]);
+          ctx.fillStyle = flGrad || `rgba(255, 255, 255, ${frac.toFixed(2)})`;
+        } else {
+          ctx.globalAlpha = frac;
+          ctx.fillStyle = '#ffffff';
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        if (pt.starburst) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(frac * 0.90).toFixed(2)})`;
+          ctx.lineWidth = Math.max(1.2, 2.8 * frac);
+          const span = r * 1.35;
+          ctx.beginPath();
+          ctx.moveTo(cx - span, cy);
+          ctx.lineTo(cx + span, cy);
+          ctx.moveTo(cx, cy - span);
+          ctx.lineTo(cx, cy + span);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (pt.kind === 'SPARK') {
+        const ang = Math.atan2(pt.vy || 0, pt.vx || 1);
+        const len = Math.max(3, (pt.len || 10) * (0.45 + 0.55 * frac));
+        const th = Math.max(1, (pt.thick || 2.0) * (0.5 + 0.5 * frac));
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.globalAlpha = Math.max(0.05, Math.min(1, frac * 1.15));
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(-len * 0.8, -th * 0.5, len, th);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-len * 0.25, -Math.max(0.75, th * 0.25), len * 0.55, Math.max(1.2, th * 0.5));
+        ctx.restore();
+      } else {
+        const curSz = Math.max(1.4, (pt.size || 3) * (0.40 + 0.60 * frac));
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.05, Math.min(1, frac * 1.1));
+        if (rgb) {
+          ctx.fillStyle = `rgba(${rgb}, 0.35)`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, curSz * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.round(pt.x - curSz * 0.5), Math.round(pt.y - curSz * 0.5), curSz, curSz);
+        ctx.restore();
+      }
+    }
+  }
+
+  const LASER_V2_PALETTES = {
+    Cyan:   { rgb: '0, 238, 255',   deepRgb: '12, 88, 128',  glow: 'rgba(0, 238, 255, 0.32)',   mid: '#38e8ff', hot: '#b8fcff', spark: '#78f4ff' },
+    Blue:   { rgb: '36, 104, 255',  deepRgb: '14, 42, 132',  glow: 'rgba(36, 104, 255, 0.32)',  mid: '#3c8dff', hot: '#b4d8ff', spark: '#72b8ff' },
+    Red:    { rgb: '255, 40, 56',   deepRgb: '132, 16, 32',  glow: 'rgba(255, 40, 56, 0.32)',   mid: '#ff3652', hot: '#ffc2cc', spark: '#ff7086' },
+    Orange: { rgb: '255, 136, 17',  deepRgb: '138, 52, 8',   glow: 'rgba(255, 136, 17, 0.32)',  mid: '#ff7c24', hot: '#ffd7b0', spark: '#ffa44a' },
+    Yellow: { rgb: '255, 234, 24',  deepRgb: '140, 112, 10', glow: 'rgba(255, 234, 24, 0.32)',  mid: '#ffd828', hot: '#fff6b0', spark: '#ffec66' },
+    Lime:   { rgb: '136, 245, 34',  deepRgb: '48, 122, 16',  glow: 'rgba(136, 245, 34, 0.32)',  mid: '#78ff2e', hot: '#e0ffb0', spark: '#a8ff62' },
+    Violet: { rgb: '170, 51, 255',  deepRgb: '82, 18, 146',  glow: 'rgba(170, 51, 255, 0.32)',  mid: '#bc52ff', hot: '#ecc7ff', spark: '#d68cff' },
+    Pink:   { rgb: '255, 85, 184',  deepRgb: '138, 24, 92',  glow: 'rgba(255, 85, 184, 0.32)',  mid: '#ff52be', hot: '#ffc7eb', spark: '#ff88d4' }
+  };
+
+  function getLaserV2Color(color) {
+    return LASER_COLORS.includes(color) ? color : 'Cyan';
+  }
+
   function renderChainCurrent(beam) {
     const length=beam.length??computeRayDistanceToScreenEdge(beam.ox,beam.oy,beam.angle),isHead=beam.kind==='CHAIN_HEAD';
+    const elapsed=beam.elapsed??0;
     ctx.save();ctx.translate(beam.ox,beam.oy);ctx.rotate(beam.angle);
     if(beam.stage<3) {
-      const progress=Math.min(1,beam.elapsed/(beam.stage1Time+beam.stage2Time)),half=isHead?10:7;
-      ctx.fillStyle=`rgba(255,60,90,${0.1+progress*0.15})`;ctx.fillRect(0,-half,length,half*2);
-      ctx.strokeStyle='#ff6e82';ctx.lineWidth=1;ctx.strokeRect(0,-half,length,half*2);
-      ctx.fillStyle='#ffb8c3';ctx.fillRect(0,-0.5,length,1);
-      ctx.strokeStyle='#ff5268';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,22-14*progress,0,Math.PI*2);ctx.stroke();
+      const progress=Math.min(1,elapsed/Math.max(0.01,(beam.stage1Time||0.5)+(beam.stage2Time||0.25))),half=isHead?10:7;
+      ctx.fillStyle=`rgba(255,60,90,${0.12+progress*0.18})`;ctx.fillRect(0,-half,length,half*2);
+      ctx.strokeStyle='#ff6e82';ctx.lineWidth=1.4;ctx.strokeRect(0,-half,length,half*2);
+      ctx.fillStyle='#ffe2e8';ctx.fillRect(0,-0.8,length,1.6);
+      if (!drawAcidLocalSheetFrame('effects/Lasers_V2/Charge_Red_Sheet.png', 40, 40, elapsed * 16, 0, 0, isHead ? 54 : 42, isHead ? 54 : 42, 0.5)) {
+        ctx.strokeStyle='#ff5268';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,22-14*progress,0,Math.PI*2);ctx.stroke();
+      }
     } else {
-      const points=isHead?[{x:0,y:0},{x:length,y:0}]:getChainCurrentPoints(length,beam.elapsed);
+      if (isHead && getLoadedSheetInfo('effects/Lasers_V2/Beam_Red_Sheet.png', 128, 48)) {
+        drawAcidScrollingStrip('effects/Lasers_V2/Beam_Red_Sheet.png', 128, 48, elapsed * 18, length, 13, 13, length, 640, elapsed);
+      }
+      const points=isHead?[{x:0,y:0},{x:length,y:0}]:getChainCurrentPoints(length,elapsed);
       const stroke=(color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(0,0);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.stroke();};
-      stroke('rgba(255,50,70,0.22)',isHead?16:7);stroke('#ff465c',isHead?8:3);stroke('#ffe1e5',isHead?3:1);
+      stroke('rgba(255,50,70,0.26)',isHead?18:9);stroke('#ff465c',isHead?8:3.5);stroke('#ffffff',isHead?3:1.4);
+      if (isHead) {
+        drawAcidLocalSheetFrame('effects/Lasers_V2/Muzzle_Red_Sheet.png', 48, 48, elapsed * 18, 0, 0, 60, 60, 0.30);
+      }
     }
     ctx.fillStyle='#fff0f3';ctx.fillRect(-2,-2,4,4);ctx.restore();
   }
@@ -14662,25 +17715,38 @@
     if(beam.glitch) {renderErrorLaser(beam);return;}
     if(['CHAIN_CURRENT','CHAIN_HEAD'].includes(beam.kind)){renderChainCurrent(beam);return;}
     if(['ELECTRIC_ENEMY','ELECTRIC_BOSS','EMP_CURRENT','CHAIN_CURRENT'].includes(beam.kind)) {
+      const elapsed=beam.elapsed??0;
+      const elColor=beam.kind==='CHAIN_CURRENT'?'Red':(beam.kind==='EMP_CURRENT'?'Violet':'Cyan');
+      const elPal=LASER_V2_PALETTES[elColor]||LASER_V2_PALETTES.Cyan;
       ctx.save();ctx.imageSmoothingEnabled=false;
       if(beam.stage<3) {
-        const progress=Math.min(1,beam.elapsed/(beam.stage1Time+beam.stage2Time));
+        const progress=Math.min(1,elapsed/Math.max(0.01,(beam.stage1Time||0.5)+(beam.stage2Time||0.25)));
         if(['ELECTRIC_BOSS','ELECTRIC_ENEMY','EMP_CURRENT','CHAIN_CURRENT'].includes(beam.kind)) {
           // Telegraph the exact live ray from the moving muzzle; no damage during charge.
           const length=beam.length ?? computeRayDistanceToScreenEdge(beam.ox,beam.oy,beam.angle);
           const half=getLaserStageThicknessPx(beam,3)/2;
           const warningHalf=beam.kind==='CHAIN_CURRENT'?7:half;
           ctx.save();ctx.translate(beam.ox,beam.oy);ctx.rotate(beam.angle);
-          ctx.fillStyle=`rgba(255,75,110,${0.10+progress*0.10})`;
+          ctx.fillStyle=elPal.glow;
           ctx.fillRect(0,-warningHalf,length,warningHalf*2);
-          ctx.strokeStyle=`rgba(255,115,140,${0.45+progress*0.35})`;ctx.lineWidth=1;
+          ctx.strokeStyle=elPal.spark;ctx.lineWidth=1.4;
           ctx.strokeRect(0,-warningHalf,length,warningHalf*2);
-          ctx.fillStyle=beam.kind==='CHAIN_CURRENT'?'#ffdae0':'#ffb4c4';ctx.fillRect(0,-0.5,length,1);
+          const chevStep=88,chevOff=(elapsed*(beam.stage===2?480:260))%chevStep;
+          ctx.strokeStyle=beam.stage===2?'#ffffff':elPal.hot;ctx.lineWidth=1.6;
+          for(let d=chevOff;d<length;d+=chevStep){
+            const ch=warningHalf*0.65;
+            ctx.beginPath();ctx.moveTo(d-7,-ch);ctx.lineTo(d+8,0);ctx.lineTo(d-7,ch);ctx.stroke();
+          }
+          ctx.strokeStyle=beam.stage===2?'#ffffff':elPal.hot;ctx.lineWidth=1.6;
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
           ctx.restore();
         }
-        ctx.strokeStyle=beam.kind==='CHAIN_CURRENT'?'#ff525b':beam.kind==='EMP_CURRENT'?'#cc8bff':'#74f4ff';ctx.lineWidth=2;ctx.beginPath();
-        ctx.arc(beam.ox,beam.oy,(beam.kind==='CHAIN_CURRENT'?22:16)-(beam.kind==='CHAIN_CURRENT'?14:10)*progress,0,Math.PI*2);ctx.stroke();
-        ctx.fillStyle='#d1ffff';ctx.fillRect(beam.ox-2,beam.oy-2,4,4);
+        const chSize=beam.kind==='CHAIN_CURRENT'?56:(beam.empLarge?72:52);
+        if(!drawAcidLocalSheetFrame(`effects/Lasers_V2/Charge_${elColor}_Sheet.png`,40,40,elapsed*18,beam.ox,beam.oy,chSize,chSize,0.5)) {
+          ctx.strokeStyle=elPal.mid;ctx.lineWidth=2;ctx.beginPath();
+          ctx.arc(beam.ox,beam.oy,(beam.kind==='CHAIN_CURRENT'?22:16)-(beam.kind==='CHAIN_CURRENT'?14:10)*progress,0,Math.PI*2);ctx.stroke();
+          ctx.fillStyle='#d1ffff';ctx.fillRect(beam.ox-2,beam.oy-2,4,4);
+        }
       } else {
         const red=beam.kind==='CHAIN_CURRENT';
         const sheet=assets.images.get(red?'effects/Electric_Laser/Electric_Laser_Red_Spritesheet.png':'effects/Electric_Laser/Electric_Laser_Spritesheet.png');
@@ -14688,15 +17754,23 @@
         ctx.translate(beam.ox,beam.oy);ctx.rotate(beam.angle);
         const height=red?10:beam.kind==='EMP_CURRENT'?(beam.empLarge?56:20):46;
         if(beam.kind==='EMP_CURRENT') ctx.filter='hue-rotate(95deg)';
-        if(sheet) ctx.drawImage(sheet,0,Math.floor(beam.elapsed*12.5)%7*(red?165:152),red?1362:1254,red?165:152,0,-height/2,length,height);
+        if(sheet) ctx.drawImage(sheet,0,Math.floor(elapsed*12.5)%7*(red?165:152),red?1362:1254,red?165:152,0,-height/2,length,height);
+        ctx.filter='none';
+        const mzSize=Math.max(44,height*1.45);
+        drawAcidLocalSheetFrame(`effects/Lasers_V2/Muzzle_${elColor}_Sheet.png`,48,48,elapsed*20,0,0,mzSize,mzSize,0.32);
       }
       ctx.restore();return;
     }
     const st = beam.stage;
     const color = beam.color;
+    const v2Color = getLaserV2Color(color);
+    const pal = LASER_V2_PALETTES[v2Color] || LASER_V2_PALETTES.Cyan;
     const scale = beam.scale || CONFIG.LASER_SCALE;
     const widthMult = beam.widthMultiplier || 1;
     const totalLen = beam.length ?? computeRayDistanceToScreenEdge(beam.ox, beam.oy, beam.angle);
+    const wallDist = computeRayDistanceToScreenEdge(beam.ox, beam.oy, beam.angle);
+    const beamElapsed = beam.elapsed ?? 0.5;
+    const v2BeamInfo = getLoadedSheetInfo(`effects/Lasers_V2/Beam_${v2Color}_Sheet.png`, 128, 48);
 
     const strip = getLaserStrip(color, st, totalLen, scale);
     const canvasH = 32 * scale * widthMult;
@@ -14710,35 +17784,282 @@
       ctx.scale(1, -1);
     }
 
-    // Show the eventual Stage 3 damaging width before ordinary final-body or Phase 2 lasers activate.
-    if (['FINAL_PRIMARY', 'TIER7_PHASE2_LASER','CHAIN_HEAD'].includes(beam.kind) && st < 3) {
-      const half = getLaserStageThicknessPx(beam, 3) / 2;
-      if (beam.kind === 'TIER7_PHASE2_LASER') {
-        ctx.fillStyle = st === 2 ? 'rgba(57, 255, 106, 0.22)' : 'rgba(57, 255, 106, 0.13)';
-        ctx.strokeStyle = '#39ff6a';
-      } else {
-        ctx.fillStyle = 'rgba(255, 110, 170, 0.12)';
-        ctx.strokeStyle = '#ffb9e1';
-      }
-      ctx.fillRect(0, -half, totalLen, half * 2);
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(0, -half, totalLen, half * 2);
-    }
-
     // Subtle aim pulse during Stage 1/2 charge warnings
     if (st < 3) {
-      ctx.globalAlpha = st === 1 ? 0.85 : 0.95;
+      ctx.globalAlpha = st === 1 ? 0.88 : 0.96;
     }
 
     if (strip) {
       ctx.save();
-      ctx.translate(totalLen,0);ctx.scale(-1,1);
+      ctx.translate(totalLen, 0);
+      ctx.scale(-1, 1);
+      if (v2BeamInfo) ctx.globalAlpha *= 0.02;
       ctx.drawImage(strip, 0, -halfH, totalLen, canvasH);
       ctx.restore();
-    } else {
+    } else if (!v2BeamInfo) {
       const thick = getLaserStageThicknessPx(beam, st);
-      ctx.fillStyle = color === 'Blue' ? '#367dff' : '#73deff';
+      ctx.fillStyle = pal.mid;
       ctx.fillRect(0, -thick / 2, totalLen, thick);
+    }
+
+    if (st < 3) {
+      const activeHalf = getLaserStageThicknessPx(beam, 3) / 2;
+      const chargeDur = Math.max(0.05, (beam.stage1Time || 0.72) + (beam.stage2Time || 0.36));
+      const frac = Math.min(1, beamElapsed / chargeDur);
+      const pulse = 0.5 + 0.5 * Math.sin(beamElapsed * (st === 2 ? 32 : 16));
+      const railHalf = activeHalf * (st === 1 ? (1.35 - frac * 0.35) : (0.98 - (1 - frac) * 0.06));
+      const corrA = st === 2 ? (0.34 + pulse * 0.22) : (0.18 + frac * 0.14);
+
+      // 1. Smooth feathered vertical warning corridor (no hard box border)
+      const corrGrad = makeSafeLinearGradient(0, -activeHalf * 1.15, 0, activeHalf * 1.15, [
+        [0, `rgba(${pal.rgb}, 0)`],
+        [0.24, `rgba(${pal.rgb}, ${(corrA * 0.45).toFixed(2)})`],
+        [0.5, `rgba(${pal.rgb}, ${corrA.toFixed(2)})`],
+        [0.76, `rgba(${pal.rgb}, ${(corrA * 0.45).toFixed(2)})`],
+        [1, `rgba(${pal.rgb}, 0)`]
+      ]);
+      ctx.fillStyle = corrGrad || pal.glow;
+      ctx.fillRect(0, -activeHalf * 1.15, totalLen, activeHalf * 2.3);
+
+      // 2. Converging lock-on outer rails pinching smoothly toward beam axis
+      ctx.strokeStyle = st === 2 ? `rgba(255, 255, 255, ${(0.55 + pulse * 0.32).toFixed(2)})` : `rgba(${pal.rgb}, ${(0.48 + frac * 0.34).toFixed(2)})`;
+      ctx.lineWidth = st === 2 ? 1.8 : 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, -railHalf);
+      ctx.lineTo(totalLen, -railHalf);
+      ctx.moveTo(0, railHalf);
+      ctx.lineTo(totalLen, railHalf);
+      ctx.stroke();
+
+      // 3. Pulsing white-hot center sightline hair-beam & flowing tapered energy capsules
+      ctx.strokeStyle = st === 2 ? '#ffffff' : pal.hot;
+      ctx.lineWidth = st === 2 ? (2.2 + pulse * 1.0) : (1.2 + frac * 0.7);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(totalLen, 0);
+      ctx.stroke();
+
+      const capStep = 104;
+      const capOff = (beamElapsed * (st === 2 ? 620 : 340)) % capStep;
+      for (let d = capOff; d < totalLen - 12; d += capStep) {
+        const capLen = st === 2 ? 24 : 16;
+        const capRad = Math.max(1.6, activeHalf * (st === 2 ? 0.24 : 0.16));
+        ctx.fillStyle = st === 2 ? 'rgba(255, 255, 255, 0.88)' : `rgba(${pal.rgb}, 0.72)`;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(d), 0, capLen * 0.5, capRad, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Radial charge bloom + shrinking outer lock-on ring + Charge spritesheet + 4-point star flare
+      const chargeR = Math.max(24, Math.min(54, activeHalf * 2.4));
+      const cBloom = makeSafeRadialGradient(0, 0, 2, 0, 0, chargeR, [
+        [0, 'rgba(255, 255, 255, 0.92)'],
+        [0.36, `rgba(${pal.rgb}, ${(0.64 + pulse * 0.20).toFixed(2)})`],
+        [1, `rgba(${pal.deepRgb}, 0)`]
+      ]);
+      ctx.fillStyle = cBloom || pal.glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, chargeR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const chSize = Math.max(54, Math.min(96, activeHalf * 4.2));
+      drawAcidLocalSheetFrame(`effects/Lasers_V2/Charge_${v2Color}_Sheet.png`, 40, 40, beamElapsed * 18, 0, 0, chSize, chSize, 0.5, true);
+
+      const lockR = Math.max(7, (1 - frac) * 28 + 7);
+      ctx.strokeStyle = st === 2 ? '#ffffff' : pal.hot;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, lockR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const starSpan = 14 + frac * 14 + pulse * 5;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, starSpan, 2.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 2.0, starSpan, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (v2BeamInfo || beam.kind === 'PLAYER_SKILL') {
+      const stage3Elapsed = Math.max(0, beamElapsed - (beam.stage1Time || 0) - (beam.stage2Time || 0));
+      const extend = Math.min(1, stage3Elapsed / 0.08);
+      const visLen = totalLen * (1 - Math.pow(1 - extend, 3));
+      const stageTimer = beam.stageTimer ?? 1.0;
+      const tailFade = stageTimer < 0.16 ? Math.max(0.18, stageTimer / 0.16) : 1;
+      const ignition = Math.max(0, 1 - stage3Elapsed / 0.14);
+      const pulse = 0.5 + 0.5 * Math.sin(stage3Elapsed * 26);
+      const activeHalf = getLaserStageThicknessPx(beam, 3) / 2;
+      const beamHalf = Math.max(8, activeHalf) * tailFade * (1.16 + ignition * 0.24);
+
+      ctx.save();
+      ctx.globalAlpha = tailFade;
+
+      // 1. Volumetric vertical plasma bloom gradient (smooth zero-to-zero feather)
+      const bloomHalf = beamHalf * 2.2;
+      const bloomGrad = makeSafeLinearGradient(0, -bloomHalf, 0, bloomHalf, [
+        [0, `rgba(${pal.deepRgb}, 0)`],
+        [0.24, `rgba(${pal.deepRgb}, 0.28)`],
+        [0.40, `rgba(${pal.rgb}, 0.62)`],
+        [0.50, 'rgba(255, 255, 255, 0.90)'],
+        [0.60, `rgba(${pal.rgb}, 0.62)`],
+        [0.76, `rgba(${pal.deepRgb}, 0.28)`],
+        [1, `rgba(${pal.deepRgb}, 0)`]
+      ]);
+      ctx.fillStyle = bloomGrad || pal.glow;
+      ctx.fillRect(0, -bloomHalf, visLen, bloomHalf * 2);
+
+      // 2. Smooth scrolling 6-frame Lasers_V2 plasma beam spritesheet
+      const beamDrawn = drawAcidScrollingStrip(
+        `effects/Lasers_V2/Beam_${v2Color}_Sheet.png`,
+        128,
+        48,
+        stage3Elapsed * 18,
+        visLen,
+        beamHalf * 1.24,
+        beamHalf * 1.24,
+        Math.max(1, wallDist),
+        780,
+        stage3Elapsed,
+        1,
+        true
+      );
+      if (!beamDrawn) {
+        ctx.fillStyle = pal.mid;
+        ctx.fillRect(0, -beamHalf, visLen, beamHalf * 2);
+        ctx.fillStyle = pal.hot;
+        ctx.fillRect(0, -beamHalf * 0.52, visLen, beamHalf * 1.04);
+      }
+
+      // 3. Undulating superheated white plasma core spine + soft inner hot sheath
+      const coreHalf = Math.max(3.0, beamHalf * (0.30 + pulse * 0.08 + ignition * 0.14));
+      const spineStep = Math.max(24, visLen / 22);
+      ctx.fillStyle = `rgba(${pal.rgb}, 0.42)`;
+      ctx.fillRect(0, -coreHalf * 1.55, visLen, coreHalf * 3.1);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      for (let d = 0; d <= visLen; d += spineStep) {
+        const hw = coreHalf * (0.90 + 0.18 * Math.sin(d * 0.042 - stage3Elapsed * 36));
+        if (d === 0) ctx.moveTo(0, -hw);
+        else ctx.lineTo(d, -hw);
+      }
+      ctx.lineTo(visLen, -coreHalf);
+      ctx.lineTo(visLen, coreHalf);
+      for (let d = visLen; d >= 0; d -= spineStep) {
+        const hw = coreHalf * (0.90 + 0.18 * Math.cos(d * 0.042 - stage3Elapsed * 36));
+        ctx.lineTo(d, hw);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. Soft double-layered traveling elliptical compression rings & sleek outer plasma needles
+      const ringCycle = 185;
+      const ringOff = (stage3Elapsed * 880) % ringCycle;
+      for (let d = ringOff + 18; d < visLen - 12; d += ringCycle) {
+        const ringH = Math.max(7, beamHalf * 1.18);
+        ctx.strokeStyle = `rgba(${pal.rgb}, 0.45)`;
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(d), 0, 8.5, ringH * 1.08, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(d), 0, 6.0, ringH, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (let k = 0; k < 8; k++) {
+        const sx = ((stage3Elapsed * 1160 + k * 165) % Math.max(80, visLen));
+        const edgeY = beamHalf * (k % 2 === 0 ? -0.92 : 0.92);
+        ctx.fillStyle = k % 2 === 0 ? pal.hot : pal.spark;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(sx), Math.round(edgeY), 14, 1.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Subtle bright arcing plasma filaments hugging the inner beam
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(0.34 + pulse * 0.18).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.2, beamHalf * 0.10);
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        for (let d = 0; d <= visLen; d += 32) {
+          const fy = Math.sin(d * 0.030 - stage3Elapsed * 24) * (beamHalf * 0.46) * sgn;
+          if (d === 0) ctx.moveTo(0, fy);
+          else ctx.lineTo(d, fy);
+        }
+        ctx.stroke();
+      }
+
+      // 5. Blazing Muzzle Flare + anamorphic lens cross at beam origin
+      const mzBloomR = Math.max(24, beamHalf * 2.5);
+      const mzGrad = makeSafeRadialGradient(0, 0, 2, 0, 0, mzBloomR, [
+        [0, 'rgba(255, 255, 255, 0.95)'],
+        [0.42, `rgba(${pal.rgb}, 0.65)`],
+        [1, `rgba(${pal.deepRgb}, 0)`]
+      ]);
+      ctx.fillStyle = mzGrad || pal.glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, mzBloomR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const muzzleSize = Math.max(56, beamHalf * 3.8);
+      drawAcidLocalSheetFrame(
+        `effects/Lasers_V2/Muzzle_${v2Color}_Sheet.png`,
+        48,
+        48,
+        stage3Elapsed * 20,
+        0,
+        0,
+        muzzleSize,
+        muzzleSize,
+        0.28,
+        true
+      );
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.beginPath();
+      ctx.ellipse(4, 0, Math.max(18, beamHalf * 1.45), 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 2.2, Math.max(20, beamHalf * 1.85), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 6. Wall-Impact Plasma Burst at screen boundary
+      if (extend >= 0.85) {
+        const impactX = Math.round(Math.min(visLen, wallDist));
+        const flashR = beamHalf * (1.7 + pulse * 0.35);
+        const impGrad = makeSafeRadialGradient(impactX - 4, 0, 3, impactX - 4, 0, flashR, [
+          [0, 'rgba(255, 255, 255, 0.96)'],
+          [0.42, `rgba(${pal.rgb}, 0.72)`],
+          [1, `rgba(${pal.deepRgb}, 0)`]
+        ]);
+        ctx.fillStyle = impGrad || pal.glow;
+        ctx.beginPath();
+        ctx.arc(impactX - 4, 0, flashR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vertical wall-deflection shock arc
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(impactX - 6, 0, 6 + pulse * 3, flashR * 1.15, 0, Math.PI * 0.55, Math.PI * 1.45);
+        ctx.stroke();
+
+        // Fast angled ricochet spark needles spraying off boundary
+        for (let sp = 0; sp < 7; sp++) {
+          const sa = (sp - 3) * 0.34 + Math.sin(stage3Elapsed * 24 + sp) * 0.20;
+          const r = 10 + ((stage3Elapsed * 260 + sp * 17) % 34);
+          const sx = impactX - Math.cos(sa) * r;
+          const sy = Math.sin(sa) * r;
+          ctx.save();
+          ctx.translate(Math.round(sx), Math.round(sy));
+          ctx.rotate(-sa);
+          ctx.fillStyle = sp % 2 === 0 ? '#ffffff' : pal.hot;
+          ctx.fillRect(-6, -1, 12, 2.2);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
     }
 
     if (state.debugShowHitboxes && st === 3) {
@@ -15210,7 +18531,328 @@
     ctx.restore();
   }
 
-  function drawRotatedSprite(relPath, cx, cy, size, scale, angleRad, flashWhite, customImage = null) {
+  // Animated rear jetpack / thruster pixel regions (in native UP-facing sprite coordinates)
+  const THRUSTER_FLAME_SPECS = {
+    'enemies/Tier_03/Enemy_01.png': { padBottom: 4, rects: [{ x: 15, y: 25, w: 2, h: 2 }] },
+    'enemies/Tier_03/Enemy_02.png': { padBottom: 4, rects: [{ x: 7, y: 21, w: 1, h: 2 }, { x: 15, y: 25, w: 2, h: 4 }, { x: 24, y: 21, w: 1, h: 2 }] },
+    'enemies/Tier_03/Enemy_03.png': { padBottom: 4, rects: [{ x: 7, y: 22, w: 1, h: 2 }, { x: 15, y: 26, w: 2, h: 4 }, { x: 24, y: 22, w: 1, h: 2 }] },
+    'enemies/Tier_03/Enemy_04.png': { padBottom: 4, rects: [{ x: 5, y: 21, w: 1, h: 2 }, { x: 15, y: 25, w: 2, h: 4 }, { x: 26, y: 21, w: 1, h: 2 }] },
+    'bosses/Tier_03/Boss.png':     { padBottom: 4, rects: [{ x: 5, y: 21, w: 1, h: 2 }, { x: 15, y: 26, w: 2, h: 4 }, { x: 26, y: 21, w: 1, h: 2 }] },
+
+    'enemies/Tier_04/Enemy_01.png': { padBottom: 4, rects: [{ x: 6, y: 20, w: 1, h: 2 }, { x: 15, y: 26, w: 2, h: 2 }, { x: 25, y: 20, w: 1, h: 2 }] },
+    'enemies/Tier_04/Enemy_03.png': { padBottom: 4, rects: [{ x: 6, y: 20, w: 1, h: 2 }, { x: 15, y: 27, w: 2, h: 2 }, { x: 25, y: 20, w: 1, h: 2 }] },
+    'enemies/Tier_04/Enemy_04.png': { padBottom: 4, rects: [{ x: 15, y: 27, w: 2, h: 2 }] },
+    'bosses/Tier_04/Boss_Body.png':  { padBottom: 4, rects: [{ x: 2, y: 19, w: 1, h: 2 }, { x: 15, y: 27, w: 2, h: 2 }, { x: 29, y: 19, w: 1, h: 2 }] },
+
+    'enemies/Tier_05/Enemy_04.png': { padBottom: 4, rects: [{ x: 3, y: 24, w: 2, h: 4 }, { x: 15, y: 27, w: 2, h: 4 }, { x: 27, y: 24, w: 2, h: 4 }] },
+    'bosses/Tier_05/Boss.png':     { padBottom: 4, rects: [{ x: 3, y: 25, w: 2, h: 3 }, { x: 15, y: 28, w: 2, h: 4 }, { x: 27, y: 25, w: 2, h: 3 }] },
+
+    'enemies/Tier_06/Enemy_01.png': { padBottom: 4, rects: [{ x: 14, y: 24, w: 4, h: 5 }] },
+    'enemies/Tier_06/Enemy_02.png': { padBottom: 4, rects: [{ x: 7, y: 22, w: 2, h: 5 }, { x: 14, y: 24, w: 4, h: 7 }, { x: 23, y: 22, w: 2, h: 5 }] },
+    'enemies/Tier_06/Enemy_03.png': { padBottom: 4, rects: [{ x: 2, y: 24, w: 2, h: 5 }, { x: 8, y: 21, w: 2, h: 5 }, { x: 14, y: 24, w: 4, h: 7 }, { x: 22, y: 21, w: 2, h: 5 }, { x: 28, y: 24, w: 2, h: 5 }] },
+    'enemies/Tier_06/Enemy_04.png': { padBottom: 4, rects: [{ x: 2, y: 24, w: 2, h: 5 }, { x: 8, y: 21, w: 2, h: 5 }, { x: 14, y: 24, w: 4, h: 7 }, { x: 22, y: 21, w: 2, h: 5 }, { x: 28, y: 24, w: 2, h: 5 }] },
+    'bosses/Tier_06/Boss.png':     { padBottom: 4, rects: [{ x: 2, y: 24, w: 2, h: 6 }, { x: 8, y: 21, w: 2, h: 7 }, { x: 14, y: 24, w: 4, h: 8 }, { x: 22, y: 21, w: 2, h: 7 }, { x: 28, y: 24, w: 2, h: 6 }] },
+
+    'enemies/Tier_07/Enemy_01.png': { padBottom: 4, rects: [{ x: 13, y: 25, w: 8, h: 8 }] },
+    'enemies/Tier_07/Enemy_02.png': { padBottom: 4, rects: [{ x: 13, y: 25, w: 8, h: 8 }] },
+    'enemies/Tier_07/Enemy_03.png': { padBottom: 4, rects: [{ x: 7, y: 23, w: 3, h: 2 }, { x: 13, y: 25, w: 8, h: 8 }, { x: 24, y: 23, w: 3, h: 2 }] },
+    'enemies/Tier_07/Enemy_04.png': { padBottom: 4, rects: [{ x: 6, y: 31, w: 4, h: 2 }, { x: 13, y: 25, w: 8, h: 8 }, { x: 24, y: 31, w: 4, h: 2 }] },
+    'bosses/Tier_07/Boss.png':     { padBottom: 4, rects: [{ x: 2, y: 33, w: 6, h: 2 }, { x: 13, y: 28, w: 8, h: 8 }, { x: 26, y: 33, w: 6, h: 2 }] },
+
+    'enemies/Tier_08/Enemy_01.png': { padBottom: 4, rects: [{ x: 11, y: 29, w: 10, h: 7 }] },
+    'enemies/Tier_08/Enemy_02.png': { padBottom: 4, rects: [{ x: 11, y: 29, w: 10, h: 7 }] },
+    'enemies/Tier_08/Enemy_03.png': { padBottom: 4, rects: [{ x: 11, y: 33, w: 10, h: 7 }] },
+    'enemies/Tier_08/Enemy_04.png': { padBottom: 4, rects: [{ x: 11, y: 33, w: 10, h: 7 }] },
+    'bosses/Tier_08/Boss.png':     { padBottom: 4, rects: [{ x: 3, y: 38, w: 2, h: 2 }, { x: 11, y: 33, w: 10, h: 7 }, { x: 27, y: 38, w: 2, h: 2 }] },
+
+    'enemies/Tier_12/Enemy_01.png': { padBottom: 4, rects: [{ x: 6, y: 31, w: 4, h: 2 }, { x: 13, y: 25, w: 8, h: 8 }, { x: 24, y: 31, w: 4, h: 2 }] },
+    'enemies/Tier_12/Enemy_02.png': { padBottom: 4, rects: [{ x: 4, y: 28, w: 2, h: 4 }, { x: 16, y: 31, w: 2, h: 4 }, { x: 28, y: 28, w: 2, h: 5 }] },
+    'enemies/Tier_12/Enemy_03.png': { padBottom: 4, rects: [{ x: 11, y: 33, w: 10, h: 7 }] },
+    'enemies/Tier_12/Enemy_04.png': { padBottom: 4, rects: [{ x: 2, y: 28, w: 2, h: 5 }, { x: 8, y: 25, w: 2, h: 5 }, { x: 14, y: 28, w: 4, h: 7 }, { x: 22, y: 25, w: 2, h: 5 }, { x: 28, y: 28, w: 2, h: 5 }] },
+
+    'bosses/Final_Boss/Final_Boss_Revealed_Body.png': {
+      padBottom: 4,
+      rects: [{ x: 9, y: 47, w: 3, h: 3 }, { x: 24, y: 47, w: 2, h: 2 }, { x: 31, y: 42, w: 9, h: 8 }, { x: 44, y: 47, w: 2, h: 2 }, { x: 58, y: 47, w: 3, h: 3 }]
+    },
+    'bosses/Final_Boss/Escorts/Final_Minion_01.png': { padBottom: 4, rects: [{ x: 8, y: 12, w: 1, h: 2 }] },
+    'bosses/Final_Boss/Escorts/Final_Minion_02.png': { padBottom: 4, rects: [{ x: 7, y: 12, w: 1, h: 2 }] },
+    'bosses/Final_Boss/Escorts/Final_Minion_03.png': { padBottom: 4, rects: [{ x: 8, y: 12, w: 1, h: 2 }] },
+    'bosses/Final_Boss/Escorts/Final_Minion_04.png': { padBottom: 4, rects: [{ x: 7, y: 12, w: 1, h: 2 }] },
+
+    'player/주인공.png': {
+      padBottom: 4,
+      rects: [{ x: 14, y: 24, w: 4, h: 5, additive: true, palette: ['#ebfdff', '#45ebff', '#1b82ff'] }]
+    }
+  };
+
+  const animatedThrusterCache = new Map();
+  const customImageIds = typeof WeakMap === 'function' ? new WeakMap() : null;
+  let nextCustomImageId = 1;
+
+  function isFlamePixelColor(r, g, b, a) {
+    if (a < 64) return false;
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    return lum >= 75 || Math.max(r, g, b) >= 215;
+  }
+
+  function rgbToCss(rgb) {
+    return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+  }
+
+  function brightenRgb(rgb, boost = 0.35) {
+    return [
+      Math.min(255, Math.round(rgb[0] + (255 - rgb[0]) * boost)),
+      Math.min(255, Math.round(rgb[1] + (255 - rgb[1]) * boost)),
+      Math.min(255, Math.round(rgb[2] + (255 - rgb[2]) * boost))
+    ];
+  }
+
+  function hexToRgbTuple(hex) {
+    const clean = hex.replace('#', '');
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16)
+    ];
+  }
+
+  function getAnimatedThrusterEntry(relPath, baseImg, nativeSize, customImage = null) {
+    const spec = THRUSTER_FLAME_SPECS[relPath];
+    if (!spec || !baseImg || typeof document === 'undefined') return null;
+
+    let customId = 0;
+    if (customImage && customImageIds) {
+      customId = customImageIds.get(customImage) || 0;
+      if (!customId) {
+        customId = nextCustomImageId++;
+        customImageIds.set(customImage, customId);
+      }
+    }
+    const cacheKey = `${relPath}#${customId}`;
+    if (animatedThrusterCache.has(cacheKey)) {
+      return animatedThrusterCache.get(cacheKey);
+    }
+
+    const [w, h] = nativeSize;
+    const padBottom = spec.padBottom || 4;
+    const sampleCanvas = document.createElement('canvas');
+    sampleCanvas.width = w;
+    sampleCanvas.height = h;
+    const sCtx = sampleCanvas.getContext('2d');
+    if (!sCtx || typeof sCtx.getImageData !== 'function') {
+      animatedThrusterCache.set(cacheKey, null);
+      return null;
+    }
+    sCtx.imageSmoothingEnabled = false;
+    sCtx.clearRect(0, 0, w, h);
+    sCtx.drawImage(baseImg, 0, 0, w, h);
+
+    let imgData;
+    try {
+      imgData = sCtx.getImageData(0, 0, w, h);
+    } catch (_err) {
+      animatedThrusterCache.set(cacheKey, null);
+      return null;
+    }
+    if (!imgData || !imgData.data || imgData.data.length < w * h * 4) {
+      animatedThrusterCache.set(cacheKey, null);
+      return null;
+    }
+
+    const data = imgData.data;
+    const preserveHull = new Uint8Array(w * h);
+    const clearFlame = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const a = data[i * 4 + 3];
+      if (a >= 64 && !isFlamePixelColor(data[i * 4], data[i * 4 + 1], data[i * 4 + 2], a)) {
+        preserveHull[i] = 1;
+      }
+    }
+
+    const sampledRects = [];
+    const glows = [];
+    let hasAnyFlame = false;
+
+    for (const r of spec.rects) {
+      const samples = [];
+      let minTopY = h;
+      let maxBotY = -1;
+      if (!r.additive) {
+        for (let py = r.y; py < Math.min(h, r.y + r.h); py++) {
+          for (let px = r.x; px < Math.min(w, r.x + r.w); px++) {
+            const pIdx = py * w + px;
+            const o = pIdx * 4;
+            if (isFlamePixelColor(data[o], data[o + 1], data[o + 2], data[o + 3])) {
+              clearFlame[pIdx] = 1;
+              samples.push({ x: px, y: py, rgb: [data[o], data[o + 1], data[o + 2]] });
+              if (py < minTopY) minTopY = py;
+              if (py > maxBotY) maxBotY = py;
+              hasAnyFlame = true;
+            }
+          }
+        }
+      } else {
+        hasAnyFlame = true;
+        minTopY = r.y;
+        maxBotY = r.y + Math.max(1, r.h - 2);
+      }
+
+      if (samples.length === 0 && !r.additive) {
+        continue;
+      }
+
+      let coreRgb, midRgb, tipRgb;
+      if (r.palette && r.palette.length >= 3) {
+        coreRgb = hexToRgbTuple(r.palette[0]);
+        midRgb = hexToRgbTuple(r.palette[1]);
+        tipRgb = hexToRgbTuple(r.palette[2]);
+      } else {
+        const topRow = samples.filter(s => s.y === minTopY);
+        const byLumaDesc = (a, b) => (0.299 * b.rgb[0] + 0.587 * b.rgb[1] + 0.114 * b.rgb[2]) - (0.299 * a.rgb[0] + 0.587 * a.rgb[1] + 0.114 * a.rgb[2]);
+        const sortedTop = [...topRow].sort(byLumaDesc);
+        const topSamples = samples.filter(s => s.y <= minTopY + Math.floor((maxBotY - minTopY) * 0.34));
+        const midSamples = samples.filter(s => s.y >= minTopY + Math.floor((maxBotY - minTopY) * 0.33) && s.y <= minTopY + Math.ceil((maxBotY - minTopY) * 0.68));
+        const botSamples = samples.filter(s => s.y >= minTopY + Math.floor((maxBotY - minTopY) * 0.65));
+
+        coreRgb = (sortedTop[0] || topSamples[0] || samples[0]).rgb;
+        midRgb = (midSamples[Math.floor(midSamples.length / 2)] || samples[Math.floor(samples.length / 2)]).rgb;
+        tipRgb = (botSamples[botSamples.length - 1] || samples[samples.length - 1]).rgb;
+
+        if (coreRgb[0] === tipRgb[0] && coreRgb[1] === tipRgb[1] && coreRgb[2] === tipRgb[2]) {
+          coreRgb = brightenRgb(coreRgb, 0.55);
+          tipRgb = [Math.max(0, midRgb[0] - 25), Math.max(0, midRgb[1] - 15), Math.min(255, midRgb[2])];
+        }
+      }
+
+      const topRowX = samples.filter(s => s.y === minTopY || s.y === minTopY + 1).map(s => s.x);
+      const nozzleLeft = topRowX.length ? Math.min(...topRowX) : r.x;
+      const nozzleRight = topRowX.length ? Math.max(...topRowX) : (r.x + r.w - 1);
+      const baseH = Math.max(1, maxBotY - minTopY + 1);
+
+      sampledRects.push({
+        rect: r,
+        topY: minTopY,
+        baseH,
+        nozzleLeft,
+        nozzleRight,
+        coreCss: rgbToCss(coreRgb),
+        midCss: rgbToCss(midRgb),
+        tipCss: rgbToCss(tipRgb)
+      });
+
+      glows.push({
+        cx: (nozzleLeft + nozzleRight + 1) * 0.5,
+        cy: minTopY + baseH * 0.45,
+        radius: Math.max(2.6, (nozzleRight - nozzleLeft + 1) * 0.85 + baseH * 0.45),
+        rgb: `${midRgb[0]},${midRgb[1]},${midRgb[2]}`
+      });
+    }
+
+    if (!hasAnyFlame) {
+      animatedThrusterCache.set(cacheKey, null);
+      return null;
+    }
+
+    // Build cleanly stripped base canvas (original hull 100% preserved, old static flame pixels cleared)
+    const cleanCanvas = document.createElement('canvas');
+    cleanCanvas.width = w;
+    cleanCanvas.height = h;
+    const cCtx = cleanCanvas.getContext('2d');
+    const cleanData = cCtx.createImageData(w, h);
+    cleanData.data.set(data);
+    for (let i = 0; i < w * h; i++) {
+      if (clearFlame[i]) {
+        cleanData.data[i * 4 + 3] = 0;
+      }
+    }
+    cCtx.putImageData(cleanData, 0, 0);
+
+    // Pre-bake 4 crisp pixel-art flame frames (w x (h + padBottom))
+    const frames = [];
+    for (let f = 0; f < 4; f++) {
+      const fCanvas = document.createElement('canvas');
+      fCanvas.width = w;
+      fCanvas.height = h + padBottom;
+      const fCtx = fCanvas.getContext('2d');
+      fCtx.imageSmoothingEnabled = false;
+      fCtx.drawImage(cleanCanvas, 0, 0);
+
+      const putPx = (px, py, css) => {
+        if (px < 0 || px >= w || py < 0 || py >= h + padBottom) return;
+        if (py < h && preserveHull[py * w + px]) return;
+        fCtx.fillStyle = css;
+        fCtx.fillRect(px, py, 1, 1);
+      };
+
+      for (const s of sampledRects) {
+        const r = s.rect;
+        const nozzleW = Math.max(1, s.nozzleRight - s.nozzleLeft + 1);
+        const lenDelta = f === 0 ? (s.baseH >= 4 ? 2 : 1)
+          : f === 1 ? 0
+            : f === 2 ? (s.baseH >= 5 ? -2 : (s.baseH >= 2 ? -1 : 0))
+              : 1;
+        const len = Math.max(1, s.baseH + lenDelta);
+        const swayDir = f === 1 ? -1 : (f === 3 ? 1 : 0);
+
+        for (let dy = 0; dy < len; dy++) {
+          const py = s.topY + dy;
+          const t = len <= 1 ? 0 : dy / (len - 1);
+          const taper = Math.max(0, t - 0.32) * (nozzleW <= 2 ? 0.95 : 1.15);
+          let span = Math.max(1, Math.round(nozzleW * (1 - taper)));
+          if (f === 2 && dy === 0 && r.w >= 3) span = Math.min(r.w, nozzleW + 1);
+          if (dy === 0 && s.baseH === 1) span = nozzleW;
+
+          const baseCenter = (s.nozzleLeft + s.nozzleRight) * 0.5;
+          const shift = (dy >= 2 || (dy === 1 && len <= 3)) ? swayDir : 0;
+          const rowLeft = Math.max(r.x, Math.min(r.x + r.w - span, Math.round(baseCenter - (span - 1) * 0.5) + shift));
+
+          for (let dx = 0; dx < span; dx++) {
+            const px = rowLeft + dx;
+            const distFromCenter = Math.abs(px - (rowLeft + (span - 1) * 0.5));
+            const coreDepth = f === 0 ? 0.56 : (f === 2 ? 0.48 : 0.45);
+            let css;
+            if (t <= coreDepth && (distFromCenter <= Math.max(0.5, (span - 1) * 0.34) || dy === 0)) {
+              css = s.coreCss;
+            } else if (t >= 0.66) {
+              css = s.tipCss;
+            } else {
+              css = s.midCss;
+            }
+            putPx(px, py, css);
+          }
+
+          // Pixel-art tongue & side flame licks for wider jetpacks
+          if (r.w >= 6 && dy >= 1 && dy < len - 1 && (dy + f) % 2 === 0) {
+            if (f === 1) putPx(rowLeft - 1, py, s.midCss);
+            if (f === 3) putPx(rowLeft + span, py, s.midCss);
+          }
+        }
+
+        // Detached plasma / ember spark trailing behind nozzle
+        if (f === 0 || f === 2 || f === 3) {
+          const sparkGap = f === 2 ? 2 : 1;
+          const sparkX = Math.max(0, Math.min(w - 1, Math.round((s.nozzleLeft + s.nozzleRight) * 0.5) + (f === 3 ? 1 : (f === 2 ? -1 : 0))));
+          const sparkY = s.topY + len + sparkGap - 1;
+          putPx(sparkX, sparkY, f === 2 ? s.midCss : s.tipCss);
+        }
+      }
+      frames.push(fCanvas);
+    }
+
+    const entry = { frames, padBottom, glows };
+    animatedThrusterCache.set(cacheKey, entry);
+    return entry;
+  }
+
+  function hashPathPhase(relPath) {
+    let h = 0;
+    for (let i = 0; i < relPath.length; i++) {
+      h = ((h << 5) - h + relPath.charCodeAt(i)) | 0;
+    }
+    return Math.abs(h % 97) * 0.13;
+  }
+
+  function drawRotatedSprite(relPath, cx, cy, size, scale, angleRad, flashWhite, customImage = null, thrusterPhase = 0) {
     const img = customImage || assets.images.get(relPath);
     const [w, h] = size;
     const dw = Math.round(w * scale);
@@ -15235,7 +18877,45 @@
         flashCtx.fillRect(0, 0, dw, dh);
         ctx.drawImage(flashCanvas, 0, 0, dw, dh, Math.round(-dw / 2), Math.round(-dh / 2), dw, dh);
       } else {
-        ctx.drawImage(img, Math.round(-dw / 2), Math.round(-dh / 2), dw, dh);
+        const thrusterEntry = THRUSTER_FLAME_SPECS[relPath]
+          ? getAnimatedThrusterEntry(relPath, img, size, customImage)
+          : null;
+        if (thrusterEntry) {
+          const nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.001;
+          const phaseVal = nowSec * 16 + hashPathPhase(relPath) + (thrusterPhase || 0);
+          const frameIdx = Math.floor(phaseVal) & 3;
+          const ox = Math.round(-dw / 2);
+          const oy = Math.round(-dh / 2);
+          const pxScaleY = dh / h;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const pulse = 0.20 + 0.08 * Math.sin(phaseVal * 1.1);
+          for (const g of thrusterEntry.glows) {
+            const gx = ox + g.cx * (dw / w);
+            const gy = oy + g.cy * pxScaleY;
+            const gr = g.radius * scale;
+            const grad = makeSafeRadialGradient(
+              gx, gy, 0, gx, gy, gr,
+              [[0, `rgba(${g.rgb}, ${pulse.toFixed(2)})`], [1, `rgba(${g.rgb}, 0)`]]
+            );
+            if (grad) {
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+
+          ctx.drawImage(
+            thrusterEntry.frames[frameIdx],
+            0, 0, w, h + thrusterEntry.padBottom,
+            ox, oy, dw, pxScaleY * (h + thrusterEntry.padBottom)
+          );
+        } else {
+          ctx.drawImage(img, Math.round(-dw / 2), Math.round(-dh / 2), dw, dh);
+        }
       }
     } else {
       ctx.fillStyle = flashWhite ? '#ffffff' : '#50e5ff';
@@ -15517,13 +19197,15 @@
         stageEl.textContent = `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} PATTERN TEST`;
       } else if (state.phase === 'BOSS') {
         stageEl.textContent = state.boss?.kind==='CHAIN_BOSS'
-          ? (state.boss.campaign?'TIER 09 · CHAIN BOSS':'CHAIN BOSS · PROTOTYPE')
+          ? (state.boss.campaign ? `TIER ${String(getStageNumber(11)).padStart(2,'0')} · CHAIN BOSS` : 'CHAIN BOSS · PROTOTYPE')
           : (state.boss?.tier===8&&state.boss?.tier8P3
-            ? 'TIER 11 FINAL SURVIVAL'
+            ? `TIER ${String(getStageNumber(8)).padStart(2,'0')} FINAL SURVIVAL`
             : (state.boss?.tier===13&&state.boss?.tier13P3
-              ? 'TIER 13 BERSERK NEUTRON STAR'
+              ? `TIER ${String(getStageNumber(13)).padStart(2,'0')} BERSERK NEUTRON STAR`
               : (state.boss?.tier===14&&state.boss?.tier14P3
-                ? (state.boss.tier14P3.phase === 'REVIVING' ? 'TIER 14 REVIVAL' : 'TIER 14 DOOMSDAY CLOCK')
+                ? (state.boss.tier14P3.phase === 'REVIVING'
+                  ? `TIER ${String(getStageNumber(14)).padStart(2,'0')} REVIVAL`
+                  : `TIER ${String(getStageNumber(14)).padStart(2,'0')} DOOMSDAY CLOCK`)
                 : `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} BOSS`)));
       } else if (state.phase === 'FINAL_SHADOW') {
         stageEl.textContent = 'FINAL BOSS (SHADOW)';
@@ -15733,7 +19415,7 @@
           if (tier === 6) { enemy.hp = 0; beginEnemySuicide(enemy); }
           if (tier === 5 && stage >= 3) enemy.specialCooldown = 0.5;
           if (tier === 7 && stage >= 3) enemy.fireCooldown = 0.5 + stage * 0.2;
-          if (tier === 13 || tier === 14) { enemy.x = enemy.homeX = 1040; enemy.y = enemy.homeY = 120 + (stage - 1) * 165; enemy.fireCooldown = 0.25 + stage * 0.1; }
+          if (tier === 13 || tier === 14 || tier === 15) { enemy.x = enemy.homeX = 1040; enemy.y = enemy.homeY = 120 + (stage - 1) * 165; enemy.fireCooldown = 0.25 + stage * 0.1; }
         }
       }
     } else if (action === 'jump-tier') {
@@ -15939,7 +19621,35 @@
         advanceTier14Phase3ToHour(state.boss, 12);
       }
       updateHudBadges();
-    } else if (['trigger-b5-p2', 'trigger-b6-p2', 'trigger-b7-p2', 'trigger-b8-p2', 'trigger-electric-p2', 'trigger-error-p2', 'trigger-b13-p2'].includes(action)) {
+    } else if (['trigger-b15-spray', 'trigger-b15-drums', 'trigger-b15-bomb', 'trigger-b15-exec'].includes(action)) {
+      hideRewardModal();
+      hideOverlay();
+      state.mode = 'PLAYING';
+      state.currentTier = 15;
+      state.cumulativeWaveTime = getStageNumber(15) * CONFIG.WAVE_DURATION;
+      if (!state.boss || state.boss.tier !== 15) startTierBoss(15);
+      state.boss.entering = false;
+      state.boss.x = state.boss.homeX;
+      state.lasers = [];
+      if (action === 'trigger-b15-spray') {
+        startTier15AcidSpray(state.boss);
+      } else if (action === 'trigger-b15-drums') {
+        launchTier15AcidDrums(state.boss);
+      } else if (action === 'trigger-b15-bomb') {
+        const m = getWorldMuzzles(state.boss.x, state.boss.y, state.boss.spec, false, state.boss.scale);
+        const core = m[2] || { x: state.boss.x, y: state.boss.y };
+        fireAcidCoreBomb(core.x, core.y, state.player?.x ?? 260, state.player?.y ?? 362);
+      } else if (action === 'trigger-b15-exec') {
+        state.debugInvincible = false;
+        const invBtn = document.getElementById('btn-invincible');
+        if (invBtn) {
+          invBtn.textContent = '무적: OFF';
+          invBtn.classList.remove('active-toggle');
+        }
+        addAcidExposure(CONFIG.TIER15_EXPOSURE_MAX || 100, 'DEBUG EXEC');
+      }
+      updateHudBadges();
+    } else if (['trigger-b5-p2', 'trigger-b6-p2', 'trigger-b7-p2', 'trigger-b8-p2', 'trigger-electric-p2', 'trigger-error-p2', 'trigger-b13-p2', 'trigger-b15-p2'].includes(action)) {
       const tierMap = {
         'trigger-b5-p2': 5,
         'trigger-b6-p2': 6,
@@ -15947,7 +19657,8 @@
         'trigger-b8-p2': 8,
         'trigger-electric-p2': 9,
         'trigger-error-p2': 12,
-        'trigger-b13-p2': 13
+        'trigger-b13-p2': 13,
+        'trigger-b15-p2': 15
       };
       const tier = tierMap[action];
       hideRewardModal();
@@ -16027,6 +19738,11 @@
     hideRewardModal();
     clearAllCombatHazards();
     state.boss = null;
+    if (state.player) {
+      state.player.acidExposure = 0;
+      state.player.acidExposureFlash = 0;
+    }
+    state.acidExecution = null;
     state.currentTier = t;
     state.phase = 'WAVE';
     state.tierWaveElapsed = 0.0;
@@ -16066,11 +19782,16 @@
     updateGame,
     renderLaserBeam,
     getLaserStrip,
+    spawnExplosion,
+    stepParticles,
+    renderParticles,
     getEnemyMaxHp,
     getLaserStageThicknessPx,
     computeEnemyFireInterval,
     getRotatedBounds,
     getWorldMuzzles,
+    getRotatedEntityMuzzles,
+    THRUSTER_FLAME_SPECS,
     getFormattedTimerText,
     resetGame,
     jumpToTierWave,
@@ -16228,6 +19949,30 @@
     startTier14MidnightExecution,
     updateChronosExecution,
     playChronosBellSound,
+    initTier15Boss,
+    startTier15AcidSpray,
+    launchTier15AcidDrums,
+    spawnAcidDrum,
+    detonateAcidDrum,
+    updateAcidDrums,
+    updateAcidExplosions,
+    fireAcidCoreBomb,
+    spawnAcidPool,
+    enterTier15Phase2,
+    fireTier15MinionPattern,
+    spawnAcidSprayDroplet,
+    updateAcidJets,
+    updateAcidGasPuffs,
+    renderAcidJets,
+    renderAcidGasPuffs,
+    renderAcidDrums,
+    renderAcidExplosions,
+    getAcidPlumeHalfWidth,
+    renderAcidGasOverlay,
+    renderAcidExposureBorder,
+    renderAcidExposureHUD,
+    addAcidExposure,
+    killPlayerByAcidExposure,
     computeEnemyFireInterval,
     step: (dt) => {
       updateGame(dt);
@@ -16298,8 +20043,8 @@
     } else if (params.get('reward')) {
       const rt = Number(params.get('reward')) || 2;
       openRewardSelection(rt);
-    } else if (params.get('tier13Wave') === '1' || params.get('tier14Wave') === '1') {
-      const waveTier = params.get('tier14Wave') === '1' ? 14 : 13;
+    } else if (params.get('tier13Wave') === '1' || params.get('tier14Wave') === '1' || params.get('tier15Wave') === '1') {
+      const waveTier = params.get('tier15Wave') === '1' ? 15 : (params.get('tier14Wave') === '1' ? 14 : 13);
       state.phase = 'WAVE';
       state.currentTier = waveTier;
       for (let i = 1; i <= 4; i++) {
@@ -16348,6 +20093,18 @@
       if(params.get('emp')==='1' && t===10) state.boss.empCooldown=0.25;
       if(params.get('sweeps')==='1' && t===9) {state.boss.hp=state.boss.maxHp*0.60;state.boss.attackTimer=100;}
       if(params.get('electricLaser')==='1' && t===9) startElectricBossLasers(state.boss);
+      if(t===15) {
+        if(params.get('acidSpray')==='1') {
+          startTier15AcidSpray(state.boss);
+          state.boss.acidTimer = 0.01;
+        }
+        if(params.get('acidDrum')==='1') launchTier15AcidDrums(state.boss);
+        if(params.get('acidBomb')==='1') {
+          const m = getWorldMuzzles(state.boss.x, state.boss.y, state.boss.spec, false, state.boss.scale);
+          const core = m[2] || { x: state.boss.x, y: state.boss.y };
+          fireAcidCoreBomb(core.x, core.y, state.player?.x ?? 320, state.player?.y ?? 362);
+        }
+      }
       if (params.get('p2') === '1' && CONFIG.BOSS_PHASE2_THRESHOLDS[t]) {
         state.boss.hp = Math.max(1, Math.floor(state.boss.maxHp * CONFIG.BOSS_PHASE2_THRESHOLDS[t]));
         checkAndTriggerBossPhase2(state.boss);
@@ -16410,6 +20167,12 @@
       if (params.get('simSeconds')) {
         const secs = Number(params.get('simSeconds')) || 2;
         for (let i = 0; i < secs * 25; i++) updateGame(0.04);
+      }
+      if (t === 15 && params.get('acidExposure') !== null && state.player) {
+        const expVal = Math.max(0, Math.min(100, Number(params.get('acidExposure')) || 0));
+        state.player.acidExposure = expVal;
+        state.player.acidExposureFlash = expVal > 0 ? 0.30 : 0;
+        if (expVal >= 100 && !state.debugInvincible) killPlayerByAcidExposure();
       }
     } else if (params.get('phase') === 'shadow') {
       state.currentTier = 8;
