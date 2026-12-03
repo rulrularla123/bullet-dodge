@@ -766,23 +766,28 @@ test('Base and +1 lasers can finish Tier 1 and Tier 3 HP exactly despite fractio
 test('Four even-boss skill rewards advance all three skills together to +4',()=>{
  fresh();
  for(const [index,tier] of [2,4,6,8].entries()) {
-  g.openRewardSelection(tier);assert.equal(nodes.get('reward-card-4').hidden,false);
+  g.openRewardSelection(tier);assert.equal(nodes.get('reward-card-3').hidden,false);
   g.applyRewardChoice('skills');assert.equal(s.player.skillLevel,index+1);
   assert.equal(s.player.weaponLevel,0);assert.equal(s.player.vitalityLevel,0);assert.equal(s.player.mobilityLevel,0);
  }
  assert.equal(s.rewardsChosenHistory.length,4);assert.equal(s.player.skillLevel,4);
 });
-test('Capped rewards are hidden and cannot consume a choice through click or keyboard',()=>{
- for(const [choice,field,id] of [['equipment','weaponLevel',2],['mobility','mobilityLevel',3],['skills','skillLevel',4],['vitality','vitalityLevel',1]]) {
+test('Mobility and skill rewards cap at +4 while vitality stacks infinitely and equipment is auto-upgraded every 3 bosses',()=>{
+ for(const [choice,field,id] of [['mobility','mobilityLevel',2],['skills','skillLevel',3]]) {
   fresh();s.player[field]=4;g.openRewardSelection(2);
   assert.equal(nodes.get(`reward-card-${id}`).hidden,true);
   assert.equal(nodes.get(`reward-card-${id}`).disabled,true);
   g.applyRewardChoice(choice);assert.equal(s.mode,'REWARD');assert.equal(s.rewardKeyLock,false);
   assert.equal(s.rewardsChosenHistory.length,0);assert.equal(s.player[field],4);
  }
- fresh();s.player.skillLevel=4;g.openRewardSelection(2);
- windowListeners.get('keydown')({code:'Digit4',repeat:false,preventDefault(){}});
- assert.equal(s.mode,'REWARD');g.applyRewardChoice('vitality');assert.equal(s.player.maxHp,6);
+ fresh();assert.equal(g.canChooseReward('equipment'),false);
+ s.player.vitalityLevel=4;s.player.maxHp=9;s.player.hp=9;s.player.mobilityLevel=4;s.player.skillLevel=4;
+ g.openRewardSelection(2);
+ assert.equal(nodes.get('reward-card-1').hidden,false,'Vitality card stays open infinitely');
+ assert.equal(nodes.get('reward-card-2').hidden,true);
+ assert.equal(nodes.get('reward-card-3').hidden,true);
+ g.applyRewardChoice('vitality');
+ assert.equal(s.mode,'PLAYING');assert.equal(s.player.vitalityLevel,5);assert.equal(s.player.maxHp,10);assert.equal(s.player.hp,10);
 });
 test('Skill upgrade shortens existing cooldowns proportionally without refilling or changing an active cast',()=>{
  fresh();s.player.hp=1;g.usePlayerSkill('laser');g.usePlayerSkill('heal');g.usePlayerSkill('shield');
@@ -795,16 +800,18 @@ test('Skill upgrade shortens existing cooldowns proportionally without refilling
  assert.equal(s.player.skills.shield.cooldown,120);
  g.updatePlayerSkillUI();assert.equal(nodes.get('skill-heal-shade').style.height,'100.00%');
 });
-test('All-max rewards allow continuing without choosing a capped upgrade',()=>{
- fresh();s.player.weaponLevel=s.player.vitalityLevel=s.player.mobilityLevel=s.player.skillLevel=4;
- g.openRewardSelection(2);assert.equal(nodes.get('reward-continue').hidden,false);
- g.applyRewardChoice('continue');assert.equal(s.mode,'PLAYING');assert.equal(s.currentTier,3);
+test('Infinite vitality lets maxed mobility/skill players keep stacking +1 HP indefinitely',()=>{
+ fresh();s.player.vitalityLevel=10;s.player.maxHp=15;s.player.hp=15;s.player.mobilityLevel=4;s.player.skillLevel=4;
+ g.openRewardSelection(2);assert.equal(nodes.get('reward-card-1').hidden,false);
+ assert.equal(nodes.get('reward-continue').hidden,true);
+ g.applyRewardChoice('vitality');assert.equal(s.mode,'PLAYING');assert.equal(s.currentTier,3);
+ assert.equal(s.player.maxHp,16);assert.equal(s.player.hp,16);assert.equal(s.player.vitalityLevel,11);
 });
-test('Reward key 4 upgrades skills while E/R/T remain inactive during the reward screen',()=>{
+test('Reward key 3 upgrades skills while E/R/T remain inactive during the reward screen',()=>{
  fresh();g.openRewardSelection(2);
  const event=code=>({code,repeat:false,preventDefault(){}});
  windowListeners.get('keydown')(event('KeyE'));assert.equal(s.player.skills.laser.cooldown,0);
- windowListeners.get('keydown')(event('Digit4'));assert.equal(s.player.skillLevel,1);
+ windowListeners.get('keydown')(event('Digit3'));assert.equal(s.player.skillLevel,1);
  assert.equal(s.mode,'PLAYING');assert.equal(s.rewardsChosenHistory[0].choice,'skills');
 });
 
@@ -2381,13 +2388,13 @@ function fixedDropRoll(value,fn) {
  vm.runInContext(`globalThis.savedSupplyRandom=Math.random;Math.random=()=>${value}`,context);
  try{return fn();}finally{vm.runInContext('Math.random=globalThis.savedSupplyRandom',context);}
 }
-test('Supply drops at the configured 5% boundary once per kill, never on retreat',()=>{
- assert.equal(configuredSupplyDropChance,0.05);
+test('Supply drops at the configured 2% boundary once per kill, never on retreat',()=>{
+ assert.equal(configuredSupplyDropChance,0.02);
  for(const tier of [1,6]) {
   fresh();g.CONFIG.SUPPLY_DROP_CHANCE=configuredSupplyDropChance;
   const e=g.spawnWaveEnemy(tier,{enemyIdx:1});e.x=900;e.y=320;e.entering=false;
   s.playerBullets.push({x:e.x,y:e.y,vx:0,vy:0,radius:6,damage:e.hp+1});
-  fixedDropRoll(0.0499,()=>g.updatePlayerBullets(0));
+  fixedDropRoll(0.0199,()=>g.updatePlayerBullets(0));
   assert.equal(s.supplies.length,1);assert.equal(s.supplies[0].x,900);assert.equal(s.supplies[0].y,320);
   fixedDropRoll(0,()=>{g.maybeDropSupply(e);if(tier===6)g.beginEnemySuicide(e);});
   assert.equal(s.supplies.length,1);
@@ -2395,18 +2402,18 @@ test('Supply drops at the configured 5% boundary once per kill, never on retreat
  fresh();g.CONFIG.SUPPLY_DROP_CHANCE=configuredSupplyDropChance;
  const e=g.spawnWaveEnemy(1,{enemyIdx:1});e.x=900;e.entering=false;
  s.playerBullets.push({x:e.x,y:e.y,vx:0,vy:0,radius:6,damage:e.hp+1});
- fixedDropRoll(0.05,()=>g.updatePlayerBullets(0));assert.equal(s.supplies.length,0);
+ fixedDropRoll(0.02,()=>g.updatePlayerBullets(0));assert.equal(s.supplies.length,0);
  const retreat=g.spawnWaveEnemy(1,{enemyIdx:1});retreat.retreating=true;retreat.hp=0;retreat.x=1400;
  fixedDropRoll(0,()=>g.updateGame(0.1));assert.equal(s.supplies.length,0);
 });
 test('Supply chance halves on pickup, not on drop or missed crates, and resets for a new game',()=>{
  fresh();g.CONFIG.SUPPLY_DROP_CHANCE=configuredSupplyDropChance;
  const p=s.player,enemy=()=>({x:900,y:100});
- fixedDropRoll(0.04999,()=>{g.maybeDropSupply(enemy());g.maybeDropSupply(enemy());});
+ fixedDropRoll(0.01999,()=>{g.maybeDropSupply(enemy());g.maybeDropSupply(enemy());});
  assert.equal(s.supplies.length,2);assert.equal(s.supplyPickupCount,0);
  s.supplies.forEach(item=>{item.x=-100;item.prevX=-100;});g.updateSupplies(0);
  assert.equal(s.supplies.length,0);assert.equal(s.supplyPickupCount,0);
- for(const [count,chance] of [[1,0.025],[2,0.0125],[3,0.00625]]) {
+ for(const [count,chance] of [[1,0.01],[2,0.005],[3,0.0025]]) {
   g.spawnSupply(p.x,p.y);g.updateSupplies(0);
   assert.equal(s.mode,'SUPPLY');assert.equal(s.supplyPickupCount,count);
   g.applySupplyChoice('heal');g.applySupplyChoice('heal');assert.equal(s.supplyPickupCount,count);
@@ -2415,7 +2422,7 @@ test('Supply chance halves on pickup, not on drop or missed crates, and resets f
   fixedDropRoll(chance-0.000001,()=>g.maybeDropSupply(enemy()));assert.equal(s.supplies.length,before+1);
  }
  g.resetGame();assert.equal(s.supplyPickupCount,0);
- fixedDropRoll(0.04999,()=>g.maybeDropSupply(enemy()));assert.equal(s.supplies.length,1);
+ fixedDropRoll(0.01999,()=>g.maybeDropSupply(enemy()));assert.equal(s.supplies.length,1);
 });
 test('Skill laser kills also roll supply drops at the killed enemy position',()=>{
  fresh();g.CONFIG.SUPPLY_DROP_CHANCE=configuredSupplyDropChance;
@@ -2424,51 +2431,93 @@ test('Skill laser kills also roll supply drops at the killed enemy position',()=
  fixedDropRoll(0,()=>g.applyPlayerSkillLaserTick());
  assert.equal(s.supplies.length,1);assert.equal(s.supplies[0].x,e.x);assert.equal(s.supplies[0].y,e.y);
 });
-test('Supply choices grant only the chosen reward, cap HP, and reduce all cooldowns by 30',()=>{
- fresh();const p=s.player;p.hp=p.maxHp-0.5;
+test('Supply choices restore +2 HP, reduce all cooldowns by 70s, and deploy 2 Boss-HP-scaled ally drones up to 6',()=>{
+ fresh();const p=s.player;p.hp=p.maxHp-2;
  s.pendingSupplyChoices=1;g.openPendingSupplyChoice();
- assert.equal(s.mode,'SUPPLY');assert.equal(p.hp,4.5);
+ assert.equal(s.mode,'SUPPLY');assert.equal(p.hp,3);
  g.applySupplyChoice('all');assert.equal(s.mode,'SUPPLY');
- g.applySupplyChoice('heal');assert.equal(p.hp,p.maxHp);assert.equal(s.mode,'PLAYING');
- g.applySupplyChoice('heal');assert.equal(p.hp,p.maxHp);
- p.skills.laser.cooldown=70;p.skills.heal.cooldown=15;p.skills.shield.cooldown=0;p.skills.shield.remaining=3;
+ g.applySupplyChoice('heal');assert.equal(p.hp,p.maxHp,'Heal choice restores +2 HP capped at maxHp');assert.equal(s.mode,'PLAYING');
+ p.skills.laser.cooldown=100;p.skills.heal.cooldown=45;p.skills.shield.cooldown=0;p.skills.shield.remaining=3;
  s.pendingSupplyChoices=1;g.openPendingSupplyChoice();g.applySupplyChoice('cooldown');
- assert.equal(p.skills.laser.cooldown,40);assert.equal(p.skills.heal.cooldown,0);assert.equal(p.skills.shield.cooldown,0);assert.equal(p.skills.shield.remaining,3);
- assert.equal(s.pendingSupplyUpgrades,0);assert.equal(p.maxHp,5);
+ assert.equal(p.skills.laser.cooldown,30,'Cooldown choice subtracts 70s');assert.equal(p.skills.heal.cooldown,0);assert.equal(p.skills.shield.cooldown,0);assert.equal(p.skills.shield.remaining,3);
+
+ // Deploy 2 drones per supply choice, stacking 2 -> 4 -> 6 (cap 6) and refreshing 30s timer
+ s.pendingSupplyChoices=1;g.openPendingSupplyChoice();g.applySupplyChoice('drones');
+ assert.equal(s.allyDrones.length,2);assert.equal(s.allyDrones[0].remaining,30);
+ tick(5);
+ assert.ok(s.allyDrones[0].remaining<26);
+ s.pendingSupplyChoices=1;g.openPendingSupplyChoice();g.applySupplyChoice('drones');
+ assert.equal(s.allyDrones.length,4);assert.ok(s.allyDrones.every(d=>d.remaining===30),'Deploying more drones refreshes entire squadron timer');
+ s.pendingSupplyChoices=1;g.openPendingSupplyChoice();g.applySupplyChoice('drones');
+ assert.equal(s.allyDrones.length,6);
+ s.pendingSupplyChoices=1;g.openPendingSupplyChoice();g.applySupplyChoice('drones');
+ assert.equal(s.allyDrones.length,6,'Ally drone squadron caps at 6');
+ assert.ok(s.allyDrones.every(d=>d.remaining===30));
 });
-test('Supply upgrade pauses and resumes the same combat without advancing or deleting hazards',()=>{
- fresh();g.startTierBoss(3);const boss=s.boss;boss.entering=false;
- const enemy=g.spawnWaveEnemy(3,{enemyIdx:2});const stage=s.currentTier,elapsed=s.tierWaveElapsed;
- g.spawnEnemyBullet(1000,100,-200,0);const bullet=s.enemyBullets[0];
- const p=s.player;p.weaponLevel=4;s.pendingSupplyChoices=1;g.openPendingSupplyChoice();
- assert.equal(s.mode,'SUPPLY');g.applySupplyChoice('upgrade');
- assert.equal(s.mode,'REWARD');assert.equal(s.rewardSource,'supply');assert.ok(nodes.get('reward-card-2').hidden);
- const x=boss.x;g.updateGame(1);assert.equal(boss.x,x);
- g.applyRewardChoice('equipment');assert.equal(s.mode,'REWARD');
- g.applyRewardChoice('skills');assert.equal(s.mode,'PLAYING');assert.equal(p.skillLevel,1);
- assert.equal(s.boss,boss);assert.ok(s.enemies.includes(enemy));assert.ok(s.enemyBullets.includes(bullet));
- assert.equal(s.currentTier,stage);assert.equal(s.tierWaveElapsed,elapsed);assert.equal(s.rewardsChosenHistory.length,0);assert.equal(s.telemetry.rewardsOpenedForTiers.length,0);
+test('Ally drones fire at enemies, scale automatically with Boss HP progression, expire at 30s, and reset cleanly',()=>{
+ fresh();
+ g.startTierBoss(1);
+ const st1=g.getAllyDroneCombatStats();
+ g.deployAllyDrones(2);
+ assert.equal(s.allyDrones.length,2);
+ const e1=g.spawnWaveEnemy(1,{enemyIdx:2});e1.entering=false;e1.x=960;e1.y=s.player.y;e1.hp=5000;
+ s.player.fireCooldown=99;
+ tick(0.5);
+ assert.ok(s.playerBullets.some(b=>b.isAllyShot) || e1.hp<5000,'Ally drones actively fire friendly bullets at enemies');
+
+ // Stepping into stronger bosses automatically buffs drone DPS & fire rate to match boss HP
+ const dpsHistory=[st1.perDroneDps];
+ for(const tier of [10,15,12,14]){
+  g.startTierBoss(tier);
+  const st=g.getAllyDroneCombatStats();
+  dpsHistory.push(st.perDroneDps);
+ }
+ g.startRevealedFinalBoss();
+ dpsHistory.push(g.getAllyDroneCombatStats().perDroneDps);
+ for(let i=1;i<dpsHistory.length;i++)assert.ok(dpsHistory[i]>dpsHistory[i-1],`Drone DPS scales strictly with boss HP (${dpsHistory.join(' < ')})`);
+ tick(0.05);
+ assert.ok(s.allyDrones.some(d=>d.buffFlashTimer>0),'Entering stronger boss wave triggers drone buff highlight');
+
+ // Expiry after 30s and resetGame cleanup
+ s.debugInvincible=true;
+ tick(30.2);
+ assert.equal(s.allyDrones.length,0,'Drones expire cleanly after 30s duration');
+ g.deployAllyDrones(2);assert.equal(s.allyDrones.length,2);
+ g.resetGame();assert.equal(s.allyDrones.length,0);
+});
+test('Weapons auto-evolve every 3 defeated bosses (Stages 3, 6, 9, 12 -> Lv1..Lv4)',()=>{
+ fresh();const p=s.player;
+ assert.equal(p.weaponLevel,0);
+ const bossTiers=[1,2,3,4,5,10,6,7,15,11,9,8];
+ for(let idx=0;idx<bossTiers.length;idx++){
+  const t=bossTiers[idx];
+  if(t===11)g.startChainBoss({combat:true,campaign:true,skipEntrance:true});
+  else g.startTierBoss(t);
+  if(t===8){s.boss.tier8P3Complete=true;}
+  g.handleBossDefeated();
+  if(s.mode==='REWARD')g.applyRewardChoice('vitality');
+  const expectedLv=Math.min(4,Math.floor((idx+1)/3));
+  assert.equal(p.weaponLevel,expectedLv,`After ${idx+1} boss(es), weaponLevel is Lv${expectedLv}`);
+ }
+ assert.equal(p.weaponLevel,4);
 });
 test('Supply pickup uses swept contact, cannot be claimed twice, and respects pause/reset',()=>{
  fresh();const p=s.player;p.hp=1;p.prevX=p.x;p.prevY=p.y;
  const item=g.spawnSupply(p.x+150,p.y);item.vx=-1000;
  g.updateSupplies(0.3);assert.equal(p.hp,1);assert.equal(s.mode,'SUPPLY');assert.equal(s.supplies.length,0);
  const elapsed=s.tierWaveElapsed;g.updateGame(1);assert.equal(s.tierWaveElapsed,elapsed);
- g.applySupplyChoice('heal');assert.equal(p.hp,2);
- fixedDropRoll(0,()=>g.updateSupplies(0.3));assert.equal(p.hp,2);
+ g.applySupplyChoice('heal');assert.equal(p.hp,3);
+ fixedDropRoll(0,()=>g.updateSupplies(0.3));assert.equal(p.hp,3);
  const other=g.spawnSupply(100,p.y);s.mode='PAUSED';g.updateSupplies(5);assert.equal(other.x,100);
  g.resetGame();assert.equal(s.supplies.length,0);assert.equal(s.pendingSupplyUpgrades,0);assert.equal(s.pendingSupplyChoices,0);
 });
-test('Multiple upgrade crates queue and maxed players can continue without stage changes',()=>{
- fresh();const p=s.player;p.vitalityLevel=p.weaponLevel=p.mobilityLevel=p.skillLevel=4;
+test('Multiple supply crates queue cleanly and resume same combat without losing drones or advancing stages',()=>{
+ fresh();s.currentTier=3;g.startTierBoss(3);const boss=s.boss;boss.entering=false;const p=s.player;
  g.spawnSupply(p.x,p.y);g.spawnSupply(p.x,p.y);g.updateSupplies(0);
  assert.equal(s.mode,'SUPPLY');assert.equal(s.pendingSupplyChoices,1);
- g.applySupplyChoice('upgrade');assert.equal(s.mode,'REWARD');
- for(let i=1;i<=4;i++)assert.ok(nodes.get(`reward-card-${i}`).hidden);
- assert.equal(nodes.get('reward-continue').hidden,false);
- g.applyRewardChoice('continue');assert.equal(s.mode,'SUPPLY');assert.equal(s.pendingSupplyChoices,0);
- g.applySupplyChoice('upgrade');assert.equal(s.mode,'REWARD');assert.equal(s.pendingSupplyUpgrades,0);
- g.applyRewardChoice('continue');assert.equal(s.mode,'PLAYING');assert.equal(s.currentTier,1);
+ g.applySupplyChoice('drones');assert.equal(s.mode,'SUPPLY');assert.equal(s.pendingSupplyChoices,0);assert.equal(s.allyDrones.length,2);
+ g.applySupplyChoice('drones');assert.equal(s.mode,'PLAYING');assert.equal(s.allyDrones.length,4);assert.equal(s.boss,boss);assert.equal(s.currentTier,3);
+ g.renderGame();
 });
 test('New neon bullets, supply crate and single-rim half-size meteors ship with matching geometry',()=>{
  fresh();for(const color of ['Red','Orange','Yellow','Lime','Cyan','Blue','Violet','Pink'])for(const [shape,w,h] of [['Orb',5,5],['Needle',9,3]]){
@@ -3899,6 +3948,52 @@ test('THRUSTER_FLAME_SPECS covers all jetpack sprites with valid bounds and rend
  }
  fresh();g.startTierBoss(6);g.spawnWaveEnemy(6,{enemyIdx:4});g.renderGame();
  fresh();g.startRevealedFinalBoss();s.escorts[0].rotation=-Math.PI/2+0.18;g.renderGame();
+});
+
+test('Ordnance_V2 sheets exist with exact frame dimensions and upgrade Tier 06 suicide, wing missile, and explosion FX',()=>{
+ const specs=[
+  ['assets/effects/Ordnance_V2/Wing_Missile_Sheet.png',48,144],
+  ['assets/effects/Ordnance_V2/Missile_Explosion_Sheet.png',96,960],
+  ['assets/effects/Ordnance_V2/Suicide_Blast_Sheet.png',96,960],
+  ['assets/effects/Ordnance_V2/Ordnance_Reticle_Sheet.png',64,384]
+ ];
+ for(const [rel,w,h] of specs){
+  const buf=fs.readFileSync(fileURLToPath(new URL(`../${rel}`,import.meta.url)));
+  assert.equal(buf.readUInt32BE(16),w,`${rel} width is ${w}`);
+  assert.equal(buf.readUInt32BE(20),h,`${rel} height is ${h}`);
+ }
+
+ // Suicide enemy accumulates dive trail and detonates with kind SUICIDE
+ fresh();s.debugInvincible=true;
+ const e6=g.spawnWaveEnemy(6,{enemyIdx:4});e6.entering=false;e6.x=920;e6.y=240;
+ g.beginEnemySuicide(e6);
+ assert.equal(e6.specialState,'SUICIDE_APPROACH');
+ assert.ok(Array.isArray(e6.suicideTrail)&&e6.suicideStartDist>0);
+ tick(0.25);
+ assert.ok(e6.suicideTrail.length>=1,'Diving suicide unit accumulates smoke/ember trail');
+ g.renderGame();
+ e6.x=e6.targetX-6;e6.y=e6.targetY;
+ g.updateGame(1/60);
+ assert.ok(!s.enemies.includes(e6));
+ assert.ok(s.explosions.some(ex=>ex.kind==='SUICIDE'&&ex.radius===120),'Suicide impact creates SUICIDE explosion');
+ g.renderGame();
+
+ // Wing missile accumulates exhaust contrail, renders cleanly, and detonates with kind MISSILE
+ fresh();s.debugInvincible=true;
+ g.startTierBoss(6);const b6=s.boss;b6.entering=false;b6.x=b6.homeX;b6.missileStateTimer=99;
+ g.fireSingleTier6WingMissile(b6,0,{x:240,y:340});
+ const ms=s.missiles[0];
+ assert.ok(ms&&Array.isArray(ms.trail));
+ tick(0.18);
+ assert.ok(ms.trail.length>=1,'Flying wing missile accumulates exhaust contrail');
+ g.renderGame();
+ g.triggerTier6GlobalExplosionWave(b6);
+ g.renderGlobalBlastWave(s.globalBlastWaves[0]);
+ ms.flightRemaining=0;ms.fuse=0.01;
+ g.updateGame(0.02);
+ assert.ok(s.explosions.some(ex=>ex.kind==='MISSILE'),'Wing missile detonation creates MISSILE explosion');
+ assert.ok(s.telemetry.tier6MissilesSpawned>=1);
+ g.renderGame();
 });
 
 console.log(`\n${results.length} scenario checks passed.`);

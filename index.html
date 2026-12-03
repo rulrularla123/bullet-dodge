@@ -15,7 +15,7 @@
         <span class="badge">BUILD: <strong id="build-label">HP+0 / WP Lv0 / MOB+0</strong></span>
       </div>
       <div class="hud-center">
-        <span class="controls-hint">이동: WASD/방향키(Shift:정밀) · 자동사격 · 스킬: E/R/T · 보상선택: 1/2/3/4 또는 클릭 · 일시정지: ESC · 재시작: N · 검증도구: F2</span>
+        <span class="controls-hint">이동: WASD/방향키(Shift:정밀) · 자동사격 · 스킬: E/R/T · 보상선택: 1/2/3 또는 클릭 · 일시정지: ESC · 재시작: N · 검증도구: F2</span>
       </div>
       <div class="hud-right">
         <button id="btn-pause" type="button" title="일시정지 (ESC)">일시정지</button>
@@ -44,41 +44,34 @@
           </button>
         </div>
 
-        <!-- Even-Tier Boss Reward Selection Modal (Tier 02, 04, 06, 08) -->
+        <!-- Even-Tier Boss Reward Selection Modal (3 Upgrades: Infinite Vitality, Mobility Buff, Skill Upgrade; Weapon auto-evolves every 3 bosses) -->
         <div id="reward-screen" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reward-title">
           <div class="reward-modal">
             <div class="reward-header">
               <span id="reward-tier-badge" class="reward-badge">TIER 02 BOSS DEFEATED</span>
               <h2 id="reward-title">보스 격파 보상 선택</h2>
-              <p class="reward-desc">강화 항목 중 <strong>하나</strong>를 선택하세요 (클릭 또는 키보드 <strong>1 / 2 / 3 / 4</strong>)</p>
+              <p class="reward-desc">강화 항목 중 <strong>하나</strong>를 선택하세요 (클릭 또는 키보드 <strong>1 / 2 / 3</strong> · 무기는 보스 3회 격파마다 자동 진화)</p>
             </div>
             <div class="reward-cards">
               <button type="button" class="reward-card" data-reward="vitality" id="reward-card-1">
                 <div class="card-key">KEY [1]</div>
                 <div class="card-icon card-icon-hp">♥</div>
-                <h3 class="card-title">체력 강화</h3>
-                <p class="card-effect">최대 체력 <strong>+1</strong> 증가<br/>현재 체력 <strong>+1</strong> 회복</p>
-                <div class="card-stat" id="reward-stat-vitality">현재: 5/5 → 선택 후: 6/6</div>
+                <h3 class="card-title">체력 강화 (무한)</h3>
+                <p class="card-effect">최대 체력 <strong>+1</strong> 증가<br/>현재 체력 <strong>+1</strong> 회복 (무한 중첩)</p>
+                <div class="card-stat" id="reward-stat-vitality">현재: 5/5 → 선택 후: 6/6 (누적 +0 · 무한)</div>
               </button>
 
-              <button type="button" class="reward-card" data-reward="equipment" id="reward-card-2">
+              <button type="button" class="reward-card" data-reward="mobility" id="reward-card-2">
                 <div class="card-key">KEY [2]</div>
-                <div class="card-icon card-icon-wp">✦</div>
-                <h3 class="card-title">장비 강화</h3>
-                <p class="card-effect" id="reward-desc-equipment">무기 1단계 진화<br/>정면 2연발 평행 사격</p>
-                <div class="card-stat" id="reward-stat-equipment">무기 레벨: Lv0 → Lv1</div>
-              </button>
-
-              <button type="button" class="reward-card" data-reward="mobility" id="reward-card-3">
-                <div class="card-key">KEY [3]</div>
                 <div class="card-icon card-icon-mob">≫</div>
-                <h3 class="card-title">기동성 강화</h3>
+                <h3 class="card-title">기동성 버프</h3>
                 <p class="card-effect">기체 크기 <strong>×0.93</strong> 소형화<br/>이동·정밀 속도 <strong>×1.06</strong> 증가</p>
                 <div class="card-stat" id="reward-stat-mobility">배율: 3.00x → 2.79x / 속도: 100% → 106%</div>
               </button>
-              <button type="button" class="reward-card" data-reward="skills" id="reward-card-4">
-                <div class="card-key">KEY [4]</div><div class="card-icon card-icon-skill">E R T</div>
-                <h3 class="card-title">스킬 강화</h3>
+
+              <button type="button" class="reward-card" data-reward="skills" id="reward-card-3">
+                <div class="card-key">KEY [3]</div><div class="card-icon card-icon-skill">E R T</div>
+                <h3 class="card-title">스킬 업그레이드</h3>
                 <p class="card-effect" id="reward-desc-skills">레이저 · 회복 · 방어막 함께 강화</p>
                 <div class="card-stat" id="reward-stat-skills">스킬 +0 → +1</div>
               </button>
@@ -97,18 +90,18 @@
             <div class="reward-cards supply-cards">
               <button type="button" class="reward-card" data-supply="heal">
                 <div class="card-key">KEY [1]</div><div class="card-icon card-icon-hp">♥</div>
-                <h3 class="card-title">체력 회복</h3><p class="card-effect">현재 체력 <strong>+1</strong> 회복</p>
+                <h3 class="card-title">체력 2 회복</h3><p class="card-effect">현재 체력 <strong>+2</strong> 회복</p>
                 <div class="card-stat" id="supply-stat-heal"></div>
               </button>
               <button type="button" class="reward-card" data-supply="cooldown">
                 <div class="card-key">KEY [2]</div><div class="card-icon card-icon-skill">E R T</div>
-                <h3 class="card-title">스킬 쿨 감소</h3><p class="card-effect">세 스킬의 남은 쿨타임 <strong>−30초</strong></p>
+                <h3 class="card-title">스킬 쿨 70초 감소</h3><p class="card-effect">세 스킬의 남은 쿨타임 <strong>−70초</strong></p>
                 <div class="card-stat" id="supply-stat-cooldown"></div>
               </button>
-              <button type="button" class="reward-card" data-supply="upgrade">
+              <button type="button" class="reward-card" data-supply="drones">
                 <div class="card-key">KEY [3]</div><div class="card-icon card-icon-wp">✦</div>
-                <h3 class="card-title">강화 보상</h3><p class="card-effect">짝수 보스 보상과 같은<br/><strong>강화 선택창</strong> 열기</p>
-                <div class="card-stat">체력 · 장비 · 기동성 · 스킬 중 선택</div>
+                <h3 class="card-title">보조기 투입 2대</h3><p class="card-effect">무적 화력 지원 보조기 <strong>2대 투입</strong> (30초)<br/>최대 6대 누적 · 보스 체력 비례 강화</p>
+                <div class="card-stat" id="supply-stat-drones"></div>
               </button>
             </div>
           </div>
@@ -240,6 +233,7 @@
       </div>
       <div class="debug-row">
         <span class="debug-label">보상·강화:</span>
+        <button type="button" data-action="open-supply">보급품 선택창</button>
         <button type="button" data-action="open-reward">짝수보스 보상창</button>
         <button type="button" data-action="cycle-weapon" id="btn-cycle-weapon">장비 레벨: Lv0</button>
         <button type="button" data-action="cycle-skills" id="btn-cycle-skills">스킬 강화: +0</button>

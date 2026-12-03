@@ -38,7 +38,13 @@
     DASH_DAMAGE: 2,
     METEOR_DAMAGE: 2,
     METEOR_SCALE: 4.5, // Half the previous meteor scale of 9
-    SUPPLY_DROP_CHANCE: 0.05,
+    SUPPLY_DROP_CHANCE: 0.02,
+    SUPPLY_HEAL_AMOUNT: 2,
+    SUPPLY_COOLDOWN_REDUCTION: 70,
+    ALLY_DRONE_SPAWN_COUNT: 2,
+    ALLY_DRONE_MAX_COUNT: 6,
+    ALLY_DRONE_DURATION: 30,
+    WEAPON_AUTO_UPGRADE_EVERY: 3,
     ERROR_ENEMY_HP: 1200,
     ERROR_CORRUPTION_DURATION: 8,
     ERROR_NODE_RESPAWN_DELAY: 40,
@@ -553,6 +559,14 @@
     ]) {
       paths.add(`effects/Acid_Bio/${fxSheet}`);
     }
+    for (const ordSheet of [
+      'Wing_Missile_Sheet.png',
+      'Missile_Explosion_Sheet.png',
+      'Suicide_Blast_Sheet.png',
+      'Ordnance_Reticle_Sheet.png'
+    ]) {
+      paths.add(`effects/Ordnance_V2/${ordSheet}`);
+    }
 
     paths.add('effects/Electric_Laser/Electric_Laser_Blue_Spritesheet.png');
     paths.add('effects/Electric_Laser/Electric_Laser_Red_Spritesheet.png');
@@ -635,13 +649,15 @@
   }
 
   function getRewardLevels(p=state.player) {
-    return p ? {vitality:p.vitalityLevel,equipment:p.weaponLevel,mobility:p.mobilityLevel,skills:p.skillLevel} : {};
+    return p ? {vitality:p.vitalityLevel,mobility:p.mobilityLevel,skills:p.skillLevel} : {};
   }
 
   function canChooseReward(choice,p=state.player) {
-    const levels=getRewardLevels(p);
-    if(choice==='continue') return Object.values(levels).length===4 && Object.values(levels).every(level=>level>=4);
-    return Object.hasOwn(levels,choice) && levels[choice]<4;
+    if (!p) return false;
+    if (choice === 'vitality') return true;
+    if (choice === 'mobility') return p.mobilityLevel < 4;
+    if (choice === 'skills') return p.skillLevel < 4;
+    return false;
   }
 
   function upgradePlayerSkills(p) {
@@ -900,6 +916,8 @@
     acidExplosions: [],
     acidPools: [],
     acidGas: null,
+    allyDrones: [],
+    bossesDefeatedCount: 0,
     particles: [],
     floatingTexts: [],
 
@@ -932,7 +950,9 @@
       tier7AfterimagesSpawned: 0,
       tier7Phase2LasersFired: 0,
       tier8Phase2WavesFired: 0,
-      cameraShakesTriggered: 0
+      cameraShakesTriggered: 0,
+      autoWeaponUpgrades: 0,
+      allyDronesDeployed: 0
     }
   };
 
@@ -1077,6 +1097,8 @@
     state.pendingSupplyUpgrades = 0;
     state.pendingSupplyChoices = 0;
     state.supplyPickupCount = 0;
+    state.bossesDefeatedCount = 0;
+    state.allyDrones = [];
     state.errorFx = {age:0,remaining:0,cooldown:7};
     hideSupplyModal();
     state.supplies = [];
@@ -1120,6 +1142,8 @@
     state.telemetry.tier7Phase2LasersFired = 0;
     state.telemetry.tier8Phase2WavesFired = 0;
     state.telemetry.cameraShakesTriggered = 0;
+    state.telemetry.autoWeaponUpgrades = 0;
+    state.telemetry.allyDronesDeployed = 0;
 
     hideOverlay();
     hideRewardModal();
@@ -1147,8 +1171,6 @@
     const p = state.player;
     const badgeEl = document.getElementById('reward-tier-badge');
     const statVitEl = document.getElementById('reward-stat-vitality');
-    const descEqEl = document.getElementById('reward-desc-equipment');
-    const statEqEl = document.getElementById('reward-stat-equipment');
     const statMobEl = document.getElementById('reward-stat-mobility');
 
     if (badgeEl) {
@@ -1157,12 +1179,7 @@
     if (p && statVitEl) {
       const nextMax = p.maxHp + 1;
       const nextHp = p.hp + 1;
-      statVitEl.textContent = `현재: ${p.hp}/${p.maxHp} → 선택 후: ${nextHp}/${nextMax}`;
-    }
-    if (p && statEqEl && descEqEl) {
-      const nextLv = Math.min(4, p.weaponLevel + 1);
-      descEqEl.innerHTML = `무기 1단계 진화<br/><strong>${WEAPON_LEVEL_DESCS[nextLv]}</strong>`;
-      statEqEl.textContent = `무기 레벨: Lv${p.weaponLevel} → Lv${nextLv}`;
+      statVitEl.textContent = `현재: ${p.hp}/${p.maxHp} → 선택 후: ${nextHp}/${nextMax} (누적 +${p.vitalityLevel} · 무한)`;
     }
     if (p && statMobEl) {
       const curScale = (CONFIG.SHIP_SCALE * Math.max(0.74, Math.pow(0.93, p.mobilityLevel))).toFixed(2);
@@ -1178,12 +1195,12 @@
       if(description) description.innerHTML=`세 스킬 함께 강화<br/>레이저 <strong>${Math.round(current.laserTotal)} → ${Math.round(next.laserTotal)}</strong> / 쿨 ${next.laserCooldown}초<br/>회복 <strong>${next.healAmount} HP</strong> / 쿨 ${next.healCooldown}초<br/>방어막 <strong>${next.shieldDuration}초</strong> / 쿨 ${next.shieldCooldown}초`;
       const stat=document.getElementById('reward-stat-skills');
       if(stat) stat.textContent=`스킬 +${p.skillLevel} → +${Math.min(4,p.skillLevel+1)}`;
-      for(const [choice,id] of [['vitality',1],['equipment',2],['mobility',3],['skills',4]]) {
+      for(const [choice,id] of [['vitality',1],['mobility',2],['skills',3]]) {
         const card=document.getElementById(`reward-card-${id}`);
         if(card) {card.hidden=!canChooseReward(choice,p);card.disabled=card.hidden;}
       }
       const nextButton=document.getElementById('reward-continue');
-      if(nextButton) {nextButton.hidden=!canChooseReward('continue',p);nextButton.disabled=nextButton.hidden;}
+      if(nextButton) {nextButton.hidden=true;nextButton.disabled=true;}
     }
     document.getElementById('reward-screen')?.classList.remove('hidden');
     updateHudBadges();
@@ -1208,19 +1225,10 @@
         p.maxHp += 1;
         p.hp = Math.min(p.maxHp, p.hp + 1);
         state.floatingTexts.push({
-          text: `체력 강화! HP ${p.hp}/${p.maxHp}`,
+          text: `체력 강화 +${p.vitalityLevel}! HP ${p.hp}/${p.maxHp}`,
           x: p.x,
           y: p.y - 36,
           color: '#ff6b86',
-          timer: 2.0
-        });
-      } else if (choiceType === 'equipment') {
-        p.weaponLevel = Math.min(4, p.weaponLevel + 1);
-        state.floatingTexts.push({
-          text: `장비 진화! WEAPON Lv${p.weaponLevel}`,
-          x: p.x,
-          y: p.y - 36,
-          color: '#50e5ff',
           timer: 2.0
         });
       } else if (choiceType === 'skills') {
@@ -1394,6 +1402,9 @@
     state.score += 100 * e.tier + 25 * e.enemyIdx;
     e.specialState = 'SUICIDE_APPROACH';
     e.specialTimer = 0;
+    e.suicideAge = 0;
+    e.suicideTrail = [];
+    e.suicideTrailAccum = 0;
     e.entering = false;
     e.exemptFromRightThird = true;
     e.blastRadius = CONFIG.TIER6_SUICIDE_RADII[e.enemyIdx - 1];
@@ -1402,6 +1413,8 @@
     const offset = 12 + Math.random() * 24;
     e.targetX = Math.max(35, Math.min(CONFIG.CANVAS_WIDTH - 35, (p?.x || 200) + Math.cos(angle) * offset));
     e.targetY = Math.max(70, Math.min(CONFIG.CANVAS_HEIGHT - 35, (p?.y || 362) + Math.sin(angle) * offset));
+    e.suicideStartDist = Math.max(1, Math.hypot(e.targetX - e.x, e.targetY - e.y));
+    e.specialAngle = Math.atan2(e.targetY - e.y, e.targetX - e.x);
   }
 
   function removeEnemy(e) {
@@ -1411,16 +1424,64 @@
     if (index !== -1) state.enemies.splice(index, 1);
   }
 
+  function stepOrdnanceTrail(trail, dt) {
+    if (!trail || !trail.length) return;
+    for (let i = trail.length - 1; i >= 0; i--) {
+      const pt = trail[i];
+      pt.age += dt;
+      if (pt.age >= pt.maxAge) {
+        trail.splice(i, 1);
+        continue;
+      }
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= Math.max(0, 1 - 2.6 * dt);
+      pt.vy *= Math.max(0, 1 - 2.6 * dt);
+    }
+  }
+
+  function pushOrdnanceTrailPuff(trail, x, y, moveAngle, speedScale = 1, maxPuffs = 16) {
+    if (!trail) return;
+    const backAng = moveAngle + Math.PI + (Math.random() - 0.5) * 0.55;
+    const spd = (32 + Math.random() * 58) * speedScale;
+    trail.push({
+      x: x + (Math.random() - 0.5) * 6,
+      y: y + (Math.random() - 0.5) * 6,
+      vx: Math.cos(backAng) * spd,
+      vy: Math.sin(backAng) * spd - 6,
+      size: 6 + Math.random() * 6,
+      age: 0,
+      maxAge: 0.28 + Math.random() * 0.16,
+      spark: Math.random() < 0.45
+    });
+    if (trail.length > maxPuffs) trail.shift();
+  }
+
   function updateEnemySpecial(e, dt) {
     const s = e.specialState;
     if (s === 'NORMAL') return false;
     const previousX = e.x, previousY = e.y;
     e.specialTimer -= dt;
     if (s === 'SUICIDE_APPROACH') {
+      e.suicideAge = (e.suicideAge || 0) + dt;
       e.specialAngle = Math.atan2(e.targetY - e.y, e.targetX - e.x);
+      if (!e.suicideTrail) e.suicideTrail = [];
+      stepOrdnanceTrail(e.suicideTrail, dt);
+      e.suicideTrailAccum = (e.suicideTrailAccum || 0) + dt;
+      if (e.suicideTrailAccum >= 0.024) {
+        e.suicideTrailAccum %= 0.024;
+        pushOrdnanceTrailPuff(
+          e.suicideTrail,
+          e.x - Math.cos(e.specialAngle) * 14,
+          e.y - Math.sin(e.specialAngle) * 14,
+          e.specialAngle,
+          1.15,
+          16
+        );
+      }
       if (moveEnemyToward(e, e.targetX, e.targetY, 480, dt)) {
         // The approach is the warning period; arrival detonates immediately.
-        detonateMissile({ x: e.x, y: e.y, blastRadius: e.blastRadius, damageDealt: false });
+        detonateMissile({ x: e.x, y: e.y, blastRadius: e.blastRadius, damageDealt: false, isSuicide: true });
         removeEnemy(e);
       }
     } else if (s === 'FLYBY_WARN' || s === 'DASH_WARN') {
@@ -2656,6 +2717,7 @@
       angle: Math.atan2(opts.vy, opts.vx),
       damage: opts.damage,
       piercing: opts.piercing === true,
+      isAllyShot: opts.isAllyShot === true,
       hitTargets: opts.piercing ? new Set() : null
     };
     if(state.player?.corruptionRemaining>0)infectPlayerBullet(bullet);
@@ -3718,11 +3780,15 @@
       arrived: false,
       fuse: totalFuse,
       maxFuse: totalFuse,
+      age: 0,
+      trail: [],
+      trailAccum: 0,
       radius: 10,
       blastRadius: CONFIG.TIER6_BOSS_BLAST_RADIUS,
       damageDealt: false
     });
 
+    spawnExplosion(m.x, m.y, '#ffae3d', 8);
     state.telemetry.tier6MissilesSpawned += 1;
   }
 
@@ -3730,16 +3796,20 @@
     if (m.detonated) return;
     m.detonated = true;
 
+    const kind = m.isSuicide ? 'SUICIDE' : 'MISSILE';
     // Visual explosion effect (does NOT deal per-frame damage!)
     state.explosions.push({
       glitch: isErrorAttackContext(),
+      kind,
       x: m.x,
       y: m.y,
       radius: m.blastRadius,
-      timer: 0.35,
-      maxTimer: 0.35
+      timer: 0.48,
+      maxTimer: 0.48,
+      rot: (Math.random() - 0.5) * 0.65,
+      flip: Math.random() < 0.5 ? -1 : 1
     });
-    spawnExplosion(m.x, m.y, '#ff9b3d', 20);
+    spawnExplosion(m.x, m.y, m.isSuicide ? '#ff4d6d' : '#ff9b3d', m.isSuicide ? 26 : 22);
 
     // Single instantaneous damage check (2 damage) if direct impact didn't already apply it
     if (!m.damageDealt && state.player) {
@@ -4251,13 +4321,16 @@
 
     for (const b of wave.blasts) {
       state.explosions.push({
+        kind: 'MISSILE',
         x: b.x,
         y: b.y,
         radius: b.radius,
-        timer: 0.36,
-        maxTimer: 0.36
+        timer: 0.50,
+        maxTimer: 0.50,
+        rot: (Math.random() - 0.5) * 0.85,
+        flip: Math.random() < 0.5 ? -1 : 1
       });
-      spawnExplosion(b.x, b.y, '#ff9b3d', 8);
+      spawnExplosion(b.x, b.y, '#ff9b3d', 10);
     }
 
     // Apply instantaneous 2 damage at most once even if multiple blast circles overlap the player
@@ -14330,6 +14403,7 @@
         p.fireCooldown-=dt;
         if(p.fireCooldown<=0) firePlayerWeapon(p);
       }
+      updateAllyDrones(dt);
     }
 
     // 3. Wave Timer & Phase Progression
@@ -14612,12 +14686,27 @@
       const ms = state.missiles[i];
       ms.prevX = ms.x;
       ms.prevY = ms.y;
+      ms.age = (ms.age || 0) + dt;
+      if (!ms.trail) ms.trail = [];
+      stepOrdnanceTrail(ms.trail, dt);
 
       if (!ms.arrived) {
         const moveDt = Math.min(dt, ms.flightRemaining);
         ms.x += ms.vx * moveDt;
         ms.y += ms.vy * moveDt;
         ms.flightRemaining -= dt;
+        ms.trailAccum = (ms.trailAccum || 0) + dt;
+        if (ms.trailAccum >= 0.018) {
+          ms.trailAccum %= 0.018;
+          pushOrdnanceTrailPuff(
+            ms.trail,
+            ms.x - Math.cos(ms.angle) * 18,
+            ms.y - Math.sin(ms.angle) * 18,
+            ms.angle,
+            1.0,
+            16
+          );
+        }
         if (ms.flightRemaining <= 0) {
           ms.x = ms.targetX;
           ms.y = ms.targetY;
@@ -15940,6 +16029,23 @@
     }
     boss.defeatedHandled = true;
 
+    // Auto weapon upgrade every 3 defeated stage bosses (Stages 3 -> Lv1, 6 -> Lv2, 9 -> Lv3, 12 -> Lv4)
+    if (boss.kind === 'TIER_BOSS' || (boss.kind === 'CHAIN_BOSS' && boss.campaign)) {
+      state.bossesDefeatedCount += 1;
+      if (state.bossesDefeatedCount % CONFIG.WEAPON_AUTO_UPGRADE_EVERY === 0 &&
+          state.player && state.player.weaponLevel < 4) {
+        state.player.weaponLevel = Math.min(4, state.player.weaponLevel + 1);
+        state.telemetry.autoWeaponUpgrades = (state.telemetry.autoWeaponUpgrades || 0) + 1;
+        state.floatingTexts.push({
+          text: `무기 자동 진화! WEAPON Lv${state.player.weaponLevel} (${WEAPON_LEVEL_DESCS[state.player.weaponLevel]})`,
+          x: state.player.x,
+          y: Math.max(85, state.player.y - 58),
+          color: '#50e5ff',
+          timer: 2.6
+        });
+      }
+    }
+
     // Fleet Boss (tier 8), Error Boss (tier 12), Singularity Boss (tier 13), and Chronos Boss (tier 14) heal 2 HP; other bosses heal 1 HP.
     if (state.player && state.player.hp > 0) {
       const p = state.player;
@@ -16010,16 +16116,224 @@
     if(Math.random()<chance)spawnSupply(enemy.x,enemy.y);
   }
 
+  const ALLY_DRONE_SLOTS = [
+    { ox: -16, oy: -56 },
+    { ox: -16, oy: 56 },
+    { ox: -44, oy: -90 },
+    { ox: -44, oy: 90 },
+    { ox: 14, oy: -84 },
+    { ox: 14, oy: 84 }
+  ];
+
+  function getCurrentStageReferenceBossHp() {
+    if (state.boss && state.boss.maxHp > 0) {
+      return Math.max(state.boss.maxHp, state.boss.hp || 0);
+    }
+    const t = state.currentTier || 1;
+    if (state.phase === 'FINAL_REVEALED') return BOSS_HP_TABLE[10];
+    if (state.phase === 'FINAL_SHADOW') return BOSS_HP_TABLE[9];
+    if (t === 11) return 12000;
+    if (t === 10) return 2300;
+    if (t === 9) return 9500;
+    return BOSS_HP_TABLE[t] || (600 + t * 500);
+  }
+
+  function getAllyDroneCombatStats() {
+    const refBossHp = getCurrentStageReferenceBossHp();
+    const stageRank = state.phase === 'FINAL_REVEALED'
+      ? 17
+      : (state.phase === 'FINAL_SHADOW' ? 16 : Math.max(1, getStageNumber(state.currentTier)));
+
+    let mk = 1, label = 'Mk.I', shots = 1, bulletColor = 'Cyan', tint = '#50e5ff';
+    if (refBossHp >= 11000) {
+      mk = 4; label = 'Mk.IV'; shots = 3; bulletColor = 'Yellow'; tint = '#ffe366';
+    } else if (refBossHp >= 6500) {
+      mk = 3; label = 'Mk.III'; shots = 2; bulletColor = 'Violet'; tint = '#c792ff';
+    } else if (refBossHp >= 2000) {
+      mk = 2; label = 'Mk.II'; shots = 2; bulletColor = 'Cyan'; tint = '#62f2ff';
+    }
+
+    const fireInterval = Number(Math.max(0.14, 0.28 - (stageRank - 1) * 0.008).toFixed(3));
+    const perDroneDps = Math.max(18, Math.round(refBossHp * 0.011));
+    const damagePerShot = Number(((perDroneDps * fireInterval) / shots).toFixed(1));
+    return { refBossHp, stageRank, mk, label, shots, fireInterval, perDroneDps, damagePerShot, bulletColor, tint };
+  }
+
+  function deployAllyDrones(count = CONFIG.ALLY_DRONE_SPAWN_COUNT) {
+    const p = state.player;
+    if (!p) return { added: 0, total: 0 };
+    const stats = getAllyDroneCombatStats();
+    const duration = CONFIG.ALLY_DRONE_DURATION;
+
+    for (const d of state.allyDrones) {
+      d.remaining = duration;
+      d.maxDuration = duration;
+      d.buffFlashTimer = 0.55;
+      d.lastSyncedBossHp = stats.refBossHp;
+    }
+
+    const usedSlots = new Set(state.allyDrones.map(d => d.slot));
+    let added = 0;
+    for (let sIdx = 0; sIdx < ALLY_DRONE_SLOTS.length && added < count; sIdx++) {
+      if (state.allyDrones.length >= CONFIG.ALLY_DRONE_MAX_COUNT) break;
+      if (usedSlots.has(sIdx)) continue;
+      usedSlots.add(sIdx);
+      const sl = ALLY_DRONE_SLOTS[sIdx];
+      state.allyDrones.push({
+        id: `ally_${Math.random().toString(36).slice(2, 7)}`,
+        slot: sIdx,
+        offsetX: sl.ox,
+        offsetY: sl.oy,
+        x: p.x,
+        y: p.y,
+        age: 0,
+        remaining: duration,
+        maxDuration: duration,
+        fireCooldown: 0.06 * added,
+        lastSyncedBossHp: stats.refBossHp,
+        buffFlashTimer: 0.65
+      });
+      added++;
+    }
+
+    if (added > 0) {
+      spawnExplosion(p.x, p.y, stats.tint, 10);
+      state.telemetry.allyDronesDeployed += added;
+    }
+    return { added, total: state.allyDrones.length, stats };
+  }
+
+  function updateAllyDrones(dt) {
+    const p = state.player;
+    if (!p || p.hp <= 0 || state.allyDrones.length === 0) return;
+    const stats = getAllyDroneCombatStats();
+
+    // Pick nearest live enemy/boss target ahead of player for light aim assist
+    let aimTarget = null;
+    if (state.boss && state.boss.hp > 0 && !state.boss.dyingTimer && !state.boss.entering &&
+        !(state.boss.tier === 8 && state.boss.phase2Active) && !(state.boss.tier === 7 && state.boss.phase2Triggered)) {
+      aimTarget = { x: state.boss.x, y: state.boss.y };
+    } else if (state.enemies.length > 0) {
+      let bestDist = Infinity;
+      for (const e of state.enemies) {
+        if (e.hp <= 0 || e.retreating || e.specialState === 'FLYBY_WARN') continue;
+        const d = Math.hypot(e.x - p.x, e.y - p.y);
+        if (d < bestDist) { bestDist = d; aimTarget = { x: e.x, y: e.y }; }
+      }
+    }
+
+    for (let i = state.allyDrones.length - 1; i >= 0; i--) {
+      const d = state.allyDrones[i];
+      d.age += dt;
+      d.remaining -= dt;
+      d.buffFlashTimer = Math.max(0, (d.buffFlashTimer || 0) - dt);
+      if (d.remaining <= 0) {
+        spawnExplosion(d.x, d.y, stats.tint, 6);
+        state.allyDrones.splice(i, 1);
+        continue;
+      }
+
+      if (stats.refBossHp > (d.lastSyncedBossHp || 0)) {
+        d.lastSyncedBossHp = stats.refBossHp;
+        d.buffFlashTimer = 0.70;
+      }
+
+      const tx = Math.max(24, Math.min(CONFIG.CANVAS_WIDTH - 48, p.x + d.offsetX));
+      const ty = Math.max(46, Math.min(CONFIG.CANVAS_HEIGHT - 22, p.y + d.offsetY + Math.sin(d.age * 4.5 + d.slot * 1.35) * 5));
+      const lerp = Math.min(1, dt * 14);
+      d.x += (tx - d.x) * lerp;
+      d.y += (ty - d.y) * lerp;
+
+      d.fireCooldown -= dt;
+      if (d.fireCooldown <= 0) {
+        d.fireCooldown += stats.fireInterval;
+        let baseAng = 0;
+        if (aimTarget && aimTarget.x > d.x + 12) {
+          const raw = Math.atan2(aimTarget.y - d.y, aimTarget.x - d.x);
+          baseAng = Math.max(-0.22, Math.min(0.22, raw));
+        }
+        const spread = stats.shots === 1 ? [0] : (stats.shots === 2 ? [-0.045, 0.045] : [-0.08, 0, 0.08]);
+        for (const da of spread) {
+          const ang = baseAng + da;
+          spawnPlayerBullet({
+            path: `bullets/Colors/${stats.bulletColor}/Needle.png`,
+            shape: 'Needle',
+            size: [9, 3],
+            scale: 2.2,
+            radius: 4.5,
+            x: d.x + 16,
+            y: d.y,
+            vx: Math.cos(ang) * 820,
+            vy: Math.sin(ang) * 820,
+            angle: ang,
+            damage: stats.damagePerShot,
+            isAllyShot: true
+          });
+        }
+      }
+    }
+  }
+
+  function renderAllyDrones() {
+    if (!state.allyDrones || state.allyDrones.length === 0) return;
+    const stats = getAllyDroneCombatStats();
+    const spec = SPRITE_SPECS['player/주인공.png'];
+
+    for (const d of state.allyDrones) {
+      const lowBlink = d.remaining <= 4.0 && Math.floor(d.age * 14) % 2 === 0;
+      const buffing = d.buffFlashTimer > 0;
+      ctx.save();
+      if (lowBlink) ctx.globalAlpha = 0.55;
+
+      // Tactical wingman glow halo (turns gold/bright when buffed for a stronger boss wave)
+      const haloR = buffing ? 26 : 19;
+      ctx.strokeStyle = buffing ? '#ffe366' : stats.tint;
+      ctx.lineWidth = buffing ? 2.2 : 1.3;
+      ctx.globalAlpha *= buffing ? 0.85 : 0.42;
+      ctx.beginPath();
+      ctx.arc(Math.round(d.x), Math.round(d.y), haloR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      drawRotatedSprite('player/주인공.png', d.x, d.y, spec.size, 1.65, Math.PI / 2, buffing && Math.floor(d.age * 18) % 2 === 0, null, d.slot * 0.9);
+
+      // Compact timer gauge beneath drone
+      const frac = Math.max(0, Math.min(1, d.remaining / Math.max(1, d.maxDuration || CONFIG.ALLY_DRONE_DURATION)));
+      ctx.save();
+      ctx.fillStyle = 'rgba(8, 16, 32, 0.82)';
+      ctx.fillRect(Math.round(d.x - 10), Math.round(d.y + 18), 20, 4);
+      ctx.fillStyle = buffing ? '#ffe366' : stats.tint;
+      ctx.fillRect(Math.round(d.x - 9), Math.round(d.y + 19), Math.round(18 * frac), 2);
+      ctx.restore();
+    }
+
+    // Compact squadron status pill neatly beneath the skill bar (never overlapping hearts or Electric banner)
+    const maxRem = Math.ceil(Math.max(...state.allyDrones.map(d => d.remaining)));
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 18, 38, 0.86)';
+    ctx.strokeStyle = stats.tint;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(120, 62, 188, 22);
+    ctx.strokeRect(120, 62, 188, 22);
+    ctx.fillStyle = stats.tint;
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(`보조기 ×${state.allyDrones.length} · ${stats.label} · ${maxRem}s`, 128, 77);
+    ctx.restore();
+  }
+
   function grantSupplyReward(type) {
-    const p=state.player;if(!p || p.hp<=0 || !['heal','cooldown','upgrade'].includes(type))return;
+    const p=state.player;if(!p || p.hp<=0 || !['heal','cooldown','drones'].includes(type))return;
     let message;
     if(type==='heal') {
-      const healed=Math.min(1,p.maxHp-p.hp);p.hp+=healed;
-      message=healed?'+1 HP':'HP 최대';
+      const healed=Math.min(CONFIG.SUPPLY_HEAL_AMOUNT,p.maxHp-p.hp);p.hp+=healed;
+      message=healed?`+${healed} HP`:'HP 최대';
     } else if(type==='cooldown') {
-      for(const skill of Object.values(p.skills))skill.cooldown=Math.max(0,skill.cooldown-30);
-      message='스킬 쿨 -30초';
-    } else {state.pendingSupplyUpgrades++;message='강화 선택';}
+      for(const skill of Object.values(p.skills))skill.cooldown=Math.max(0,skill.cooldown-CONFIG.SUPPLY_COOLDOWN_REDUCTION);
+      message=`스킬 쿨 -${CONFIG.SUPPLY_COOLDOWN_REDUCTION}초`;
+    } else {
+      const res=deployAllyDrones(CONFIG.ALLY_DRONE_SPAWN_COUNT);
+      message=res.added>0?`보조기 +${res.added} (총 ${res.total}대 · ${res.stats.label})`:`보조기 최대(${res.total}대) 갱신`;
+    }
     state.floatingTexts.push({text:'보급품 · '+message,x:p.x,y:p.y-55,color:'#ffe97e',timer:2.5});
     updatePlayerSkillUI();return type;
   }
@@ -16034,16 +16348,23 @@
     state.mode='SUPPLY';
     const p=state.player;
     const hp=document.getElementById('supply-stat-heal');
-    if(hp)hp.textContent=`현재: ${p.hp}/${p.maxHp} → ${Math.min(p.maxHp,p.hp+1)}/${p.maxHp}`;
+    if(hp)hp.textContent=`현재: ${p.hp}/${p.maxHp} → ${Math.min(p.maxHp,p.hp+CONFIG.SUPPLY_HEAL_AMOUNT)}/${p.maxHp}`;
     const cooldown=document.getElementById('supply-stat-cooldown');
-    if(cooldown)cooldown.textContent=Object.entries(p.skills).map(([id,skill])=>`${{laser:'E',heal:'R',shield:'T'}[id]} ${Math.ceil(skill.cooldown)} → ${Math.ceil(Math.max(0,skill.cooldown-30))}초`).join(' / ');
+    if(cooldown)cooldown.textContent=Object.entries(p.skills).map(([id,skill])=>`${{laser:'E',heal:'R',shield:'T'}[id]} ${Math.ceil(skill.cooldown)} → ${Math.ceil(Math.max(0,skill.cooldown-CONFIG.SUPPLY_COOLDOWN_REDUCTION))}초`).join(' / ');
+    const drones=document.getElementById('supply-stat-drones');
+    if(drones) {
+      const st=getAllyDroneCombatStats();
+      const cur=state.allyDrones.length;
+      const nxt=Math.min(CONFIG.ALLY_DRONE_MAX_COUNT,cur+CONFIG.ALLY_DRONE_SPAWN_COUNT);
+      drones.textContent=`편대: ${cur}대 → ${nxt}대 (${st.label} · 대당 DPS ${st.perDroneDps})`;
+    }
     keys.clear();
     document.getElementById('supply-screen')?.classList.remove('hidden');
     updateHudBadges();updatePlayerSkillUI();
   }
 
   function applySupplyChoice(type) {
-    if(state.mode!=='SUPPLY'||!['heal','cooldown','upgrade'].includes(type))return;
+    if(state.mode!=='SUPPLY'||!['heal','cooldown','drones'].includes(type))return;
     grantSupplyReward(type);
     hideSupplyModal();state.mode='PLAYING';
     openPendingSupplyUpgrade();openPendingSupplyChoice();
@@ -16911,19 +17232,69 @@
       drawRotatedSprite(pb.path, pb.x, pb.y, pb.size, pb.scale, rot, false);ctx.restore();
     }
 
-    // 8. Render Regular Enemies (with pre-fire muzzle telegraph)
+    // 8. Render Regular Enemies (with pre-fire muzzle telegraph & diving kamikaze overload FX)
     for (const e of state.enemies) {
       renderEnemySpecialWarning(e);
       if (e.specialState === 'FLYBY_WARN') continue;
+      const isSuicideDive = e.specialState === 'SUICIDE_APPROACH';
+      if (isSuicideDive && e.suicideTrail?.length) {
+        renderOrdnanceSmokeTrail(e.suicideTrail, 'SUICIDE');
+      }
       const movingSpecial = ['FLYBY', 'DASH', 'SUICIDE_APPROACH'].includes(e.specialState);
       const rotation = e.miniRailgun ? (e.rotation ?? -Math.PI / 2) : (movingSpecial ? e.specialAngle + Math.PI / 2 : (e.rotation ?? -Math.PI / 2));
-      if(e.glitch)renderErrorSpriteFringe(e.path,e.x,e.y,e.spec.size,e.scale,rotation,true);
-      const enemyFlash = e.hitFlash > 0 || (e.specialState === 'SUICIDE_ARM' && Math.floor(e.specialTimer * 16) % 2 === 0);
+      const suicideAge = e.suicideAge || 0;
+      const suicideProg = isSuicideDive
+        ? Math.max(0, Math.min(1, 1 - Math.hypot(e.targetX - e.x, e.targetY - e.y) / Math.max(1, e.suicideStartDist || 320)))
+        : 0;
+      const drawX = isSuicideDive ? e.x + Math.sin(suicideAge * 68) * (1.1 + suicideProg * 2.3) : e.x;
+      const drawY = isSuicideDive ? e.y + Math.cos(suicideAge * 57) * (1.1 + suicideProg * 2.3) : e.y;
+
+      if (isSuicideDive) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const auraR = 26 + suicideProg * 18 + Math.sin(suicideAge * 26) * 4;
+        const auraAlpha = (0.34 + suicideProg * 0.34).toFixed(2);
+        const auraGrad = makeSafeRadialGradient(
+          Math.round(drawX), Math.round(drawY), 2,
+          Math.round(drawX), Math.round(drawY), auraR,
+          [[0, `rgba(255, 240, 200, ${auraAlpha})`], [0.45, `rgba(255, 58, 92, ${auraAlpha})`], [1, 'rgba(180, 14, 46, 0)']]
+        );
+        if (auraGrad) {
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(Math.round(drawX), Math.round(drawY), auraR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if(e.glitch)renderErrorSpriteFringe(e.path,drawX,drawY,e.spec.size,e.scale,rotation,true);
+      const suicideStrobe = isSuicideDive && Math.floor(suicideAge * (11 + suicideProg * 22)) % 2 === 0;
+      const enemyFlash = e.hitFlash > 0 || suicideStrobe || (e.specialState === 'SUICIDE_ARM' && Math.floor(e.specialTimer * 16) % 2 === 0);
       if (e.tier === 14) {
         renderChronosClockworkShip(e, rotation, enemyFlash);
       } else {
-        drawRotatedSprite(e.path, e.x, e.y, e.spec.size, e.scale, rotation, enemyFlash, null, e.phaseOffset || 0);
+        drawRotatedSprite(e.path, drawX, drawY, e.spec.size, e.scale, rotation, enemyFlash, null, e.phaseOffset || 0);
       }
+
+      if (isSuicideDive) {
+        // Volatile electrical/reactor discharge spikes flickering off the kamikaze hull
+        ctx.save();
+        ctx.strokeStyle = suicideStrobe ? '#fff4d6' : '#ff4d6d';
+        ctx.lineWidth = 1.6;
+        const stepPhase = Math.floor(suicideAge * 18);
+        for (let sp = 0; sp < 4; sp++) {
+          const sa = (sp * Math.PI) / 2 + stepPhase * 0.85;
+          const r1 = 10 + ((stepPhase + sp) % 3) * 3;
+          const r2 = r1 + 9 + suicideProg * 8;
+          ctx.beginPath();
+          ctx.moveTo(Math.round(drawX + Math.cos(sa) * r1), Math.round(drawY + Math.sin(sa) * r1));
+          ctx.lineTo(Math.round(drawX + Math.cos(sa + 0.14) * r2), Math.round(drawY + Math.sin(sa + 0.14) * r2));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       if (e.miniRailgun) renderEnemyMiniRailgun(e);
       if (e.tier === 13) renderTier13MinionAttackFx(e);
       if (e.tier === 14) renderTier14MinionAttackFx(e);
@@ -16932,7 +17303,7 @@
         ctx.save(); ctx.fillStyle='#ffe366'; ctx.font='bold 12px monospace'; ctx.textAlign='center';
         ctx.fillText('Lv1',Math.round(e.x),Math.round(e.y-32)); ctx.restore();
       }
-      if (!e.entering && !e.retreating && !e.isTier8Phase2Raider && e.tier !== 13 && e.tier !== 14 && e.fireCooldown < 0.32) {
+      if (!e.entering && !e.retreating && !isSuicideDive && !e.isTier8Phase2Raider && e.tier !== 13 && e.tier !== 14 && e.fireCooldown < 0.32) {
         const muzzles = getRotatedEntityMuzzles(e.x, e.y, e.spec, e.scale, rotation);
         ctx.save();
         ctx.fillStyle = '#ffe366';
@@ -17041,19 +17412,35 @@
         ctx.fillText('SHIELD',Math.round(b.x),Math.round(bounds.top-14));ctx.restore();
       }
 
-      // Tier 06 Wing Missile Load / Fire / Recharge visual cue on all 4 wing attachments
+      // Tier 06 Wing Missile Load / Fire / Recharge visual cue on all 4 wing hardpoints
       if (b.kind === 'TIER_BOSS' && b.tier === 6 && !b.entering) {
         const wingMuzzles = getWorldMuzzles(b.x, b.y, b.spec, false, b.scale);
+        const blinkHot = Math.floor(b.age * 16) % 2 === 0;
         ctx.save();
         for (let i = 0; i < 4; i++) {
           const wm = wingMuzzles[i];
           if (!wm) continue;
+          const mx = Math.round(wm.x);
+          const my = Math.round(wm.y);
           if (b.missileState === 'LOAD' || b.missileState === 'FIRE') {
-            ctx.fillStyle = Math.floor(b.age * 16) % 2 === 0 ? '#ffe366' : '#ff7e00';
-            ctx.fillRect(wm.x - 5, wm.y - 5, 10, 10);
+            ctx.fillStyle = blinkHot ? 'rgba(255, 224, 102, 0.34)' : 'rgba(255, 96, 28, 0.28)';
+            ctx.beginPath();
+            ctx.arc(mx, my, 10, 0, Math.PI * 2);
+            ctx.fill();
+            // Miniature dark-outlined pixel warhead primed in hardpoint bay
+            ctx.fillStyle = '#15121d';
+            ctx.fillRect(mx - 8, my - 4, 15, 8);
+            ctx.fillStyle = '#b5c1d6';
+            ctx.fillRect(mx - 2, my - 3, 7, 6);
+            ctx.fillStyle = '#ffd633';
+            ctx.fillRect(mx - 4, my - 3, 2, 6);
+            ctx.fillStyle = blinkHot ? '#fff2b2' : '#ff2a3c';
+            ctx.fillRect(mx - 7, my - 2, 3, 4);
           } else if (b.missileState === 'RECHARGE') {
-            ctx.fillStyle = 'rgba(120, 140, 170, 0.55)';
-            ctx.fillRect(wm.x - 3, wm.y - 3, 6, 6);
+            ctx.fillStyle = 'rgba(34, 44, 68, 0.72)';
+            ctx.fillRect(mx - 6, my - 3, 12, 6);
+            ctx.fillStyle = 'rgba(130, 165, 210, 0.65)';
+            ctx.fillRect(mx - 4, my - 1, 8, 2);
           }
         }
         ctx.restore();
@@ -17092,88 +17479,67 @@
       const cx = Math.round(msRound(ex.x));
       const cy = Math.round(msRound(ex.y));
       const r = Math.max(8, ex.radius || 32);
-      const seed = (ex.x || 0) * 0.073 + (ex.y || 0) * 0.119;
+      const isSuicide = ex.kind === 'SUICIDE';
 
       ctx.save();
-      // 1. Expanding outer shockwave ring racing outward ahead of fireball
-      const ringR = r * (0.55 + u * 0.72);
-      ctx.strokeStyle = ex.glitch
-        ? `rgba(0, 238, 255, ${(ratio * 0.78).toFixed(2)})`
-        : `rgba(255, 224, 128, ${(ratio * 0.65).toFixed(2)})`;
-      ctx.lineWidth = Math.max(1.2, 4.6 * ratio * ratio);
-      ctx.beginPath();
-      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 2. Asymmetrical billowing outer crimson/smoke fireball clusters
-      const clusterCount = 8;
-      for (let i = 0; i < clusterCount; i++) {
-        const hashA = Math.sin(seed + i * 3.17);
-        const hashB = Math.cos(seed * 1.4 - i * 2.31);
-        const ang = (i / clusterCount) * Math.PI * 2 + seed + hashA * 0.42;
-        const dist = r * (0.16 + Math.abs(hashB) * 0.24 + u * 0.26);
-        const lobeR = r * (0.24 + Math.abs(hashA) * 0.18) * (0.85 + 0.25 * (1 - u));
-        const lx = Math.round(cx + Math.cos(ang) * dist);
-        const ly = Math.round(cy + Math.sin(ang) * dist);
-        if (ex.glitch) {
-          ctx.fillStyle = i % 2
-            ? `rgba(0, 238, 255, ${(ratio * 0.56).toFixed(2)})`
-            : `rgba(255, 85, 181, ${(ratio * 0.56).toFixed(2)})`;
-        } else {
-          ctx.fillStyle = i % 3 === 0
-            ? `rgba(214, 48, 16, ${(ratio * 0.62).toFixed(2)})`
-            : i % 3 === 1
-              ? `rgba(255, 118, 22, ${(ratio * 0.66).toFixed(2)})`
-              : `rgba(255, 184, 52, ${(ratio * 0.58).toFixed(2)})`;
-        }
+      // 1. Soft fiery additive light bloom behind cel-shaded pixel blast
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const bloomR = r * (0.78 + u * 0.42);
+      const bloomStops = ex.glitch
+        ? [[0, `rgba(190, 255, 255, ${(ratio * 0.52).toFixed(2)})`], [0.5, `rgba(0, 230, 255, ${(ratio * 0.30).toFixed(2)})`], [1, 'rgba(0, 0, 0, 0)']]
+        : (isSuicide
+          ? [[0, `rgba(255, 236, 220, ${(ratio * 0.62).toFixed(2)})`], [0.45, `rgba(255, 54, 96, ${(ratio * 0.38).toFixed(2)})`], [1, 'rgba(0, 0, 0, 0)']]
+          : [[0, `rgba(255, 238, 175, ${(ratio * 0.55).toFixed(2)})`], [0.48, `rgba(255, 120, 28, ${(ratio * 0.34).toFixed(2)})`], [1, 'rgba(0, 0, 0, 0)']]);
+      const bloomGrad = makeSafeRadialGradient(cx, cy, 2, cx, cy, bloomR, bloomStops);
+      if (bloomGrad) {
+        ctx.fillStyle = bloomGrad;
         ctx.beginPath();
-        ctx.arc(lx, ly, lobeR, 0, Math.PI * 2);
+        ctx.arc(cx, cy, bloomR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 2. Snapping outer shockwave ring racing outward ahead of cauliflower cloud
+      if (ratio > 0.25) {
+        const ringAlpha = ((ratio - 0.25) / 0.75) * 0.68;
+        const ringR = r * (0.45 + u * 0.85);
+        ctx.strokeStyle = ex.glitch
+          ? `rgba(0, 238, 255, ${ringAlpha.toFixed(2)})`
+          : (isSuicide
+            ? `rgba(255, 118, 152, ${ringAlpha.toFixed(2)})`
+            : `rgba(255, 224, 128, ${ringAlpha.toFixed(2)})`);
+        ctx.lineWidth = Math.max(1.2, 3.6 * ratio * ratio);
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 3. Hero 10-frame cel-shaded pixel-art explosion spritesheet
+      const sheetPath = isSuicide
+        ? 'effects/Ordnance_V2/Suicide_Blast_Sheet.png'
+        : 'effects/Ordnance_V2/Missile_Explosion_Sheet.png';
+      const frameIdx = Math.min(9, Math.floor(u * 10));
+      const drawSize = Math.round(r * 2.5);
+      const drewSheet = drawOrdnanceSheetFrame(
+        sheetPath, 96, 96, frameIdx, cx, cy, drawSize, drawSize, ex.rot || 0, ex.flip || 1, Math.min(1, ratio * 1.45)
+      );
+
+      if (!drewSheet) {
+        // Headless/unloaded crisp fallback cluster
+        ctx.fillStyle = isSuicide ? `rgba(255, 68, 96, ${(ratio * 0.75).toFixed(2)})` : `rgba(255, 148, 38, ${(ratio * 0.75).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * (0.5 + u * 0.4), 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 3. Blazing radial incandescent fireball core
-      const fireR = r * (0.64 + u * 0.28);
-      const fireStops = ex.glitch
-        ? [
-            [0, `rgba(255, 255, 255, ${Math.min(1, ratio * 1.1).toFixed(2)})`],
-            [0.30, `rgba(180, 255, 255, ${(ratio * 0.85).toFixed(2)})`],
-            [0.64, `rgba(0, 238, 255, ${(ratio * 0.54).toFixed(2)})`],
-            [1, 'rgba(80, 10, 60, 0)']
-          ]
-        : [
-            [0, `rgba(255, 255, 245, ${Math.min(1, ratio * 1.15).toFixed(2)})`],
-            [0.24, `rgba(255, 236, 128, ${(ratio * 0.90).toFixed(2)})`],
-            [0.56, `rgba(255, 132, 24, ${(ratio * 0.66).toFixed(2)})`],
-            [0.84, `rgba(210, 36, 12, ${(ratio * 0.34).toFixed(2)})`],
-            [1, 'rgba(110, 12, 8, 0)']
-          ];
-      const fireGrad = makeSafeRadialGradient(cx, cy, fireR * 0.04, cx, cy, fireR, fireStops);
-      ctx.fillStyle = fireGrad || (ex.glitch ? errorColor(ex.x * 0.01) : '#ff9b3d');
-      if (!fireGrad) ctx.globalAlpha = ratio * 0.72;
-      ctx.beginPath();
-      ctx.arc(cx, cy, fireR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 4. Crisp irregular flash spikes & white-hot core punch during peak detonation
-      if (ratio > 0.35) {
-        const rayFrac = (ratio - 0.35) / 0.65;
-        ctx.fillStyle = `rgba(255, 255, 245, ${(rayFrac * 0.95).toFixed(2)})`;
+      // 4. Opening incandescent core punch on initial impact frames
+      if (u < 0.20) {
+        const coreFrac = 1 - u / 0.20;
+        ctx.fillStyle = `rgba(255, 255, 240, ${(coreFrac * 0.90).toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(cx, cy, Math.max(4, r * 0.24 * rayFrac), 0, Math.PI * 2);
+        ctx.arc(cx, cy, Math.max(4, r * 0.28 * coreFrac), 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.strokeStyle = ex.glitch
-          ? `rgba(210, 255, 255, ${(rayFrac * 0.88).toFixed(2)})`
-          : `rgba(255, 248, 196, ${(rayFrac * 0.88).toFixed(2)})`;
-        ctx.lineWidth = Math.max(1.2, 2.6 * rayFrac);
-        for (let k = 0; k < 5; k++) {
-          const a = seed + k * ((Math.PI * 2) / 5) + Math.sin(seed + k) * 0.22;
-          const reach = r * (0.42 + 0.38 * Math.abs(Math.cos(seed + k * 2.1))) * rayFrac;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + Math.cos(a) * reach, cy + Math.sin(a) * reach);
-          ctx.stroke();
-        }
       }
 
       if (ex.glitch) {
@@ -17234,6 +17600,7 @@
     if (state.singularityDeath) {
       renderSingularityDeath();
     }
+    renderAllyDrones();
 
     // 14. Render Enemy Bullets
     for (const eb of state.enemyBullets) {
@@ -17478,6 +17845,125 @@
     return Math.round(v);
   }
 
+  function drawOrdnanceSheetFrame(relPath, fw, fh, frameIndex, cx, cy, dw, dh, rot = 0, flipX = 1, alpha = 1) {
+    const info = getLoadedSheetInfo(relPath, fw, fh);
+    if (!info) return false;
+    const idx = ((Math.floor(frameIndex) % info.frameCount) + info.frameCount) % info.frameCount;
+    const sx = info.vertical ? 0 : idx * fw;
+    const sy = info.vertical ? idx * fh : 0;
+    ctx.save();
+    ctx.translate(Math.round(cx), Math.round(cy));
+    if (rot !== 0) ctx.rotate(rot);
+    if (flipX !== 1) ctx.scale(flipX, 1);
+    if (alpha < 1) ctx.globalAlpha *= alpha;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(info.img, sx, sy, fw, fh, Math.round(-dw / 2), Math.round(-dh / 2), Math.round(dw), Math.round(dh));
+    ctx.restore();
+    return true;
+  }
+
+  function renderOrdnanceSmokeTrail(trail, mode = 'MISSILE') {
+    if (!trail || !trail.length) return;
+    const isSuicide = mode === 'SUICIDE';
+    ctx.save();
+    for (const pt of trail) {
+      const u = Math.max(0, Math.min(1, pt.age / Math.max(0.01, pt.maxAge)));
+      const alpha = (1 - u) * 0.85;
+      if (alpha <= 0.02) continue;
+      const sz = Math.max(2, Math.round(pt.size * (0.72 + u * 0.95)));
+      const px = Math.round(pt.x - sz / 2);
+      const py = Math.round(pt.y - sz / 2);
+      if (u < 0.24) {
+        ctx.fillStyle = isSuicide ? `rgba(255, 224, 150, ${alpha.toFixed(2)})` : `rgba(255, 236, 138, ${alpha.toFixed(2)})`;
+      } else if (u < 0.52) {
+        ctx.fillStyle = isSuicide ? `rgba(232, 38, 72, ${(alpha * 0.88).toFixed(2)})` : `rgba(255, 118, 28, ${(alpha * 0.85).toFixed(2)})`;
+      } else if (u < 0.76) {
+        ctx.fillStyle = isSuicide ? `rgba(116, 28, 58, ${(alpha * 0.72).toFixed(2)})` : `rgba(128, 66, 56, ${(alpha * 0.72).toFixed(2)})`;
+      } else {
+        ctx.fillStyle = `rgba(62, 48, 64, ${(alpha * 0.58).toFixed(2)})`;
+      }
+      ctx.fillRect(px, py, sz, sz);
+      if (pt.spark && u < 0.65) {
+        ctx.fillStyle = isSuicide ? '#ff94b8' : '#ffe478';
+        ctx.fillRect(Math.round(pt.x + 1), Math.round(pt.y - 1), 2, 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderTacticalBlastZone(cx, cy, radius, progress, opts = {}) {
+    const rcx = Math.round(cx);
+    const rcy = Math.round(cy);
+    const p = Math.max(0, Math.min(1, progress));
+    const dangerFlash = !!opts.dangerFlash;
+    const blink = !!opts.blink;
+    const reticlePhase = opts.reticlePhase || 0;
+
+    ctx.save();
+    // 1. Radial heat danger gradient wash inside exact blast radius
+    const centerAlpha = dangerFlash ? (blink ? 0.34 : 0.24) : (0.10 + p * 0.14);
+    const edgeAlpha = dangerFlash ? 0.22 : (0.10 + p * 0.08);
+    const zoneGrad = makeSafeRadialGradient(
+      rcx, rcy, 2, rcx, rcy, radius,
+      [
+        [0, `rgba(255, 86, 54, ${centerAlpha.toFixed(2)})`],
+        [0.68, `rgba(255, 52, 92, ${(centerAlpha * 0.72).toFixed(2)})`],
+        [1, `rgba(255, 42, 82, ${edgeAlpha.toFixed(2)})`]
+      ]
+    );
+    ctx.fillStyle = zoneGrad || `rgba(255, 65, 95, ${centerAlpha.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(rcx, rcy, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Crisp perimeter danger boundary + optional rotating outer segmented ticks
+    if (opts.dashOuter) ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = dangerFlash
+      ? (blink ? '#ffe67a' : 'rgba(255, 78, 108, 0.96)')
+      : 'rgba(255, 138, 62, 0.74)';
+    ctx.lineWidth = dangerFlash ? 2.6 : 1.8;
+    ctx.beginPath();
+    ctx.arc(rcx, rcy, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (opts.showArcs || dangerFlash) {
+      const arcSpin = reticlePhase * 0.12;
+      ctx.strokeStyle = blink ? 'rgba(255, 240, 150, 0.92)' : 'rgba(255, 178, 68, 0.75)';
+      ctx.lineWidth = 2.0;
+      for (let q = 0; q < 4; q++) {
+        const a0 = arcSpin + q * (Math.PI / 2) - 0.18;
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, radius + 3, a0, a0 + 0.36);
+        ctx.stroke();
+      }
+    }
+
+    // 3. Inner expanding countdown wave showing exact detonation moment
+    ctx.strokeStyle = dangerFlash
+      ? 'rgba(255, 238, 138, 0.78)'
+      : 'rgba(255, 210, 96, 0.56)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(rcx, rcy, Math.max(5, radius * p), 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 4. Pixel-art animated military lock-on crosshair at blast center
+    const retSize = Math.round(Math.min(72, Math.max(38, radius * 0.58)));
+    if (!drawOrdnanceSheetFrame(
+      'effects/Ordnance_V2/Ordnance_Reticle_Sheet.png',
+      64, 64, reticlePhase, rcx, rcy, retSize, retSize, 0, 1, dangerFlash ? 0.96 : 0.78
+    )) {
+      ctx.strokeStyle = dangerFlash ? '#ffe366' : 'rgba(255, 160, 72, 0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(rcx - 8, rcy); ctx.lineTo(rcx + 8, rcy);
+      ctx.moveTo(rcx, rcy - 8); ctx.lineTo(rcx, rcy + 8);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   /**
    * Renders a 3-stage laser using Origin (8x32), tiled/extended Body (8x32), and unstretched Tip (12x32)
    * aligned at centerY = 16 native pixels, stretching from muzzle (ox, oy) to the viewport edge.
@@ -17498,17 +17984,59 @@
       ctx.stroke(); ctx.restore();
     } else if (s === 'SUICIDE_ARM' || s === 'SUICIDE_APPROACH') {
       const arming = s === 'SUICIDE_ARM';
-      const x = arming ? e.x : e.targetX, y = arming ? e.y : e.targetY;
-      ctx.save();
-      ctx.strokeStyle = '#ff7899';
-      ctx.fillStyle = arming ? 'rgba(255,65,95,0.18)' : 'rgba(255,65,95,0.05)';
-      ctx.lineWidth = arming ? 3 : 1;
-      ctx.beginPath(); ctx.arc(x, y, e.blastRadius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      if (arming) {
-        ctx.fillStyle = '#fff0dc'; ctx.font = 'bold 16px monospace';
-        ctx.fillText(Math.max(0, e.specialTimer).toFixed(1), x - 14, y - e.blastRadius - 8);
+      const tx = arming ? e.x : e.targetX;
+      const ty = arming ? e.y : e.targetY;
+      const suicideAge = e.suicideAge || 0;
+      const startDist = Math.max(1, e.suicideStartDist || 320);
+      const remDist = Math.hypot(tx - e.x, ty - e.y);
+      const progress = arming ? 0.92 : Math.max(0, Math.min(1, 1 - remDist / startDist));
+
+      if (!arming && remDist > 18) {
+        // Dashed kamikaze dive corridor + animated directional chevrons pointing into target lock
+        const dx = tx - e.x;
+        const dy = ty - e.y;
+        const ang = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 86, 118, 0.56)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(Math.round(e.x), Math.round(e.y));
+        ctx.lineTo(Math.round(tx), Math.round(ty));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = 'rgba(255, 224, 130, 0.86)';
+        ctx.lineWidth = 2;
+        for (let k = 0; k < 3; k++) {
+          const u = (suicideAge * 2.4 + k / 3) % 1;
+          const px = e.x + dx * u;
+          const py = e.y + dy * u;
+          ctx.save();
+          ctx.translate(Math.round(px), Math.round(py));
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(-6, -5);
+          ctx.lineTo(3, 0);
+          ctx.lineTo(-6, 5);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
       }
-      ctx.restore();
+
+      renderTacticalBlastZone(tx, ty, e.blastRadius, progress, {
+        reticlePhase: suicideAge * 15,
+        dangerFlash: arming || progress > 0.68,
+        blink: Math.floor(suicideAge * 20) % 2 === 0,
+        showArcs: true
+      });
+      if (arming) {
+        ctx.save();
+        ctx.fillStyle = '#fff0dc'; ctx.font = 'bold 16px monospace';
+        ctx.fillText(Math.max(0, e.specialTimer).toFixed(1), tx - 14, ty - e.blastRadius - 8);
+        ctx.restore();
+      }
     }
   }
 
@@ -18093,32 +18621,84 @@
   function renderMissile(ms) {
     const nearBlast = ms.arrived || ms.fuse <= 0.45;
     const blink = nearBlast && Math.floor(ms.fuse * 22) % 2 === 0;
+    const fuseProg = Math.max(0, Math.min(1, 1 - ms.fuse / Math.max(0.01, ms.maxFuse || 1)));
 
-    // Show target detonation zone around the player's surrounded coordinate
+    // Faint missile flight vector toward locked detonation zone
+    if (!ms.arrived && Math.hypot(ms.targetX - ms.x, ms.targetY - ms.y) > 20) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 162, 68, 0.34)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(ms.x), Math.round(ms.y));
+      ctx.lineTo(Math.round(ms.targetX), Math.round(ms.targetY));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Tactical blast warning ring + expanding timer + pixel lock-on reticle
+    renderTacticalBlastZone(ms.targetX, ms.targetY, ms.blastRadius, fuseProg, {
+      reticlePhase: (ms.age || 0) * 16,
+      dangerFlash: nearBlast,
+      blink,
+      dashOuter: true,
+      showArcs: nearBlast
+    });
+
+    // Billowing rocket contrail smoke & ember flecks
+    renderOrdnanceSmokeTrail(ms.trail, 'MISSILE');
+
+    // Additive rocket afterburner bloom & proximity warhead strobe
+    const cos = Math.cos(ms.angle);
+    const sin = Math.sin(ms.angle);
+    const tailX = Math.round(ms.x - cos * 19);
+    const tailY = Math.round(ms.y - sin * 19);
     ctx.save();
-    ctx.strokeStyle = nearBlast
-      ? (blink ? 'rgba(255, 82, 107, 0.92)' : 'rgba(255, 227, 102, 0.85)')
-      : 'rgba(255, 140, 50, 0.42)';
-    ctx.fillStyle = nearBlast ? 'rgba(255, 82, 107, 0.16)' : 'rgba(255, 140, 50, 0.06)';
-    ctx.lineWidth = nearBlast ? 2.5 : 1.5;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.arc(Math.round(ms.targetX), Math.round(ms.targetY), ms.blastRadius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    const exhaustGrad = makeSafeRadialGradient(
+      tailX, tailY, 1, tailX, tailY, 16,
+      [[0, 'rgba(255, 232, 130, 0.72)'], [0.5, 'rgba(255, 108, 22, 0.42)'], [1, 'rgba(255, 50, 12, 0)']]
+    );
+    if (exhaustGrad) {
+      ctx.fillStyle = exhaustGrad;
+      ctx.beginPath();
+      ctx.arc(tailX, tailY, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (nearBlast) {
+      const noseX = Math.round(ms.x + cos * 14);
+      const noseY = Math.round(ms.y + sin * 14);
+      const strobeR = blink ? 17 : 11;
+      const strobeGrad = makeSafeRadialGradient(
+        noseX, noseY, 1, noseX, noseY, strobeR,
+        [[0, blink ? 'rgba(255, 255, 220, 0.92)' : 'rgba(255, 76, 98, 0.75)'], [1, 'rgba(255, 40, 70, 0)']]
+      );
+      if (strobeGrad) {
+        ctx.fillStyle = strobeGrad;
+        ctx.beginPath();
+        ctx.arc(noseX, noseY, strobeR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.restore();
 
-    // Draw fast pixel missile body
-    ctx.save();
-    ctx.translate(Math.round(ms.x), Math.round(ms.y));
-    ctx.rotate(ms.angle);
-    ctx.fillStyle = blink ? '#ffffff' : '#ff7e00';
-    ctx.fillRect(-14, -6, 28, 12);
-    ctx.fillStyle = '#ed1c24';
-    ctx.fillRect(8, -5, 8, 10);
-    ctx.fillStyle = '#ffe366';
-    ctx.fillRect(-18, -3, 5, 6);
-    ctx.restore();
+    // Render cel-shaded pixel-art Wing Missile spritesheet (48x24 drawn at 54x27)
+    const missileDrawn = drawOrdnanceSheetFrame(
+      'effects/Ordnance_V2/Wing_Missile_Sheet.png',
+      48, 24, (ms.age || 0) * 20, ms.x, ms.y, 54, 27, ms.angle, 1, 1
+    );
+    if (!missileDrawn) {
+      ctx.save();
+      ctx.translate(Math.round(ms.x), Math.round(ms.y));
+      ctx.rotate(ms.angle);
+      ctx.fillStyle = blink ? '#ffffff' : '#ff7e00';
+      ctx.fillRect(-14, -6, 28, 12);
+      ctx.fillStyle = '#ed1c24';
+      ctx.fillRect(8, -5, 8, 10);
+      ctx.fillStyle = '#ffe366';
+      ctx.fillRect(-18, -3, 5, 6);
+      ctx.restore();
+    }
   }
 
   function renderTier5DashWarning(boss) {
@@ -18193,42 +18773,45 @@
     const blink = nearBlast && Math.floor(wave.timer * 24) % 2 === 0;
 
     const circles = wave.blasts || wave.circles || [];
-    ctx.save();
     for (const c of circles) {
-      const cx = Math.round(c.x);
-      const cy = Math.round(c.y);
-      ctx.fillStyle = nearBlast
-        ? (blink ? 'rgba(255, 82, 107, 0.28)' : 'rgba(255, 140, 50, 0.20)')
-        : 'rgba(255, 82, 107, 0.14)';
-      ctx.strokeStyle = nearBlast
-        ? (blink ? '#ffe366' : '#ff526b')
-        : 'rgba(255, 92, 115, 0.88)';
-      ctx.lineWidth = nearBlast ? 2.5 : 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, c.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Inner expanding countdown ring showing exact detonation timing
-      ctx.strokeStyle = 'rgba(255, 227, 102, 0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.max(4, c.radius * progress), 0, Math.PI * 2);
-      ctx.stroke();
+      renderTacticalBlastZone(c.x, c.y, c.radius, progress, {
+        reticlePhase: progress * 12,
+        dangerFlash: nearBlast,
+        blink,
+        showArcs: nearBlast
+      });
     }
 
-    // Subtle safe pocket beacon rings so player can read guaranteed escape zones
+    // Highlighted safe pocket beacons with emerald radial wash & bracketed SAFE readout
     if (wave.safeZones) {
+      ctx.save();
       for (const sz of wave.safeZones) {
-        ctx.strokeStyle = 'rgba(168, 236, 70, 0.45)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([6, 5]);
+        const sx = Math.round(sz.x);
+        const sy = Math.round(sz.y);
+        const safeGrad = makeSafeRadialGradient(
+          sx, sy, 2, sx, sy, 32,
+          [[0, 'rgba(130, 255, 110, 0.28)'], [1, 'rgba(70, 200, 60, 0)']]
+        );
+        if (safeGrad) {
+          ctx.fillStyle = safeGrad;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 32, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(168, 246, 92, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
         ctx.beginPath();
-        ctx.arc(Math.round(sz.x), Math.round(sz.y), 26, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 26, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(198, 255, 138, 0.92)';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SAFE', sx, sy + 3);
       }
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   function renderTier8RaidOverlay(boss) {
@@ -19218,7 +19801,11 @@
     }
     if (buildEl && state.player) {
       const p = state.player;
-      buildEl.textContent = `HP+${p.vitalityLevel} (${p.hp}/${p.maxHp}) / WP Lv${p.weaponLevel} / MOB+${p.mobilityLevel}`;
+      const wpProgress = p.weaponLevel >= 4
+        ? 'Lv4 MAX'
+        : `Lv${p.weaponLevel} (${state.bossesDefeatedCount % CONFIG.WEAPON_AUTO_UPGRADE_EVERY}/${CONFIG.WEAPON_AUTO_UPGRADE_EVERY})`;
+      const droneStr = state.allyDrones.length > 0 ? ` / 보조기×${state.allyDrones.length}` : '';
+      buildEl.textContent = `HP+${p.vitalityLevel} (${p.hp}/${p.maxHp}) / WP ${wpProgress} / MOB+${p.mobilityLevel}${droneStr}`;
     }
     const wpBtn = document.getElementById('btn-cycle-weapon');
     if (wpBtn && state.player) {
@@ -19323,26 +19910,22 @@
 
     if(state.mode==='SUPPLY') {
       if(!e.repeat) {
-        const choice={Digit1:'heal',Numpad1:'heal',Digit2:'cooldown',Numpad2:'cooldown',Digit3:'upgrade',Numpad3:'upgrade'}[e.code];
+        const choice={Digit1:'heal',Numpad1:'heal',Digit2:'cooldown',Numpad2:'cooldown',Digit3:'drones',Numpad3:'drones'}[e.code];
         if(choice)applySupplyChoice(choice);
         if(e.code==='KeyN')resetGame();
       }
       return;
     }
 
-    // Reward Selection Keys (1, 2, 3, 4) only when reward modal is active
+    // Reward Selection Keys (1: 체력+1, 2: 기동성 버프, 3: 스킬 업그레이드) when reward modal is active
     if (state.mode === 'REWARD') {
       if (!e.repeat) {
         if (e.code === 'Digit1' || e.code === 'Numpad1') {
           applyRewardChoice('vitality');
         } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
-          applyRewardChoice('equipment');
-        } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
           applyRewardChoice('mobility');
-        } else if (e.code === 'Digit4' || e.code === 'Numpad4') {
+        } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
           applyRewardChoice('skills');
-        } else if(e.code==='Enter') {
-          applyRewardChoice('continue');
         }
       }
       if (e.code === 'KeyN') {
@@ -19673,6 +20256,14 @@
       state.boss.hp = Math.max(1, Math.floor(state.boss.maxHp * threshold));
       checkAndTriggerBossPhase2(state.boss);
       updateHudBadges();
+    } else if (action === 'open-supply') {
+      hideRewardModal();
+      hideOverlay();
+      if (state.mode === 'PAUSED') state.mode = 'PLAYING';
+      if (state.mode === 'PLAYING') {
+        state.pendingSupplyChoices += 1;
+        openPendingSupplyChoice();
+      }
     } else if (action === 'open-reward') {
       const stage=getStageNumber(state.currentTier);
       const evenTier = isEvenRewardTier(stage) ? stage : 2;
@@ -19768,6 +20359,10 @@
     grantSupplyReward,
     applySupplyChoice,
     openPendingSupplyChoice,
+    deployAllyDrones,
+    updateAllyDrones,
+    getAllyDroneCombatStats,
+    getCurrentStageReferenceBossHp,
     updateSupplies,
     spawnMeteorFromWarning,
     spawnEnemyBullet,
@@ -19824,6 +20419,9 @@
     enterTier6Phase2,
     triggerTier6GlobalExplosionWave,
     detonateGlobalBlastWave,
+    renderGlobalBlastWave,
+    renderMissile,
+    renderEnemySpecialWarning,
     enterTier7Phase2,
     performTier7Phase2BlinkAndLaser,
     getFacingBossMuzzles,
