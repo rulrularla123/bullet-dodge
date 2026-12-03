@@ -44,7 +44,8 @@
     ALLY_DRONE_SPAWN_COUNT: 2,
     ALLY_DRONE_MAX_COUNT: 6,
     ALLY_DRONE_DURATION: 30,
-    WEAPON_AUTO_UPGRADE_EVERY: 3,
+    WEAPON_AUTO_UPGRADE_EVERY: 2,
+    MAX_WEAPON_LEVEL: 7,
     ERROR_ENEMY_HP: 1200,
     ERROR_CORRUPTION_DURATION: 8,
     ERROR_NODE_RESPAWN_DELAY: 40,
@@ -382,13 +383,16 @@
     'Final_Shadow', 'Final_Revealed', 'Chain_Boss', 'Tier_12', 'Tier_13', 'Tier_14', 'Tier_15'
   ];
 
-  // Weapon descriptions for Reward UI
+  // Weapon descriptions for HUD & auto-evolution (Forms 1..8 -> weaponLevel 0..7)
   const WEAPON_LEVEL_DESCS = [
-    '기본 정면 단발 사격',
+    '정면 단발 사격',
     '정면 평행 2연발 사격',
-    '정면 2연발 + 사선 2발 확산 사격',
-    '관통 초승달 정면 연사',
-    '관통 초승달 정면·상하 사선 3방향 연사'
+    '에너지 탄 정면 연사',
+    '에너지 탄 + 상하 사선 2연발',
+    '관통 파동 정면 연사',
+    '관통 파동 + 상하 사선 2연발',
+    '관통 파동 + 상하 에너지 탄',
+    '관통 파동 3방향 일제 연사'
   ];
 
   // ============================================================================
@@ -445,6 +449,8 @@
     paths.add('extras/Meteor_Outlined.png');
     paths.add('pickups/Space_Supply.png');
     paths.add('bullets/Player_Piercing_Crescent.png');
+    paths.add('bullets/Player_Energy_Bolt_Sheet.png');
+    paths.add('bullets/Player_Energy_Wave_Sheet.png');
     for(const file of ['Hands.png','Part1_Arm.png','Part2_Arm.png'])paths.add(`bosses/Tier_12/Hands/${file}`);
 
     // 2. UI Hearts & Font Glyphs
@@ -2699,10 +2705,10 @@
   }
 
   // ============================================================================
-  // 9. PLAYER WEAPON EVOLUTION (Lv0 ~ Lv4) & ENEMY BULLET PATTERNS
+  // 9. PLAYER WEAPON EVOLUTION (Forms 1~8 / Lv0~Lv7) & ENEMY BULLET PATTERNS
   // ============================================================================
   function spawnPlayerBullet(opts) {
-    const bullet={
+    const bullet = {
       path: opts.path,
       shape: opts.shape || 'Needle',
       size: opts.size || [9, 3],
@@ -2718,96 +2724,142 @@
       damage: opts.damage,
       piercing: opts.piercing === true,
       isAllyShot: opts.isAllyShot === true,
+      age: 0,
+      animFps: opts.animFps || 0,
+      animPhase: opts.animPhase || 0,
+      frameCount: opts.frameCount || 1,
       hitTargets: opts.piercing ? new Set() : null
     };
-    if(state.player?.corruptionRemaining>0)infectPlayerBullet(bullet);
+    if (state.player?.corruptionRemaining > 0) infectPlayerBullet(bullet);
     state.playerBullets.push(bullet);
   }
 
   function firePlayerWeapon(p) {
     const muzzles = getWorldMuzzles(p.x, p.y, p.spec, true, p.scale);
     const m = muzzles[0];
-    const lv = p.weaponLevel;
+    const lv = Math.max(0, Math.min(CONFIG.MAX_WEAPON_LEVEL, p.weaponLevel || 0));
     p.shotCounter += 1;
+    const animPhase = (p.shotCounter * 1.35) % 6;
 
-    if (lv <= 0) {
-      // Lv0: Single front Needle_Cyan (~139.1 DPS)
-      p.fireCooldown = 0.115;
+    const emitNeedle = (x, y, angDeg, speed, damage) => {
+      const rad = (angDeg * Math.PI) / 180;
       spawnPlayerBullet({
         path: 'bullets/Colors/Cyan/Needle.png',
         shape: 'Needle',
         size: [9, 3],
         scale: CONFIG.BULLET_SCALE,
         radius: 4.5,
-        x: m.x,
-        y: m.y,
-        vx: 790,
-        vy: 0,
-        damage: 16
+        x,
+        y,
+        vx: Math.cos(rad) * speed,
+        vy: Math.sin(rad) * speed,
+        damage
       });
+    };
+
+    const emitTwinDiagNeedles = (angDeg, baseSepY, speed, damage) => {
+      const rad = (angDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const sideSign = angDeg < 0 ? -1 : 1;
+      const bx = m.x;
+      const by = m.y + sideSign * baseSepY;
+      for (const perp of [-6.5, 6.5]) {
+        spawnPlayerBullet({
+          path: 'bullets/Colors/Cyan/Needle.png',
+          shape: 'Needle',
+          size: [9, 3],
+          scale: CONFIG.BULLET_SCALE,
+          radius: 4.5,
+          x: bx - sin * perp,
+          y: by + cos * perp,
+          vx: cos * speed,
+          vy: sin * speed,
+          damage
+        });
+      }
+    };
+
+    const emitEnergyBolt = (x, y, angDeg, speed, damage) => {
+      const rad = (angDeg * Math.PI) / 180;
+      spawnPlayerBullet({
+        path: 'bullets/Player_Energy_Bolt_Sheet.png',
+        shape: 'EnergyBolt',
+        size: [24, 12],
+        scale: 3,
+        radius: 9,
+        x,
+        y,
+        vx: Math.cos(rad) * speed,
+        vy: Math.sin(rad) * speed,
+        damage,
+        piercing: false,
+        frameCount: 6,
+        animFps: 20,
+        animPhase
+      });
+    };
+
+    const emitEnergyWave = (x, y, angDeg, speed, damage) => {
+      const rad = (angDeg * Math.PI) / 180;
+      spawnPlayerBullet({
+        path: 'bullets/Player_Energy_Wave_Sheet.png',
+        shape: 'EnergyWave',
+        size: [30, 36],
+        scale: 2,
+        radius: 22,
+        x,
+        y,
+        vx: Math.cos(rad) * speed,
+        vy: Math.sin(rad) * speed,
+        damage,
+        piercing: true,
+        frameCount: 6,
+        animFps: 18,
+        animPhase
+      });
+    };
+
+    if (lv <= 0) {
+      // Form 1 (Lv0): Single center Needle (~139 DPS)
+      p.fireCooldown = 0.115;
+      emitNeedle(m.x, m.y, 0, 790, 16);
     } else if (lv === 1) {
-      // Lv1: Twin parallel front Needle_Cyan (~200.0 DPS)
+      // Form 2 (Lv1): Twin parallel center Needles (~200 DPS)
       p.fireCooldown = 0.125;
-      for (const dy of [-8, 8]) {
-        spawnPlayerBullet({
-          path: 'bullets/Colors/Cyan/Needle.png',
-          shape: 'Needle',
-          size: [9, 3],
-          scale: CONFIG.BULLET_SCALE,
-          radius: 4.5,
-          x: m.x,
-          y: m.y + dy,
-          vx: 800,
-          vy: 0,
-          damage: 12.5
-        });
-      }
+      for (const dy of [-8, 8]) emitNeedle(m.x, m.y + dy, 0, 800, 12.5);
     } else if (lv === 2) {
-      // Lv2: Twin front Needle_Cyan + 2 shallow diagonal Needle_Cyan (+/- 11 deg) (~292.9 DPS)
-      p.fireCooldown = 0.14;
-      for (const dy of [-7, 7]) {
-        spawnPlayerBullet({
-          path: 'bullets/Colors/Cyan/Needle.png',
-          shape: 'Needle',
-          size: [9, 3],
-          scale: CONFIG.BULLET_SCALE,
-          radius: 4.5,
-          x: m.x,
-          y: m.y + dy,
-          vx: 810,
-          vy: 0,
-          damage: 11.5
-        });
-      }
-      const diagSpeed = 790;
-      for (const angDeg of [-11, 11]) {
-        const rad = (angDeg * Math.PI) / 180;
-        spawnPlayerBullet({
-          path: 'bullets/Colors/Cyan/Needle.png',
-          shape: 'Needle',
-          size: [9, 3],
-          scale: CONFIG.BULLET_SCALE,
-          radius: 4.5,
-          x: m.x,
-          y: m.y,
-          vx: Math.cos(rad) * diagSpeed,
-          vy: Math.sin(rad) * diagSpeed,
-          damage: 9.0
-        });
-      }
-    } else {
-      // Forms 4 and 5 (Lv3 / Lv4): user-authored piercing crescent, always facing travel direction.
+      // Form 3 (Lv2): Center animated Energy Bolt (~224 DPS)
+      p.fireCooldown = 0.125;
+      emitEnergyBolt(m.x, m.y, 0, 830, 28);
+    } else if (lv === 3) {
+      // Form 4 (Lv3): Center Energy Bolt + top/bottom parallel diagonal twin Needles (~368 total DPS)
+      p.fireCooldown = 0.125;
+      emitEnergyBolt(m.x, m.y, 0, 830, 28);
+      emitTwinDiagNeedles(-14, 12, 800, 4.5);
+      emitTwinDiagNeedles(14, 12, 800, 4.5);
+    } else if (lv === 4) {
+      // Form 5 (Lv4): Center piercing animated Energy Wave (~242 DPS)
       p.fireCooldown = 0.12;
-      const angles = lv === 3 ? [0] : [-18, 0, 18];
-      for (const degrees of angles) {
-        const angle = degrees * Math.PI / 180;
-        spawnPlayerBullet({
-          path: 'bullets/Player_Piercing_Crescent.png', shape: 'Crescent',
-          size: [32, 64], scale: 1.5, radius: 22,
-          x: m.x, y: m.y, vx: Math.cos(angle) * 840, vy: Math.sin(angle) * 840,
-          damage: lv === 3 ? 25 : 27, piercing: true
-        });
-      }
+      emitEnergyWave(m.x, m.y, 0, 850, 29);
+    } else if (lv === 5) {
+      // Form 6 (Lv5): Center piercing Energy Wave + top/bottom parallel diagonal twin Needles (~408 total DPS)
+      p.fireCooldown = 0.12;
+      emitEnergyWave(m.x, m.y, 0, 850, 29);
+      emitTwinDiagNeedles(-15, 18, 810, 5);
+      emitTwinDiagNeedles(15, 18, 810, 5);
+    } else if (lv === 6) {
+      // Form 7 (Lv6): Center piercing Energy Wave + top/bottom Energy Bolts (~500 total DPS)
+      p.fireCooldown = 0.12;
+      emitEnergyWave(m.x, m.y, 0, 860, 30);
+      emitEnergyBolt(m.x - 4, m.y - 22, -10, 840, 15);
+      emitEnergyBolt(m.x - 4, m.y + 22, 10, 840, 15);
+    } else {
+      // Form 8 (Lv7): Triple piercing Energy Waves (~667 total DPS)
+      p.fireCooldown = 0.12;
+      emitEnergyWave(m.x - 4, m.y - 14, -16, 860, 25);
+      emitEnergyWave(m.x, m.y, 0, 860, 30);
+      emitEnergyWave(m.x - 4, m.y + 14, 16, 860, 25);
     }
   }
 
@@ -15852,6 +15904,7 @@
   function updatePlayerBullets(dt) {
     for (let i = state.playerBullets.length - 1; i >= 0; i--) {
       const pb = state.playerBullets[i];
+      pb.age = (pb.age || 0) + dt;
       pb.prevX = pb.x;
       pb.prevY = pb.y;
       pb.x += pb.vx * dt;
@@ -16029,15 +16082,15 @@
     }
     boss.defeatedHandled = true;
 
-    // Auto weapon upgrade every 3 defeated stage bosses (Stages 3 -> Lv1, 6 -> Lv2, 9 -> Lv3, 12 -> Lv4)
+    // Auto weapon upgrade every 2 defeated stage bosses (Stages 2 -> Form 2 .. Stage 14 -> Form 8)
     if (boss.kind === 'TIER_BOSS' || (boss.kind === 'CHAIN_BOSS' && boss.campaign)) {
       state.bossesDefeatedCount += 1;
       if (state.bossesDefeatedCount % CONFIG.WEAPON_AUTO_UPGRADE_EVERY === 0 &&
-          state.player && state.player.weaponLevel < 4) {
-        state.player.weaponLevel = Math.min(4, state.player.weaponLevel + 1);
+          state.player && state.player.weaponLevel < CONFIG.MAX_WEAPON_LEVEL) {
+        state.player.weaponLevel = Math.min(CONFIG.MAX_WEAPON_LEVEL, state.player.weaponLevel + 1);
         state.telemetry.autoWeaponUpgrades = (state.telemetry.autoWeaponUpgrades || 0) + 1;
         state.floatingTexts.push({
-          text: `무기 자동 진화! WEAPON Lv${state.player.weaponLevel} (${WEAPON_LEVEL_DESCS[state.player.weaponLevel]})`,
+          text: `무기 자동 진화! WEAPON Lv${state.player.weaponLevel + 1} (${WEAPON_LEVEL_DESCS[state.player.weaponLevel]})`,
           x: state.player.x,
           y: Math.max(85, state.player.y - 58),
           color: '#50e5ff',
@@ -16890,13 +16943,13 @@
     }
   }
 
-  function renderErrorSpriteFringe(path,x,y,size,scale,rotation,strong=false) {
-    const t=state.errorFx.age,tick=Math.floor(t*12),pulse=errorNoise(tick+Math.floor(x));
+  function renderErrorSpriteFringe(path, x, y, size, scale, rotation, strong = false, frameIdx = null) {
+    const t = state.errorFx.age, tick = Math.floor(t * 12), pulse = errorNoise(tick + Math.floor(x));
     ctx.save();
     // Minion hulls have stronger split channels; projectile and boss fringes stay unchanged.
-    const separation=strong?5+Math.floor(pulse*5):3;
-    drawTintedSprite(path,x-separation,y+(strong?-1:0),size,scale,rotation,'#00eeff',strong?0.48:0.28);
-    drawTintedSprite(path,x+separation,y+(strong?1:0),size,scale,rotation,'#ff55b5',strong?0.48:0.28);
+    const separation = strong ? 5 + Math.floor(pulse * 5) : 3;
+    drawTintedSprite(path, x - separation, y + (strong ? -1 : 0), size, scale, rotation, '#00eeff', strong ? 0.48 : 0.28, frameIdx);
+    drawTintedSprite(path, x + separation, y + (strong ? 1 : 0), size, scale, rotation, '#ff55b5', strong ? 0.48 : 0.28, frameIdx);
     const r=Math.max(size[0],size[1])*scale*0.38;
     if(pulse>0.42) {
       ctx.fillStyle=errorColor(x*0.01);ctx.globalAlpha=0.7;
@@ -17224,12 +17277,35 @@
       ctx.fillRect(Math.round(p.x-18),Math.round(p.y-32),36*Math.min(1,p.stunRemaining/0.5),3);
       ctx.restore();
     }
-    // 7. Render Player Bullets (dynamic size, scale, and angle per weapon evolution level)
+    // 7. Render Player Bullets (dynamic size, frame animation, and flying afterimages across all 8 weapon forms)
     for (const pb of state.playerBullets) {
-      const rot = ['Needle', 'Crescent'].includes(pb.shape) ? pb.angle : 0;
-      if(pb.corrupted)renderErrorSpriteFringe(pb.path,pb.x,pb.y,pb.size,pb.scale,rot,true);
-      ctx.save();if(pb.errorMiss)ctx.globalAlpha=0.42;
-      drawRotatedSprite(pb.path, pb.x, pb.y, pb.size, pb.scale, rot, false);ctx.restore();
+      const rot = ['Needle', 'Crescent', 'EnergyBolt', 'EnergyWave'].includes(pb.shape) ? pb.angle : 0;
+      const isAnimatedSheet = (pb.frameCount || 1) > 1;
+      const frameIdx = isAnimatedSheet
+        ? Math.floor(((pb.age || 0) * (pb.animFps || 18)) + (pb.animPhase || 0)) % pb.frameCount
+        : null;
+      if (pb.corrupted) {
+        renderErrorSpriteFringe(pb.path, pb.x, pb.y, pb.size, pb.scale, rot, true, frameIdx);
+      }
+      ctx.save();
+      if (pb.errorMiss) ctx.globalAlpha = 0.42;
+      if (isAnimatedSheet) {
+        const prevFrameIdx = (frameIdx + pb.frameCount - 1) % pb.frameCount;
+        const tailX = pb.x - Math.cos(rot) * 10;
+        const tailY = pb.y - Math.sin(rot) * 10;
+        const drewMain = (() => {
+          if (!pb.errorMiss) {
+            drawSpriteSheetFrame(pb.path, prevFrameIdx, pb.size[0], pb.size[1], tailX, tailY, pb.scale, rot, 0.22);
+          }
+          return drawSpriteSheetFrame(pb.path, frameIdx, pb.size[0], pb.size[1], pb.x, pb.y, pb.scale, rot, 1);
+        })();
+        if (!drewMain) {
+          drawRotatedSprite(pb.path, pb.x, pb.y, pb.size, pb.scale, rot, false);
+        }
+      } else {
+        drawRotatedSprite(pb.path, pb.x, pb.y, pb.size, pb.scale, rot, false);
+      }
+      ctx.restore();
     }
 
     // 8. Render Regular Enemies (with pre-fire muzzle telegraph & diving kamikaze overload FX)
@@ -19090,14 +19166,25 @@
 
   // Native-size tint textures are reusable across every projectile, scale and frame.
   const spriteTintCache=new Map();
-  function drawTintedSprite(relPath,cx,cy,size,scale,angleRad,tintColor,alpha=0.65) {
+  function drawTintedSprite(relPath,cx,cy,size,scale,angleRad,tintColor,alpha=0.65,frameIdx=null) {
     const img=assets.images.get(relPath),[w,h]=size,dw=Math.round(w*scale),dh=Math.round(h*scale);
-    const key=`${relPath}|${w},${h}|${tintColor}`;
+    const sheetInfo = frameIdx !== null ? getLoadedSheetInfo(relPath, w, h) : null;
+    const clampedIdx = sheetInfo
+      ? (((Math.floor(frameIdx) % sheetInfo.frameCount) + sheetInfo.frameCount) % sheetInfo.frameCount)
+      : null;
+    const key = clampedIdx !== null ? `${relPath}|${w},${h}|${tintColor}|f${clampedIdx}` : `${relPath}|${w},${h}|${tintColor}`;
     let tinted=spriteTintCache.get(key);
     if(!tinted && img) {
       tinted=document.createElement('canvas');tinted.width=w;tinted.height=h;
       const paint=tinted.getContext('2d');paint.imageSmoothingEnabled=false;
-      paint.drawImage(img,0,0,w,h);paint.globalCompositeOperation='source-in';paint.fillStyle=tintColor;paint.fillRect(0,0,w,h);
+      if (clampedIdx !== null && sheetInfo) {
+        const sx = sheetInfo.vertical ? 0 : clampedIdx * w;
+        const sy = sheetInfo.vertical ? clampedIdx * h : 0;
+        paint.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+      } else {
+        paint.drawImage(img,0,0,w,h);
+      }
+      paint.globalCompositeOperation='source-in';paint.fillStyle=tintColor;paint.fillRect(0,0,w,h);
       paint.globalCompositeOperation='source-over';
       if(spriteTintCache.size>=128)spriteTintCache.delete(spriteTintCache.keys().next().value);
       spriteTintCache.set(key,tinted);
@@ -19801,15 +19888,17 @@
     }
     if (buildEl && state.player) {
       const p = state.player;
-      const wpProgress = p.weaponLevel >= 4
-        ? 'Lv4 MAX'
-        : `Lv${p.weaponLevel} (${state.bossesDefeatedCount % CONFIG.WEAPON_AUTO_UPGRADE_EVERY}/${CONFIG.WEAPON_AUTO_UPGRADE_EVERY})`;
+      const maxWp = CONFIG.MAX_WEAPON_LEVEL;
+      const wpDisplay = p.weaponLevel + 1;
+      const wpProgress = p.weaponLevel >= maxWp
+        ? `Lv${maxWp + 1} MAX`
+        : `Lv${wpDisplay} (${state.bossesDefeatedCount % CONFIG.WEAPON_AUTO_UPGRADE_EVERY}/${CONFIG.WEAPON_AUTO_UPGRADE_EVERY})`;
       const droneStr = state.allyDrones.length > 0 ? ` / 보조기×${state.allyDrones.length}` : '';
       buildEl.textContent = `HP+${p.vitalityLevel} (${p.hp}/${p.maxHp}) / WP ${wpProgress} / MOB+${p.mobilityLevel}${droneStr}`;
     }
     const wpBtn = document.getElementById('btn-cycle-weapon');
     if (wpBtn && state.player) {
-      wpBtn.textContent = `장비 레벨: Lv${state.player.weaponLevel}`;
+      wpBtn.textContent = `장비 레벨: Lv${state.player.weaponLevel + 1}/${CONFIG.MAX_WEAPON_LEVEL + 1}`;
     }
     const skillBtn=document.getElementById('btn-cycle-skills');
     if(skillBtn && state.player) skillBtn.textContent=`스킬 강화: +${state.player.skillLevel}`;
@@ -19833,7 +19922,7 @@
     statsEl.innerHTML = [
       `도달 단계: ${document.getElementById('stage-label')?.textContent || ''}`,
       `누적 웨이브 타이머: ${getFormattedTimerText()} (누적 ${Math.floor(state.cumulativeWaveTime)}초)`,
-      `선택 강화: 체력 +${p ? p.vitalityLevel : 0} / 장비 Lv${p ? p.weaponLevel : 0} / 기동성 +${p ? p.mobilityLevel : 0} / 스킬 +${p ? p.skillLevel : 0}`,
+      `선택 강화: 체력 +${p ? p.vitalityLevel : 0} / 장비 Lv${(p ? p.weaponLevel : 0) + 1} / 기동성 +${p ? p.mobilityLevel : 0} / 스킬 +${p ? p.skillLevel : 0}`,
       `최종 점수: ${state.score.toLocaleString()}`
     ].join('<br/>');
 
@@ -20270,7 +20359,7 @@
       openRewardSelection(evenTier);
     } else if (action === 'cycle-weapon') {
       if (state.player) {
-        state.player.weaponLevel = (state.player.weaponLevel + 1) % 5;
+        state.player.weaponLevel = (state.player.weaponLevel + 1) % (CONFIG.MAX_WEAPON_LEVEL + 1);
         updateHudBadges();
       }
     } else if (action === 'cycle-skills') {
@@ -20602,7 +20691,7 @@
     }
     if(params.get('skills')) state.player.skillLevel=Math.max(0,Math.min(4,Number(params.get('skills')) || 0));
     if (params.get('wp')) {
-      state.player.weaponLevel = Math.max(0, Math.min(4, Number(params.get('wp')) || 0));
+      state.player.weaponLevel = Math.max(0, Math.min(CONFIG.MAX_WEAPON_LEVEL, Number(params.get('wp')) || 0));
     }
     if (params.get('mob')) {
       state.player.mobilityLevel = Math.max(0, Math.min(4, Number(params.get('mob')) || 0));

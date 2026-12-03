@@ -44,13 +44,13 @@
           </button>
         </div>
 
-        <!-- Even-Tier Boss Reward Selection Modal (3 Upgrades: Infinite Vitality, Mobility Buff, Skill Upgrade; Weapon auto-evolves every 3 bosses) -->
+        <!-- Even-Tier Boss Reward Selection Modal (3 Upgrades: Infinite Vitality, Mobility Buff, Skill Upgrade; Weapon auto-evolves every 2 bosses) -->
         <div id="reward-screen" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reward-title">
           <div class="reward-modal">
             <div class="reward-header">
               <span id="reward-tier-badge" class="reward-badge">TIER 02 BOSS DEFEATED</span>
               <h2 id="reward-title">보스 격파 보상 선택</h2>
-              <p class="reward-desc">강화 항목 중 <strong>하나</strong>를 선택하세요 (클릭 또는 키보드 <strong>1 / 2 / 3</strong> · 무기는 보스 3회 격파마다 자동 진화)</p>
+              <p class="reward-desc">강화 항목 중 <strong>하나</strong>를 선택하세요 (클릭 또는 키보드 <strong>1 / 2 / 3</strong> · 무기는 보스 2회 격파마다 자동 진화)</p>
             </div>
             <div class="reward-cards">
               <button type="button" class="reward-card" data-reward="vitality" id="reward-card-1">
@@ -235,7 +235,7 @@
         <span class="debug-label">보상·강화:</span>
         <button type="button" data-action="open-supply">보급품 선택창</button>
         <button type="button" data-action="open-reward">짝수보스 보상창</button>
-        <button type="button" data-action="cycle-weapon" id="btn-cycle-weapon">장비 레벨: Lv0</button>
+        <button type="button" data-action="cycle-weapon" id="btn-cycle-weapon">장비 레벨: Lv1/8</button>
         <button type="button" data-action="cycle-skills" id="btn-cycle-skills">스킬 강화: +0</button>
         <button type="button" data-action="cycle-mobility" id="btn-cycle-mobility">기동성: +0</button>
       </div>

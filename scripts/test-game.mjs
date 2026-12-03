@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -334,20 +335,60 @@ for (const fps of [30, 60]) {
  });
 }
 
-test('Weapon form 4 fires only one forward piercing crescent; form 5 fires three directions', () => {
- for (const level of [3, 4]) {
-  fresh(); s.player.weaponLevel = level; g.firePlayerWeapon(s.player);
-  const shots = s.playerBullets;
-  assert.equal(shots.length, level === 3 ? 1 : 3);
-  assert.ok(shots.every(b => b.path === 'bullets/Player_Piercing_Crescent.png' && b.piercing));
-  assert.equal(s.player.fireCooldown, 0.12);
-  assert.ok(shots.every(b => b.damage === (level === 3 ? 25 : 27)));
-  assert.ok(shots.some(b => b.vy === 0));
-  if (level === 4) { assert.ok(shots[0].vy < 0 && shots[2].vy > 0); assert.equal(shots[0].vx, shots[2].vx); }
- }
-});
-test('One crescent passes through successive enemies and damages each only once', () => {
+test('All 8 weapon forms (Lv0..Lv7) match sketch compositions, parallel twin diagonals, EnergyBolt, and piercing EnergyWave', () => {
+ fresh(); s.player.weaponLevel = 0; g.firePlayerWeapon(s.player);
+ assert.equal(s.playerBullets.length, 1);
+ assert.ok(!s.playerBullets[0].piercing && s.playerBullets[0].path === 'bullets/Colors/Cyan/Needle.png');
+
+ fresh(); s.player.weaponLevel = 1; g.firePlayerWeapon(s.player);
+ assert.equal(s.playerBullets.length, 2);
+ assert.ok(s.playerBullets.every(b => !b.piercing && b.path === 'bullets/Colors/Cyan/Needle.png' && b.vy === 0));
+ assert.notEqual(s.playerBullets[0].y, s.playerBullets[1].y);
+
+ fresh(); s.player.weaponLevel = 2; g.firePlayerWeapon(s.player);
+ assert.equal(s.playerBullets.length, 1);
+ assert.equal(s.playerBullets[0].path, 'bullets/Player_Energy_Bolt_Sheet.png');
+ assert.equal(s.playerBullets[0].frameCount, 6);
+ assert.equal(s.playerBullets[0].piercing, false);
+
  fresh(); s.player.weaponLevel = 3; g.firePlayerWeapon(s.player);
+ assert.equal(s.playerBullets.length, 5);
+ const lv3Bolts = s.playerBullets.filter(b => b.path === 'bullets/Player_Energy_Bolt_Sheet.png');
+ const lv3Needles = s.playerBullets.filter(b => b.path === 'bullets/Colors/Cyan/Needle.png');
+ assert.equal(lv3Bolts.length, 1);
+ assert.equal(lv3Needles.length, 4);
+ const upPair3 = lv3Needles.filter(b => b.vy < 0);
+ const dnPair3 = lv3Needles.filter(b => b.vy > 0);
+ assert.equal(upPair3.length, 2); assert.equal(dnPair3.length, 2);
+ assert.equal(upPair3[0].vx, upPair3[1].vx); assert.equal(upPair3[0].vy, upPair3[1].vy);
+ assert.notEqual(upPair3[0].y, upPair3[1].y);
+
+ fresh(); s.player.weaponLevel = 4; g.firePlayerWeapon(s.player);
+ assert.equal(s.playerBullets.length, 1);
+ assert.equal(s.playerBullets[0].path, 'bullets/Player_Energy_Wave_Sheet.png');
+ assert.equal(s.playerBullets[0].frameCount, 6);
+ assert.equal(s.playerBullets[0].piercing, true);
+
+ fresh(); s.player.weaponLevel = 5; g.firePlayerWeapon(s.player);
+ assert.equal(s.playerBullets.length, 5);
+ assert.equal(s.playerBullets.filter(b => b.path === 'bullets/Player_Energy_Wave_Sheet.png' && b.piercing).length, 1);
+ assert.equal(s.playerBullets.filter(b => b.path === 'bullets/Colors/Cyan/Needle.png' && !b.piercing).length, 4);
+
+ fresh(); s.player.weaponLevel = 6; g.firePlayerWeapon(s.player);
+ assert.equal(s.playerBullets.length, 3);
+ assert.equal(s.playerBullets.filter(b => b.path === 'bullets/Player_Energy_Wave_Sheet.png' && b.piercing && b.vy === 0).length, 1);
+ const lv6Bolts = s.playerBullets.filter(b => b.path === 'bullets/Player_Energy_Bolt_Sheet.png' && !b.piercing);
+ assert.equal(lv6Bolts.length, 2);
+ assert.ok(lv6Bolts.some(b => b.vy < 0) && lv6Bolts.some(b => b.vy > 0));
+
+ fresh(); s.player.weaponLevel = 7; g.firePlayerWeapon(s.player);
+ assert.equal(s.playerBullets.length, 3);
+ assert.ok(s.playerBullets.every(b => b.path === 'bullets/Player_Energy_Wave_Sheet.png' && b.piercing));
+ assert.ok(s.playerBullets[0].vy < 0 && s.playerBullets[1].vy === 0 && s.playerBullets[2].vy > 0);
+ assert.equal(s.playerBullets[0].vx, s.playerBullets[2].vx);
+});
+test('One EnergyWave passes through successive enemies and damages each only once', () => {
+ fresh(); s.player.weaponLevel = 4; g.firePlayerWeapon(s.player);
  const shot = s.playerBullets[0]; shot.vx = shot.vy = 0;
  const a = g.spawnWaveEnemy(3, { enemyIdx: 2 }), b = g.spawnWaveEnemy(3, { enemyIdx: 2 });
  a.x = 950; b.x = 1100; a.y = b.y = 350; a.hp = b.hp = 1000;
@@ -360,9 +401,9 @@ test('One crescent passes through successive enemies and damages each only once'
  assert.equal(shot.hitTargets.size, 2);
  shot.x = 1400; g.updatePlayerBullets(0); assert.equal(s.playerBullets.length, 0);
 });
-test('Piercing shot hits a boss once and passes through invulnerable escorts without damaging them', () => {
+test('Piercing EnergyWave hits a boss once and passes through invulnerable escorts without damaging them', () => {
  fresh(); g.startRevealedFinalBoss(); const boss = s.boss; boss.entering = false;
- s.player.weaponLevel = 3; g.firePlayerWeapon(s.player); const shot = s.playerBullets[0]; shot.vx = shot.vy = 0;
+ s.player.weaponLevel = 4; g.firePlayerWeapon(s.player); const shot = s.playerBullets[0]; shot.vx = shot.vy = 0;
  const escort = s.escorts[0];
  for (const target of [escort, boss]) {
   const box = g.getRotatedBounds(target.x, target.y, target.spec, false, target.scale);
@@ -371,13 +412,6 @@ test('Piercing shot hits a boss once and passes through invulnerable escorts wit
   g.updatePlayerBullets(0); g.updatePlayerBullets(0);
   assert.equal(target.hp, target === boss ? hp - shot.damage : hp);
   assert.ok(s.playerBullets.includes(shot));
- }
-});
-test('Weapon forms 1 to 3 retain their previous non-piercing volleys', () => {
- for (const level of [0, 1, 2]) {
-  fresh(); s.player.weaponLevel = level; g.firePlayerWeapon(s.player);
-  assert.equal(s.playerBullets.length, [1, 2, 4][level]);
-  assert.ok(s.playerBullets.every(b => !b.piercing && b.path === 'bullets/Colors/Cyan/Needle.png'));
  }
 });
 
@@ -713,8 +747,8 @@ test('Player laser starts at the forward muzzle with a small activation shake an
 });
 
 for(const fps of [30,60]) {
- test(`Laser clears existing shots, suppresses all five weapon forms for six seconds, and resumes after ending (${fps}fps)`,()=>{
-  for(const level of [0,1,2,3,4]) {
+ test(`Laser clears existing shots, suppresses all eight weapon forms for six seconds, and resumes after ending (${fps}fps)`,()=>{
+  for(const level of [0,1,2,3,4,5,6,7]) {
    fresh();s.player.weaponLevel=level;g.firePlayerWeapon(s.player);
    assert.ok(s.playerBullets.length>0);const count=s.player.shotCounter;
    g.usePlayerSkill('laser');assert.equal(s.playerBullets.length,0);
@@ -2485,21 +2519,24 @@ test('Ally drones fire at enemies, scale automatically with Boss HP progression,
  g.deployAllyDrones(2);assert.equal(s.allyDrones.length,2);
  g.resetGame();assert.equal(s.allyDrones.length,0);
 });
-test('Weapons auto-evolve every 3 defeated bosses (Stages 3, 6, 9, 12 -> Lv1..Lv4)',()=>{
+test('Weapons auto-evolve every 2 defeated bosses (Stages 2..14 -> Lv0..Lv7)',()=>{
  fresh();const p=s.player;
  assert.equal(p.weaponLevel,0);
- const bossTiers=[1,2,3,4,5,10,6,7,15,11,9,8];
+ const bossTiers=[1,2,3,4,5,10,6,7,15,11,9,8,12,13,14];
  for(let idx=0;idx<bossTiers.length;idx++){
   const t=bossTiers[idx];
   if(t===11)g.startChainBoss({combat:true,campaign:true,skipEntrance:true});
   else g.startTierBoss(t);
-  if(t===8){s.boss.tier8P3Complete=true;}
+  if(t===8)s.boss.tier8P3Complete=true;
+  if(t===12)s.boss.errorP3Complete=true;
+  if(t===13)s.boss.tier13P3Complete=true;
+  if(t===14)s.boss.tier14P3Complete=true;
   g.handleBossDefeated();
   if(s.mode==='REWARD')g.applyRewardChoice('vitality');
-  const expectedLv=Math.min(4,Math.floor((idx+1)/3));
+  const expectedLv=Math.min(7,Math.floor((idx+1)/2));
   assert.equal(p.weaponLevel,expectedLv,`After ${idx+1} boss(es), weaponLevel is Lv${expectedLv}`);
  }
- assert.equal(p.weaponLevel,4);
+ assert.equal(p.weaponLevel,7);
 });
 test('Supply pickup uses swept contact, cannot be claimed twice, and respects pause/reset',()=>{
  fresh();const p=s.player;p.hp=1;p.prevX=p.x;p.prevY=p.y;
@@ -3993,6 +4030,52 @@ test('Ordnance_V2 sheets exist with exact frame dimensions and upgrade Tier 06 s
  g.updateGame(0.02);
  assert.ok(s.explosions.some(ex=>ex.kind==='MISSILE'),'Wing missile detonation creates MISSILE explosion');
  assert.ok(s.telemetry.tier6MissilesSpawned>=1);
+ g.renderGame();
+});
+
+test('Player_Energy_Bolt_Sheet and Player_Energy_Wave_Sheet ship with exact 6-frame dims, transparent BG, and animate cleanly',()=>{
+ function decodeAlphaPixels(rel){
+  const buf=fs.readFileSync(fileURLToPath(new URL(`../${rel}`,import.meta.url)));
+  const w=buf.readUInt32BE(16),h=buf.readUInt32BE(20);
+  let pos=8;const idats=[];
+  while(pos<buf.length){const len=buf.readUInt32BE(pos),tag=buf.toString('ascii',pos+4,pos+8);if(tag==='IDAT')idats.push(buf.subarray(pos+8,pos+8+len));pos+=12+len;}
+  const raw=zlib.inflateSync(Buffer.concat(idats));
+  const out=Buffer.alloc(w*h*4),stride=w*4;
+  for(let y=0;y<h;y++){
+   const flt=raw[y*(stride+1)],row=raw.subarray(y*(stride+1)+1,(y+1)*(stride+1));
+   for(let x=0;x<stride;x++){
+    let val=row[x];
+    const a=x>=4?out[y*stride+x-4]:0,b=y>0?out[(y-1)*stride+x]:0,c=(x>=4&&y>0)?out[(y-1)*stride+x-4]:0;
+    if(flt===1)val=(val+a)&255;else if(flt===2)val=(val+b)&255;else if(flt===3)val=(val+((a+b)>>1))&255;else if(flt===4){const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);val=(val+(pa<=pb&&pa<=pc?a:(pb<=pc?b:c)))&255;}
+    out[y*stride+x]=val;
+   }
+  }
+  return {w,h,out};
+ }
+ for(const [rel,w,h,fw,fh] of [
+  ['assets/bullets/Player_Energy_Bolt_Sheet.png',24,72,24,12],
+  ['assets/bullets/Player_Energy_Wave_Sheet.png',30,216,30,36]
+ ]){
+  const {w:pw,h:ph,out}=decodeAlphaPixels(rel);
+  assert.equal(pw,w);assert.equal(ph,h);
+  // Transparent outer corner pixels (zero opaque black rectangle background)
+  for(const [cx,cy] of [[0,0],[w-1,0],[0,fh-1],[w-1,fh-1]]){
+   assert.equal(out[(cy*w+cx)*4+3],0,`${rel} corner (${cx},${cy}) is transparent`);
+  }
+  // Six frames are all non-empty and visually distinct from frame 0
+  const frameHashes=new Set();
+  for(let f=0;f<6;f++)frameHashes.add(Buffer.from(out.subarray(f*fw*fh*4,(f+1)*fw*fh*4)).toString('base64'));
+  assert.equal(frameHashes.size,6,`${rel} contains 6 distinct animated frames`);
+ }
+ // Verify age advances and both normal + Error-corrupted animated bullets render cleanly
+ fresh();s.player.weaponLevel=6;g.firePlayerWeapon(s.player);
+ s.player.fireCooldown=1e6;
+ assert.equal(s.playerBullets.length,3);
+ assert.ok(s.playerBullets.every(b=>b.age===0&&b.frameCount===6));
+ tick(0.15);
+ assert.ok(s.playerBullets.length===3&&s.playerBullets.every(b=>b.age>0.14));
+ g.renderGame();
+ s.playerBullets.forEach(b=>{b.corrupted=true;});
  g.renderGame();
 });
 
