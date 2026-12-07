@@ -898,7 +898,9 @@ test('Electricity and rush-fleet stages lead to error stage 13, singularity stag
  g.startTierBoss(12);g.handleBossDefeated();finishErrorHandsForTest();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,13);
  g.startTierBoss(13);s.boss.tier13P3Complete=true;g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,14);
  g.applyRewardChoice('skills');assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,14);
- g.startTierBoss(14);s.boss.tier14P3Complete=true;g.handleBossDefeated();assert.equal(s.phase,'FINAL_SHADOW');
+ g.startTierBoss(14);s.boss.tier14P3Complete=true;g.handleBossDefeated();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,16);
+ g.startTierBoss(16,{mainBossOnly:true});g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,16);
+ g.applyRewardChoice('skills');assert.equal(s.phase,'FINAL_SHADOW');
  g.jumpToTierWave(g.getPatternTier(10));assert.equal(s.currentTier,11);assert.equal(s.boss.kind,'CHAIN_BOSS');
 });
 
@@ -3221,7 +3223,7 @@ test('Tier 13 Boss P3 enters sky-blue Berserk form alongside hyper-spinning Neut
 });
 
 test('Tier 14 Chronos assets, wave minions (gear/needle/hitch/zones), Slow & Haste speed fields',()=>{
- assert.equal(g.CONFIG.TOTAL_TIERS,15);
+ assert.equal(g.CONFIG.TOTAL_TIERS,16);
  assert.equal(g.getStageNumber(14),15);
  assert.equal(g.BOSS_HP_TABLE[14],11500);
  assert.deepEqual([...g.SPRITE_SPECS['bosses/Tier_14/Boss.png'].size],[32,48]);
@@ -3568,11 +3570,12 @@ test('Tier 14 Chronos P3 revives at 1.2x HP with spinning swords, runs 7s/h cumu
  assert.equal(b2.tier14P3,null);
  assert.equal(b2.tier14P3Complete,true);
  assert.equal(s.player.hp,4,'Clearing revived Chronos before 12:00 restores +2 HP');
- assert.equal(s.phase,'FINAL_SHADOW','Stage 15 Chronos transitions directly into Final Boss');
+ assert.equal(s.phase,'WAVE','Stage 15 Chronos transitions to Stage 16 Heavy Artillery Wave before Final Boss');
+ assert.equal(s.currentTier,16);
 });
 
 test('Tier 15 Acid stage placement, animated FX sheets, Fireman traveling extinguisher clouds, yellow 1-DMG (+40% exposure) drums, Lasers_V2 assets, pools, and persistent P2 gas',()=>{
- assert.equal(g.CONFIG.TOTAL_TIERS,15);
+ assert.equal(g.CONFIG.TOTAL_TIERS,16);
  assert.equal(g.getStageNumber(15),9);
  assert.equal(g.getPatternTier(9),15);
  assert.equal(g.BOSS_HP_TABLE[15],7000);
@@ -4077,6 +4080,904 @@ test('Player_Energy_Bolt_Sheet and Player_Energy_Wave_Sheet ship with exact 6-fr
  g.renderGame();
  s.playerBullets.forEach(b=>{b.corrupted=true;});
  g.renderGame();
+});
+
+test('Tier 16 Wave=Trio Vanguard (active roaming, 376 rapid sequence, 514 explosive lethal shells, 509->932 energy orb, standard lasers) -> 670 Articulated Carrier',()=>{
+ assert.equal(g.CONFIG.TOTAL_TIERS,16);
+ assert.equal(g.getStageNumber(16),16);
+ assert.equal(g.BOSS_HP_TABLE[16],24000);
+ assert.equal(g.CONFIG.TIER16_TRIO_HP,8400);
+ assert.equal(g.CONFIG.TIER16_TRIO_HP_BY_IDX[1],8400);
+ assert.equal(g.CONFIG.TIER16_TRIO_HP_BY_IDX[2],9600);
+ assert.equal(g.CONFIG.TIER16_TRIO_HP_BY_IDX[3],7200);
+
+ // 1. Asset integrity, exact dimensions, transparent corners & 6 distinct frames on all 3 bespoke bullet sheets + 3 modular 670 parts
+ function decodeRgba(rel){
+  const buf=fs.readFileSync(fileURLToPath(new URL(`../${rel}`,import.meta.url)));
+  const w=buf.readUInt32BE(16),h=buf.readUInt32BE(20),idats=[];
+  for(let p=8;p<buf.length;){const n=buf.readUInt32BE(p),t=buf.toString('ascii',p+4,p+8),d=buf.subarray(p+8,p+8+n);if(t==='IDAT')idats.push(d);p+=12+n;}
+  const raw=zlib.inflateSync(Buffer.concat(idats)),stride=w*4,out=Buffer.alloc(w*h*4);
+  for(let y=0;y<h;y++){
+   const flt=raw[y*(stride+1)];
+   for(let x=0;x<stride;x++){
+    let val=raw[y*(stride+1)+1+x];
+    const a=x>=4?out[y*stride+x-4]:0,b=y>0?out[(y-1)*stride+x]:0,c=(x>=4&&y>0)?out[(y-1)*stride+x-4]:0;
+    if(flt===1)val=(val+a)&255;else if(flt===2)val=(val+b)&255;else if(flt===3)val=(val+((a+b)>>1))&255;else if(flt===4){const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);val=(val+(pa<=pb&&pa<=pc?a:(pb<=pc?b:c)))&255;}
+    out[y*stride+x]=val;
+   }
+  }
+  return {w,h,out};
+ }
+ for(const [rel,ew,eh,fw,fh] of [
+  ['assets/bullets/Enemy_Tier16_376_Shot_Sheet.png',24,72,24,12],
+  ['assets/bullets/Enemy_Tier16_514_Shell_Sheet.png',28,108,28,18],
+  ['assets/bullets/Enemy_Tier16_509_MegaOrb_Sheet.png',44,192,44,32],
+  ['assets/bullets/Enemy_Tier16_Mech_NukeOrb_Sheet.png',24,144,24,24]
+ ]){
+  const {w,h,out}=decodeRgba(rel);
+  assert.equal(w,ew,`${rel} width=${ew}`);
+  assert.equal(h,eh,`${rel} height=${eh}`);
+  for(const [cx,cy] of [[0,0],[w-1,0],[0,fh-1],[w-1,fh-1]]){
+   assert.equal(out[(cy*w+cx)*4+3],0,`${rel} corner (${cx},${cy}) transparent`);
+  }
+  const hashes=new Set();
+  for(let f=0;f<6;f++)hashes.add(Buffer.from(out.subarray(f*fw*fh*4,(f+1)*fw*fh*4)).toString('base64'));
+  assert.equal(hashes.size,6,`${rel} has 6 distinct animated frames`);
+ }
+ {
+  const rel='assets/effects/Tier16_Mech_Blast_Sheet.png';
+  const {w,h,out}=decodeRgba(rel);
+  assert.equal(w,128,`${rel} width=128`);
+  assert.equal(h,1536,`${rel} height=1536`);
+  for(const [cx,cy] of [[0,0],[127,0],[0,127],[127,127]]){
+   assert.equal(out[(cy*w+cx)*4+3],0,`${rel} corner (${cx},${cy}) transparent`);
+  }
+  const hashes=new Set();
+  for(let f=0;f<12;f++)hashes.add(Buffer.from(out.subarray(f*128*128*4,(f+1)*128*128*4)).toString('base64'));
+  assert.equal(hashes.size,12,`${rel} has 12 distinct animated frames`);
+ }
+ for(const [rel,ew,eh] of [
+  ['assets/enemies/Tier_16/Enemy_01.png',64,32],
+  ['assets/enemies/Tier_16/Enemy_02.png',64,32],
+  ['assets/enemies/Tier_16/Enemy_03.png',64,32],
+  ['assets/enemies/Tier_16/Enemy_03_Open.png',64,32],
+  ['assets/enemies/Tier_16/Enemy_03_Transition_Sheet.png',64,192],
+  ['assets/enemies/Tier_16/Carrier_Drone.png',31,32],
+  ['assets/bosses/Tier_16/Boss.png',65,96],
+  ['assets/bosses/Tier_16/Boss_Body_Front.png',65,96],
+  ['assets/bosses/Tier_16/Boss_Hatch_Left.png',12,7],
+  ['assets/bosses/Tier_16/Boss_Hatch_Right.png',12,7],
+  ['assets/bosses/Tier_16/Boss_Laser_Pod.png',11,20],
+  ['assets/bosses/Tier_16/Boss_Upper_Head.png',27,20],
+  ['assets/bosses/Tier_16/Mech_Torso.png',32,28],
+  ['assets/bosses/Tier_16/Mech_LeftArm_Upper.png',21,14],
+  ['assets/bosses/Tier_16/Mech_LeftArm_Forearm.png',19,11],
+  ['assets/bosses/Tier_16/Mech_LeftArm_Fist.png',7,11],
+  ['assets/bosses/Tier_16/Mech_RightArm_Upper.png',20,14],
+  ['assets/bosses/Tier_16/Mech_RightArm_Cannon.png',29,18],
+  ['assets/bosses/Tier_16/Mech_RightArm_CannonPod.png',27,18],
+  ['assets/bosses/Tier_16/Mech_RightArm_Forearm.png',17,8],
+  ['assets/bosses/Tier_16/Mech_RightArm_Claw.png',9,7],
+  ['assets/bosses/Tier_16/Mech_Shield.png',38,4],
+  ['assets/effects/Tier16_Cannon_Charge_Sheet.png',32,192],
+  ['assets/ui/boss_bars/Tier_16_Full.png',64,32]
+ ]){
+  const buf=fs.readFileSync(fileURLToPath(new URL(`../${rel}`,import.meta.url)));
+  assert.equal(buf.readUInt32BE(16),ew,`${rel} width=${ew}`);
+  assert.equal(buf.readUInt32BE(20),eh,`${rel} height=${eh}`);
+ }
+
+ // 2. Unified Stage 16 Wave = Trio Vanguard directly (zero separate random mobs) + Active Free-Roaming Movement
+ fresh();g.jumpToTierWave(16);s.player.invulnTimer=999;s.meteorSpawnTimer=1e6;
+ assert.equal(s.phase,'WAVE');
+ assert.equal(s.currentTier,16);
+ assert.equal(s.enemies.length,0,'Stage 16 wave does not spawn generic random mob fleet');
+ assert.ok(s.boss&&s.boss.t16Stage==='TRIO');
+ assert.equal(s.boss.t16Trio.length,3);
+ assert.equal(s.boss.hp,25200,'3 Trio bosses total HP = 25200 (9600 + 8400 + 7200, all > 7000)');
+ assert.equal(g.getFormattedTimerText(),'Boss','Timer shows Boss during Trio wave');
+
+ const [u514,u509,u376]=s.boss.t16Trio;
+ assert.equal(u514.maxHp,9600,'514 (4-shot heavy) has highest Trio HP = 9600');
+ assert.equal(u376.maxHp,8400,'376 (rapid fire) has middle Trio HP = 8400');
+ assert.equal(u509.maxHp,7200,'509 (single mega orb) has lowest Trio HP = 7200');
+ assert.ok(u514.maxHp>=7000&&u376.maxHp>=7000&&u509.maxHp>=7000,'all 3 Trio bosses have >= 7000 HP');
+ assert.ok(u514.maxHp>u376.maxHp&&u376.maxHp>u509.maxHp,'HP strictly ordered 514 > 376 > 509');
+
+ s.boss.entering=false;
+ for(const m of s.boss.t16Trio){m.entering=false;m.x=m.homeX;m.y=m.homeY;m.t16.timer=99;}
+ const traveled=[0,0,0];
+ for(let i=0;i<50;i++){
+  const prevPos=s.boss.t16Trio.map(m=>({x:m.x,y:m.y}));
+  tick(0.05);
+  for(let k=0;k<3;k++){
+   const m=s.boss.t16Trio[k];
+   traveled[k]+=Math.hypot(m.x-prevPos[k].x,m.y-prevPos[k].y);
+  }
+ }
+ assert.equal(s.enemies.length,0,'generic enemies stay 0 during Trio wave');
+ for(let i=0;i<3;i++){
+  const m=s.boss.t16Trio[i];
+  assert.ok(traveled[i]>120,`Trio member ${i} (${m.t16.variant}) roams actively instead of sitting static (traveled ${traveled[i].toFixed(1)}px)`);
+  assert.ok(m.x>=g.CONFIG.ENEMY_MIN_X+70&&m.x<=g.CONFIG.CANVAS_WIDTH-70,'Trio stays inside arena right-third');
+ }
+
+ // 3. 376 0.2s staccato sequential cannon fire & average Orange lasers
+ s.enemyBullets=[];s.lasers=[];
+ u376.t16.cycleCount=0;u376.t16.mode='IDLE';u376.t16.timer=0.01;
+ tick(0.05);
+ assert.equal(u376.t16.mode,'CANNON_CHARGE');
+ g.renderGame();
+ tick(0.56);
+ assert.equal(u376.t16.mode,'CANNON_SPRAY');
+ g.renderGame();
+ assert.equal(s.enemyBullets.filter(b=>b.t16BulletKind==='376').length,1,'376 fires shot #1 immediately');
+ tick(0.15);
+ assert.equal(s.enemyBullets.filter(b=>b.t16BulletKind==='376').length,1,'376 holds 0.2s cadence before shot #2');
+ tick(0.06);
+ assert.equal(s.enemyBullets.filter(b=>b.t16BulletKind==='376').length,2,'376 fires shot #2 at 0.20s');
+ tick(0.20);
+ assert.equal(s.enemyBullets.filter(b=>b.t16BulletKind==='376').length,3,'376 fires shot #3 at 0.40s');
+ const seenShots376=new Set(s.enemyBullets.filter(b=>b.t16BulletKind==='376'));
+ for(let i=0;i<50&&u376.t16.mode==='CANNON_SPRAY';i++){tick(0.05);for(const b of s.enemyBullets)if(b.t16BulletKind==='376')seenShots376.add(b);}
+ const shots376=[...seenShots376];
+ assert.equal(u376.t16.shotIdx,12,'376 increments shotIdx across full 12-shot 0.2s burst');
+ assert.equal(shots376.length,12,`376 fires full 12-shot 0.2s burst (got ${shots376.length})`);
+ assert.ok(shots376.every(b=>b.sheetPath==='bullets/Enemy_Tier16_376_Shot_Sheet.png'));
+
+ s.lasers=[];s.enemyBullets=[];
+ u376.t16.cycleCount=1;u376.t16.mode='IDLE';u376.t16.timer=0.01;
+ tick(0.65);
+ const lasers376=s.lasers.filter(l=>l.kind==='TIER16_376_LASER');
+ assert.equal(lasers376.length,2,'376 fires twin Orange lasers');
+ assert.ok(lasers376.every(l=>l.color==='Orange'&&!l.smallLaser&&g.getLaserStageThicknessPx(l,3)===24),`376 lasers use average standard size (${lasers376.map(l=>g.getLaserStageThicknessPx(l,3))})`);
+
+ // 3b. 376 4-pass ultra-fast Ping-Pong Dash — Miss Path (all 4 alternating passes: R->L, L->R, R->L, L->R)
+ s.lasers=[];s.enemyBullets=[];
+ u514.t16.timer=99;u509.t16.timer=99;
+ s.player.invulnTimer=0;s.player.stunRemaining=0;s.player.hp=5;
+ s.player.x=260;s.player.y=600;
+ u376.x=u376.homeX;u376.y=300;
+ u376.t16.cycleCount=2;u376.t16.mode='IDLE';u376.t16.timer=0.01;
+ tick(0.05);
+ assert.equal(u376.t16.mode,'DASH_WARN','376 enters DASH_WARN on cycle 2');
+ u376.t16.dashY=240; // keep dash lane safely away from player
+ const dashDirs=[];let sawEdgeWarn=false,maxAbsDashVx=0;
+ for(let i=0;i<300&&u376.t16.mode!=='IDLE';i++){
+  s.player.y=u376.t16.dashY<360?620:100; // dodge out of whichever lane 376 locks
+  tick(0.025);
+  if(u376.t16.mode==='DASH_EDGE_WARN')sawEdgeWarn=true;
+  if(u376.t16.mode==='DASH_RUN'){
+   maxAbsDashVx=Math.max(maxAbsDashVx,Math.abs(u376.t16.dashVx));
+   if(dashDirs[dashDirs.length-1]!==u376.t16.dashDir)dashDirs.push(u376.t16.dashDir);
+   g.renderGame();
+  }
+ }
+ assert.equal(dashDirs.join(','),'-1,1,-1,1','376 miss executes 4 alternating R->L / L->R passes');
+ assert.ok(sawEdgeWarn,'376 shows directional edge warning between ping-pong passes');
+ assert.ok(maxAbsDashVx>=1500,'376 ping-pong dash speed is ultra-fast');
+ assert.equal(u376.t16.mode,'IDLE','376 smoothly returns to IDLE after completing 4 passes');
+
+ // 3c. 376 4-pass Ping-Pong Dash — Hit Path (1 dmg + stun + immediate abort -> slow return)
+ s.lasers=[];s.enemyBullets=[];
+ s.player.invulnTimer=0;s.player.stunRemaining=0;s.player.hp=5;
+ s.player.x=320;s.player.y=360;
+ u376.x=u376.homeX;u376.y=360;
+ u376.t16.cycleCount=2;u376.t16.mode='IDLE';u376.t16.timer=0.01;
+ tick(0.05);
+ assert.equal(u376.t16.mode,'DASH_WARN');
+ for(let i=0;i<80&&u376.t16.mode!=='DASH_RETREAT';i++)tick(0.025);
+ assert.equal(u376.t16.mode,'DASH_RETREAT','376 enters DASH_RETREAT immediately on player hit');
+ assert.equal(s.player.hp,4,'376 dash deals 1 damage on hit');
+ assert.ok(s.player.stunRemaining>=1.1,'376 dash stuns player on hit');
+ assert.ok(u376.t16.dashPassIdx<4,'376 aborts remaining passes after hitting player');
+ for(let i=0;i<160&&u376.t16.mode!=='IDLE';i++){
+  tick(0.04);
+  assert.notEqual(u376.t16.mode,'DASH_RUN','no further dash passes after hit retreat starts');
+ }
+ assert.equal(u376.t16.mode,'IDLE');
+ assert.ok(u376.x>=g.CONFIG.ENEMY_MIN_X+70,'376 slowly returns to right-third');
+
+ // 4. 514 heavy explosive artillery: deliberate pause between 1->2->3->4, 2 dmg, bespoke shell sheet, airburst explosions
+ s.lasers=[];s.enemyBullets=[];s.explosions=[];
+ s.player.invulnTimer=999;s.player.stunRemaining=0;
+ u376.t16.timer=99;u509.t16.timer=99;
+ u514.t16.cycleCount=0;u514.t16.mode='IDLE';u514.t16.timer=0.01;
+ tick(0.05);
+ assert.equal(u514.t16.mode,'SHORT_CHARGE');
+ g.renderGame();
+ tick(0.54);
+ g.renderGame();
+ const t1Count=s.enemyBullets.filter(b=>b.t16BulletKind==='514').length;
+ assert.equal(t1Count,1,'514 fires 1st heavy shell immediately after short charge');
+ tick(0.20);
+ assert.equal(s.enemyBullets.filter(b=>b.t16BulletKind==='514').length,1,'514 pauses cleanly before firing 2nd shell');
+ tick(0.25);
+ assert.equal(s.enemyBullets.filter(b=>b.t16BulletKind==='514').length,2,'514 fires 2nd heavy shell after pause');
+ for(let i=0;i<22&&u514.t16.mode==='SEQ_FIRE';i++)tick(0.05);
+ const all514=s.enemyBullets.filter(b=>b.t16BulletKind==='514');
+ assert.ok(all514.length>=2&&all514.every(b=>b.damage===2&&b.explosiveShell===true&&b.sheetPath==='bullets/Enemy_Tier16_514_Shell_Sheet.png'),'514 fires 2-DMG explosive shells with bespoke sprite sheet');
+ // Advance flight until shells detonate into explosions
+ let saw514Explosion=false;
+ for(let i=0;i<60&&s.enemyBullets.some(b=>b.t16BulletKind==='514');i++){
+  tick(0.05);
+  if(s.explosions.some(ex=>ex.kind==='MISSILE'))saw514Explosion=true;
+ }
+ assert.ok(saw514Explosion,'514 shells detonate with explosion VFX');
+
+ // 4b. 514 Heavy Forward Ram — Hit Path (2 dmg + 2.0s stun + slow natural retreat)
+ s.lasers=[];s.enemyBullets=[];
+ u376.t16.timer=99;u509.t16.timer=99;
+ s.player.invulnTimer=0;s.player.stunRemaining=0;s.player.hp=5;
+ s.player.x=260;s.player.y=320;
+ u514.x=u514.homeX;u514.y=320;
+ u514.t16.cycleCount=1;u514.t16.mode='IDLE';u514.t16.timer=0.01;
+ tick(0.05);
+ assert.equal(u514.t16.mode,'RAM_WARN','514 enters RAM_WARN on alternating cycle');
+ for(let i=0;i<80&&u514.t16.mode!=='RAM_RETREAT';i++)tick(0.025);
+ assert.equal(u514.t16.mode,'RAM_RETREAT','514 enters slow natural RAM_RETREAT on hit');
+ assert.equal(s.player.hp,3,'514 heavy ram deals 2 damage');
+ assert.ok(s.player.stunRemaining>=1.9,'514 heavy ram applies 2.0s stun');
+ assert.ok(Math.abs(u514.rotation-(-Math.PI/2))<0.1,'514 backs away naturally while facing forward');
+ for(let i=0;i<160&&u514.t16.mode!=='IDLE';i++)tick(0.04);
+ assert.equal(u514.t16.mode,'IDLE');
+ assert.ok(u514.x>=g.CONFIG.ENEMY_MIN_X+70,'514 finishes slow retreat inside right-third');
+
+ // 4c. 514 Heavy Forward Ram — Miss Path (exits left edge -> RAM_OFFSCREEN -> RAM_RETURN from right edge)
+ s.lasers=[];s.enemyBullets=[];
+ s.player.invulnTimer=0;s.player.stunRemaining=0;s.player.hp=5;
+ s.player.x=260;s.player.y=120;
+ u514.x=u514.homeX;u514.y=500;
+ u514.t16.cycleCount=1;u514.t16.mode='IDLE';u514.t16.timer=0.01;
+ tick(0.05);
+ assert.equal(u514.t16.mode,'RAM_WARN');
+ u514.t16.dashY=500;
+ let sawRamOffscreen=false,sawRamReturn=false;
+ for(let i=0;i<140&&u514.t16.mode!=='IDLE';i++){
+  s.player.y=120;
+  tick(0.03);
+  if(u514.t16.mode==='RAM_OFFSCREEN')sawRamOffscreen=true;
+  if(u514.t16.mode==='RAM_RETURN'){sawRamReturn=true;g.renderGame();}
+ }
+ assert.ok(sawRamOffscreen,'514 miss exits past left edge into RAM_OFFSCREEN');
+ assert.ok(sawRamReturn,'514 miss wraps to right edge and glides back via RAM_RETURN');
+ assert.equal(u514.t16.mode,'IDLE');
+ s.player.invulnTimer=999;
+
+ // 5. 509 -> 932 open hold (1.0s) -> colossal energy orb (distinct sheet, slow, 2 dmg) + average twin Orange lasers
+ s.enemyBullets=[];s.lasers=[];
+ u514.t16.timer=99;u376.t16.timer=99;
+ u509.t16.cycleCount=0;u509.t16.mode='IDLE';u509.t16.timer=0.01;
+ tick(0.05);
+ assert.equal(u509.t16.mode,'CANNON_PRE_CHARGE');
+ tick(0.75);
+ assert.ok(['CANNON_OPENING','CANNON_OPEN_HOLD'].includes(u509.t16.mode),'509 animates opening toward 932');
+ for(let i=0;i<10&&u509.t16.mode!=='CANNON_OPEN_HOLD';i++)tick(0.05);
+ assert.equal(u509.t16.mode,'CANNON_OPEN_HOLD');
+ tick(0.88);
+ assert.equal(s.enemyBullets.filter(b=>b.t16BulletKind==='509').length,0,'still holding right before 1.0s elapses');
+ tick(0.20);
+ const orb509=s.enemyBullets.find(b=>b.t16BulletKind==='509');
+ assert.ok(orb509,'fires 509->932 energy orb after 1.0s open hold');
+ assert.equal(orb509.sheetPath,'bullets/Enemy_Tier16_509_MegaOrb_Sheet.png');
+ assert.equal(orb509.damage,2,'mega orb deals 2 damage');
+ assert.ok(orb509.scale>=3.4&&Math.hypot(orb509.vx,orb509.vy)<300,'mega orb is large & slower');
+
+ s.lasers=[];
+ u509.t16.cycleCount=1;u509.t16.mode='IDLE';u509.t16.timer=0.01;
+ tick(0.65);
+ const lasers509=s.lasers.filter(l=>l.kind==='TIER16_509_LASER');
+ assert.equal(lasers509.length,2,'509 fires twin Orange lasers');
+ assert.ok(lasers509.every(l=>l.color==='Orange'&&!l.smallLaser&&g.getLaserStageThicknessPx(l,3)===24),`509 lasers use average standard size (${lasers509.map(l=>g.getLaserStageThicknessPx(l,3))})`);
+
+ // 5b. True physical bullet dodging using real hitbox geometry (zero popups/ghosting/fake i-frames)
+ s.lasers=[];s.enemyBullets=[];s.afterimages=[];s.floatingTexts=[];
+ s.player.fireCooldown=99;
+ for(const m of [u376,u509,u514]){
+  const peers=[u376,u514,u509].filter(p=>p!==m);
+  peers.forEach((p,idx)=>{p.t16.mode='IDLE';p.t16.timer=99;p.x=1140;p.y=idx===0?118:602;p.vx=0;p.vy=0;p.moveTargetX=1140;p.moveTargetY=p.y;p.moveRetargetTimer=99;});
+  m.t16.mode='IDLE';m.t16.timer=99;m.t16.evading=false;m.t16.evadeDir=0;m.t16.evadeDirTimer=0;
+  m.x=1040;m.y=360;m.vx=0;m.vy=0;m.moveTargetX=1040;m.moveTargetY=360;m.moveRetargetTimer=99;
+  const hpBefore=m.hp;
+  s.playerBullets=[
+   {x:670,y:360,prevX:660,prevY:360,vx:790,vy:0,radius:4.5,damage:100,age:0,piercing:false,path:'bullets/Colors/Cyan/Needle.png',size:[9,3],scale:3,hitTargets:new Set()}
+  ];
+  for(let k=0;k<14;k++){
+   tick(0.05);
+   g.renderGame();
+  }
+  const dy=Math.abs(m.y-360);
+  assert.equal(m.hp,hpBefore,`Trio ${m.t16.variant} physically dodges centered incoming bullet cleanly`);
+  assert.ok(dy>=55,`Trio ${m.t16.variant} clears its own hitbox half-height (${dy.toFixed(1)}px)`);
+  assert.ok(m.x>=g.CONFIG.ENEMY_MIN_X+70&&m.x<=g.CONFIG.CANVAS_WIDTH-70,`Trio ${m.t16.variant} stays within right-third`);
+ }
+ assert.ok(!s.floatingTexts.some(t=>t.text==='EVADE'),'zero gimmicky EVADE floating text');
+ assert.ok(!s.afterimages.some(a=>a.tintColor==='#66f0ff'),'zero gimmicky cyan evasion afterimages');
+
+ // Zero fake i-frames: point-blank / un-dodgeable close shot still hits normally
+ u514.t16.mode='IDLE';u514.t16.timer=99;u514.x=1140;u514.y=118;u514.vx=0;u514.vy=0;u514.moveTargetX=1140;u514.moveTargetY=118;u514.moveRetargetTimer=99;
+ u509.t16.mode='IDLE';u509.t16.timer=99;u509.x=1140;u509.y=602;u509.vx=0;u509.vy=0;u509.moveTargetX=1140;u509.moveTargetY=602;u509.moveRetargetTimer=99;
+ u376.t16.mode='IDLE';u376.t16.timer=99;u376.t16.evading=false;u376.t16.evadeDir=0;u376.t16.evadeDirTimer=0;
+ u376.x=1040;u376.y=360;u376.vx=0;u376.vy=0;u376.moveTargetX=1040;u376.moveTargetY=360;u376.moveRetargetTimer=99;
+ const hpPreHit=u376.hp;
+ s.playerBullets=[{x:u376.x-16,y:u376.y,prevX:u376.x-28,prevY:u376.y,vx:860,vy:0,radius:14,damage:150,age:0,piercing:false,path:'bullets/Player_Bullet_01.png',size:[8,8],scale:2,hitTargets:new Set()}];
+ tick(0.04);
+ assert.equal(u376.hp,hpPreHit-150,'close shot hits normally (no fake i-frames)');
+
+ // Physical skill laser avoidance
+ s.playerBullets=[];
+ u509.t16.mode='IDLE';u509.t16.timer=99;u509.x=1140;u509.y=118;u509.vx=0;u509.vy=0;u509.moveTargetY=118;u509.moveRetargetTimer=99;
+ u376.t16.mode='IDLE';u376.t16.timer=99;u376.x=1140;u376.y=602;u376.vx=0;u376.vy=0;u376.moveTargetY=602;u376.moveRetargetTimer=99;
+ u514.x=1060;u514.y=s.player.y;u514.vx=0;u514.vy=0;u514.moveTargetX=1060;u514.moveTargetY=s.player.y;u514.moveRetargetTimer=99;
+ u514.t16.evadeDir=0;u514.t16.evadeDirTimer=0;
+ s.player.skills.laser.remaining=2.0;s.player.skills.laser.pendingTicks=0;
+ for(let k=0;k<13;k++)tick(0.05);
+ assert.ok(Math.abs(u514.y-s.player.y)>=80,`Trio physically clears skill laser beam (${Math.abs(u514.y-s.player.y).toFixed(1)}px)`);
+ s.player.skills.laser.remaining=0;s.player.skills.laser.pendingTicks=0;s.playerBullets=[];
+ for(const m of [u514,u509,u376]){m.t16.evading=false;m.hp=m.maxHp;}
+
+ // 6. Defeat all 3 Trio bosses in Stage 16 Wave -> transitions into Astro Detainer (BOSS phase) -> defeat Detainer -> Juggernaut Mech
+ g.damageTier16TrioMember(s.boss,u514,4800);
+ g.renderGame();
+ g.damageTier16TrioMember(s.boss,u514,4800);
+ g.damageTier16TrioMember(s.boss,u509,7200);
+ assert.equal(s.boss.t16Stage,'TRIO');
+ assert.equal(s.phase,'WAVE');
+ g.damageTier16TrioMember(s.boss,u376,8400);
+ assert.equal(s.phase,'BOSS','defeating Trio advances to BOSS phase');
+ assert.equal(s.boss.t16Stage,'DETAINER','Stage 16 transitions Trio -> Astro Detainer Boss');
+ assert.equal(g.CONFIG.TIER16_DETAINER_HP,15000,'TIER16_DETAINER_HP=15000');
+ assert.equal(s.boss.hp,15000,'Detainer starts at 15000 HP');
+
+ // Verify all 7 compiled Detainer PNGs exist with expected dimensions & transparent background corners
+ for(const [rel,ew,eh,tPts] of [
+  ['assets/bosses/Tier_16/Detainer_Body.png',25,27,[[0,0],[24,0],[0,26],[24,26]]],
+  ['assets/bosses/Tier_16/Detainer_Arm_Shoulder.png',9,11,[[0,0],[0,10],[8,10]]],
+  ['assets/bosses/Tier_16/Detainer_Arm_Upper.png',21,8,[[0,0],[0,7],[20,0]]],
+  ['assets/bosses/Tier_16/Detainer_Arm_Boom.png',18,8,[[0,0],[17,0],[0,7],[17,7]]],
+  ['assets/bosses/Tier_16/Detainer_Arm_Hub.png',9,4,[[8,0],[8,3]]],
+  ['assets/bosses/Tier_16/Detainer_Claw_Top.png',13,10,[[0,0],[12,9]]],
+  ['assets/bosses/Tier_16/Detainer_Claw_Bottom.png',13,10,[[12,0],[0,9],[12,9]]]
+ ]){
+  const dr=decodeRgba(rel);
+  assert.equal(dr.w,ew,`${rel} width=${ew}`);
+  assert.equal(dr.h,eh,`${rel} height=${eh}`);
+  for(const [tx,ty] of tPts){
+   assert.equal(dr.out[(ty*ew+tx)*4+3],0,`${rel} (${tx},${ty}) transparent`);
+  }
+ }
+
+ s.boss.entering=false;s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;
+ const detPoseRest=g.computeTier16DetainerPose(s.boss);
+ assert.ok(detPoseRest&&detPoseRest.arms.L.shoulder.y>s.boss.y&&detPoseRest.arms.R.shoulder.y<s.boss.y,'Detainer arms mount symmetrically at bottom (L) and top (R) shoulder sockets');
+ assert.ok(Math.abs(detPoseRest.arms.L.shoulder.x-s.boss.x)<=10&&Math.abs(detPoseRest.arms.R.shoulder.x-s.boss.x)<=10,'Detainer shoulder sockets sit at center of chassis rather than rear');
+ assert.ok(detPoseRest.clawDist>100,'Detainer resting arms stay separated');
+ assert.equal(g.checkTier16DetainerCatch(s.boss,s.boss.x-200,s.boss.y,s.boss.x,s.boss.y,8),null,'Detainer never absorbs while arms are separated in IDLE');
+ assert.ok(detPoseRest.arms.L.topEmitter&&detPoseRest.arms.R.botEmitter,'Detainer hinged claws expose orange plasma emitters');
+ g.renderGame();
+
+ // 6a-1. Detainer ABSORB_STANCE (converges BOTH arms to center -> catches player shot with 0 HP dmg) -> ABSORB_THROW (hurls ONE huge fastball orb); 0 absorbed = 0 bullets fired
+ const det=s.boss.t16Detainer;
+ det.state='ABSORB_STANCE';det.timer=0.85;det.absorbedShots=0;det.absorbedPower=0;
+ for(let k=0;k<8;k++)tick(0.05);
+ const catchPose=g.computeTier16DetainerPose(s.boss);
+ assert.ok(det.arms.L.clawOpen>0.9&&det.arms.R.clawOpen>0.9,'ABSORB_STANCE opens both claws wide');
+ assert.ok(catchPose.clawDist<=78,`ABSORB_STANCE converges both claws into center vortex (dist=${catchPose.clawDist.toFixed(1)})`);
+ const catchMid=catchPose.absorbCenter;
+ const detHpPreCatch=s.boss.hp;
+ s.playerBullets=[{
+  x:catchMid.x-6,y:catchMid.y,prevX:catchMid.x-28,prevY:catchMid.y,
+  vx:800,vy:0,radius:6,damage:400,age:0,piercing:false,path:'bullets/Player_Bullet_01.png',size:[8,8],scale:2,hitTargets:new Set()
+ }];
+ tick(0.02);
+ assert.equal(s.boss.hp,detHpPreCatch,'Detainer converged center containment field catches player shot with 0 HP damage');
+ assert.ok(det.absorbedShots>=1,'Detainer records absorbed projectile energy');
+ g.renderGame();
+ s.enemyBullets=[];
+ for(let k=0;k<18&&det.state==='ABSORB_STANCE';k++)tick(0.05);
+ assert.equal(det.state,'ABSORB_WINDUP','Detainer grips orb in one hand and coils waist before pitching');
+ assert.equal(s.enemyBullets.length,0,'absorbed orb stays gripped inside one claw during windup');
+ for(let k=0;k<7&&det.state==='ABSORB_WINDUP';k++)tick(0.04);
+ g.renderGame();
+ assert.ok(Math.abs(det.bodyTwist)>0.25,`ABSORB_WINDUP coils torso waist strongly (twist=${det.bodyTwist.toFixed(2)})`);
+ assert.ok(det.arms[det.throwArm].clawOpen<0.72,'ABSORB_WINDUP grips sphere tightly inside single throwing claw');
+ for(let k=0;k<8&&det.state==='ABSORB_WINDUP';k++)tick(0.04);
+ assert.equal(det.state,'ABSORB_THROW','Detainer whips waist forward into one-handed fastball throw');
+ for(let k=0;k<6&&s.enemyBullets.length===0;k++)tick(0.04);
+ assert.equal(s.enemyBullets.length,1,'ABSORB_THROW releases ONE giant compressed energy sphere cleanly from throwing arm');
+ const hurled=s.enemyBullets[0];
+ assert.equal(hurled.t16BulletKind,'detainer_throw');
+ assert.ok(Math.hypot(hurled.vx,hurled.vy)>=750,'ABSORB_THROW fastball exceeds 750 px/s');
+ assert.ok(hurled.collision.radius>=20&&hurled.scale>=2.4,'ABSORB_THROW orb is huge and menacing');
+ for(let k=0;k<12&&det.state==='ABSORB_THROW';k++)tick(0.05);
+
+ // Verify 0 absorbed shots -> Detainer fires ZERO bullets
+ s.enemyBullets=[];det.state='ABSORB_STANCE';det.timer=0.35;det.absorbedShots=0;det.absorbedPower=0;
+ for(let k=0;k<10&&det.state==='ABSORB_STANCE';k++)tick(0.05);
+ assert.equal(s.enemyBullets.length,0,'Detainer never fires unprovoked bullets when 0 player shots were absorbed');
+
+ // 6a-2. Reactive One-Hand Player Skill Laser Absorption -> Heals HP -> Slow Angled Waist-Twisting Counter-Laser
+ s.lasers=[];det.state='IDLE';det.timer=1.5;det.laserCatchCooldown=0;
+ s.boss.hp=10000;
+ s.player.y=s.boss.y;
+ s.player.skills.laser.cooldown=0;
+ assert.equal(g.usePlayerSkill('laser'),true,'player activates E skill laser');
+ tick(0.06);
+ assert.equal(det.state,'LASER_ABSORB','Detainer reacts and raises one hand into LASER_ABSORB');
+ const hpPreLaser=s.boss.hp;
+ for(let k=0;k<12;k++)tick(0.05);
+ g.renderGame();
+ assert.ok(s.boss.hp>hpPreLaser,`Detainer absorbs cyan player laser to heal HP (${hpPreLaser} -> ${s.boss.hp})`);
+ s.player.skills.laser.remaining=0.05;
+ for(let k=0;k<12&&det.state==='LASER_ABSORB';k++)tick(0.05);
+ assert.equal(det.state,'LASER_COUNTER','Detainer unleashes overcharged counter-laser after absorbing');
+ const counterBeam=s.lasers.find(l=>l.kind==='TIER16_DETAINER_BEAM'&&l.isDetainerCounter);
+ assert.ok(counterBeam&&counterBeam.color==='Cyan'&&counterBeam.scale>=2.5,'LASER_COUNTER fires enhanced overcharged Cyan counter-laser');
+ const angle0=counterBeam.angle,twist0=det.bodyTwist;
+ assert.ok(Math.abs(angle0-Math.PI)>0.20,`LASER_COUNTER starts angled off straight ahead (off=${(angle0-Math.PI).toFixed(2)} rad)`);
+ for(let k=0;k<36;k++)tick(0.05);
+ const angle1=counterBeam.angle,twist1=det.bodyTwist;
+ assert.ok(Math.abs(angle1-angle0)>0.25,`LASER_COUNTER carves slowly across an angle (${angle0.toFixed(2)} -> ${angle1.toFixed(2)})`);
+ assert.ok(Math.abs(twist1-twist0)>0.25,`LASER_COUNTER rotates Detainer torso/waist actively during sweep (twist ${twist0.toFixed(2)} -> ${twist1.toFixed(2)})`);
+ g.renderGame();
+ s.lasers=[];s.player.skills.laser.remaining=0;s.player.skills.laser.cooldown=0;det.laserCatchCooldown=0;
+
+ // 6a-3. Main Attack: Multi-Pass High-Speed Astro Warp Rush (slot=0)
+ det.state='IDLE';det.timer=0.02;det.cycle=0;
+ tick(0.05);
+ assert.equal(det.state,'WARP_OUT','Main attack begins with Astro Warp Rush');
+ assert.equal(det.nextStateAfterWarp,'RUSH_WARN');
+ for(let k=0;k<10&&det.state==='WARP_OUT';k++)tick(0.04);
+ assert.equal(det.state,'RUSH_WARN','displays Astro Rush lane telegraph');
+ for(let k=0;k<15&&det.state==='RUSH_WARN';k++)tick(0.04);
+ assert.equal(det.state,'RUSH_DASH','rockets into high-speed RUSH_DASH');
+ assert.equal(s.boss.exemptFromRightThird,true);
+ g.renderGame();
+ for(let k=0;k<90&&det.state!=='IDLE';k++)tick(0.04);
+ assert.equal(det.state,'IDLE','Multi-pass Astro Warp Rush warps cleanly back to IDLE');
+ assert.equal(s.boss.exemptFromRightThird,false);
+
+ // 6a-4. Energy Blade Thrust (STAB_WINDUP -> STAB_THRUST) & Energy Blade Slash (SWIPE_WINDUP -> SWIPE_ARC)
+ det.state='STAB_WINDUP';det.timer=0.36;det.activeArm='L';det.stabAim=Math.PI;
+ for(let k=0;k<6&&det.state==='STAB_WINDUP';k++)tick(0.04);
+ assert.ok(det.arms.L.clawOpen<0.15,'STAB_WINDUP clamps striking claw tightly around Energy Blade');
+ assert.ok(det.arms.L.bladeAlpha>0.7,'STAB_WINDUP ignites blazing Astro Energy Blade');
+ for(let k=0;k<8&&det.state==='STAB_WINDUP';k++)tick(0.04);
+ assert.equal(det.state,'STAB_THRUST','enters telescopic Energy Blade thrust');
+ let maxBoomExt=0,sawBladeReach=false;
+ for(let k=0;k<6&&det.state==='STAB_THRUST';k++){
+  tick(0.04);
+  maxBoomExt=Math.max(maxBoomExt,det.arms.L.boomExt);
+  const stPose=g.computeTier16DetainerPose(s.boss);
+  if(stPose&&Math.hypot(stPose.arms.L.bladeTip.x-stPose.arms.L.centerTip.x,stPose.arms.L.bladeTip.y-stPose.arms.L.centerTip.y)>65)sawBladeReach=true;
+  if(k===3)g.renderGame();
+ }
+ assert.ok(maxBoomExt>0.75,`STAB_THRUST telescopes boom strongly (${maxBoomExt.toFixed(2)})`);
+ assert.ok(sawBladeReach,'Energy Blade extends well ahead of claw tip during thrust');
+
+ // Energy Blade Slash via cycle slot=4
+ s.lasers=[];det.state='IDLE';det.timer=0.02;det.cycle=4;s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;
+ tick(0.05);
+ assert.equal(det.state,'WARP_OUT','Detainer initiates Astro blade slash');
+ for(let k=0;k<12&&det.state==='WARP_OUT';k++)tick(0.04);
+ assert.equal(det.state,'SWIPE_WINDUP');
+ for(let k=0;k<12&&det.state==='SWIPE_WINDUP';k++)tick(0.04);
+ assert.equal(det.state,'SWIPE_ARC','executes sweeping Energy Blade arc');
+ tick(0.08);
+ assert.ok(det.slashTrail.length>=1,'SWIPE_ARC generates blade slash motion ribbon');
+ for(let k=0;k<35&&det.state!=='IDLE';k++)tick(0.04);
+ assert.equal(det.state,'IDLE','Detainer Astro-warps cleanly back to IDLE after Blade Slash');
+
+ // 6a-5. Fluid & Dynamic Twin CLAW_BEAM (arm joints + chassis weave dynamically while locked to centerTip)
+ s.lasers=[];det.state='IDLE';det.timer=0.02;det.cycle=5;
+ tick(0.05);
+ assert.equal(det.state,'CLAW_BEAM');
+ const detBeams=s.lasers.filter(l=>l.kind==='TIER16_DETAINER_BEAM');
+ assert.equal(detBeams.length,2,'Detainer fires twin orange beams from left & right claw tips');
+ const beamPose0=g.computeTier16DetainerPose(s.boss);
+ const y0=s.boss.y,ang0=detBeams[0].angle,sh0=det.arms.L.sh;
+ for(let k=0;k<22;k++)tick(0.05);
+ const beamPose1=g.computeTier16DetainerPose(s.boss);
+ assert.ok(Math.hypot(detBeams[0].ox-beamPose1.arms.L.centerTip.x,detBeams[0].oy-beamPose1.arms.L.centerTip.y)<3.0,'left Detainer beam stays locked to dynamic left claw tip');
+ assert.ok(Math.hypot(detBeams[1].ox-beamPose1.arms.R.centerTip.x,detBeams[1].oy-beamPose1.arms.R.centerTip.y)<3.0,'right Detainer beam stays locked to dynamic right claw tip');
+ assert.ok(Math.abs(detBeams[0].angle-ang0)>0.08&&Math.abs(det.arms.L.sh-sh0)>0.05&&Math.abs(s.boss.y-y0)>6,'CLAW_BEAM dynamically weaves body & articulates arm angles');
+ g.renderGame();
+ s.lasers=[];s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;det.state='IDLE';
+
+ // Defeat Detainer -> advances cleanly into Astro Juggernaut Mech
+ s.boss.hp=100;det.warpHidden=false;
+ s.playerBullets=[{
+  x:s.boss.x,y:s.boss.y,prevX:s.boss.x-25,prevY:s.boss.y,
+  vx:800,vy:0,radius:14,damage:200,age:0,piercing:false,path:'bullets/Player_Bullet_01.png',size:[8,8],scale:2,hitTargets:new Set()
+ }];
+ tick(0.02);
+ assert.equal(s.boss.t16Stage,'MECH','defeating Detainer transitions to Astro Juggernaut Mech Boss');
+ assert.equal(g.CONFIG.TIER16_MECH_HP,18000,'TIER16_MECH_HP raised to 18000');
+ assert.equal(s.boss.hp,18000,'Juggernaut Mech starts at 18000 HP');
+
+ // 6b. Articulated Mech Boss: Phase 1 (Shield + Compact Red Nuke + Elbow Recoil + Smash/Dash) & Phase 2 (<=30% HP Berserk: Irregular Punch, 3-Spin Claw Combo, Frequent Blitz)
+ s.boss.entering=false;s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;
+ assert.equal(s.boss.t16Mech.cannonAttached,true,'3-prong cannon is mounted by default in Phase 1');
+ assert.equal(s.boss.t16Mech.berserk,false,'Mech starts non-berserk');
+ const mechPoseRest=g.computeTier16MechPose(s.boss);
+ assert.ok(mechPoseRest&&mechPoseRest.ls.y>s.boss.y,'left shield/punch shoulder sits on screen bottom');
+ assert.ok(mechPoseRest.rs.y<s.boss.y,'right cannon/claw shoulder sits on screen top');
+ g.renderGame();
+
+ // Deploy vertical left-arm forearm shield with slight guard bodyTwist and localized impact VFX (no sprite flash)
+ s.boss.t16Mech.p1State='SHIELD';s.boss.t16Mech.shieldState='RAISE';s.boss.t16Mech.shieldTimer=0.05;s.boss.t16Mech.cannonState='IDLE';
+ s.player.fireCooldown=99;s.playerBullets=[];
+ for(let k=0;k<14;k++)tick(0.05);
+ assert.equal(s.boss.t16Mech.shieldState,'ACTIVE');
+ assert.equal(s.boss.t16Mech.shieldOpen,true,'left forearm activates shield emitter');
+ assert.ok(s.boss.t16Mech.shieldExpand>=0.9,'left shield expands fully');
+ assert.ok(Math.abs(s.boss.t16Mech.lEl-Math.PI/2)<0.25,'left forearm stands vertically while guarding');
+ assert.ok(s.boss.t16Mech.bodyTwist>0.1,'torso holds slight angled guard twist');
+ const shPose=g.computeTier16MechPose(s.boss);
+ s.playerBullets=[{
+  x:shPose.shield.x-8,y:shPose.shield.y,prevX:shPose.shield.x-28,prevY:shPose.shield.y,
+  vx:800,vy:0,radius:6,damage:500,age:0,piercing:true,path:'bullets/Player_Bullet_01.png',size:[8,8],scale:2,hitTargets:new Set()
+ }];
+ tick(0.02);
+ assert.equal(s.boss.hp,18000,'vertical left-arm shield blocks player shots cleanly (even piercing)');
+ assert.ok((s.boss.t16Mech.shieldImpacts?.length||0)>0,'shield records localized block impact VFX');
+ g.renderGame();
+
+ // Stow shield and charge/fire full-forward twisted right-arm compact red cannon orb -> colossal explosion ONLY + elbow-bent recoil
+ s.boss.t16Mech.p1State='CANNON';s.boss.t16Mech.shieldState='STOWED';s.boss.t16Mech.shieldOpen=false;s.boss.t16Mech.shieldExpand=0;
+ s.boss.t16Mech.cannonState='AIM';s.boss.t16Mech.cannonTimer=0.04;
+ tick(0.10);
+ assert.equal(s.boss.t16Mech.cannonState,'CHARGE','right cannon arm enters CHARGE state');
+ for(let k=0;k<14;k++)tick(0.05);
+ const angDiff=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+ assert.ok(s.boss.t16Mech.bodyTwist<-0.25,`torso twists CCW forward while charging cannon (twist=${s.boss.t16Mech.bodyTwist.toFixed(2)})`);
+ assert.ok(angDiff(s.boss.t16Mech.rSh,s.boss.t16Mech.cannonAimAngle)<0.22,'right upper arm extends straight forward toward aim');
+ assert.ok(angDiff(s.boss.t16Mech.rEl,s.boss.t16Mech.cannonAimAngle)<0.22,'right cannon forearm extends straight forward toward aim');
+ g.renderGame();
+ s.enemyBullets=[];s.explosions=[];
+ for(let k=0;k<48&&s.boss.t16Mech.cannonState==='CHARGE';k++)tick(0.05);
+ assert.equal(s.boss.t16Mech.cannonState,'RECOIL','right cannon enters RECOIL after firing');
+ for(let k=0;k<4;k++)tick(0.05);
+ assert.ok(s.boss.t16Mech.recoilBodyX>4,'cannon fire pushes Mech smoothly backward');
+ assert.ok(angDiff(s.boss.t16Mech.rSh,s.boss.t16Mech.rEl)>0.28,'recoil naturally bends right elbow back');
+ const nuke=s.enemyBullets.find(b=>b.t16BulletKind==='mech_nuke');
+ assert.ok(nuke,'fires mech_nuke compact cannon orb');
+ const nukeSpd=Math.hypot(nuke.vx,nuke.vy);
+ assert.ok(nukeSpd>80&&nukeSpd<=140,`mech_nuke speed is ultra slow (${nukeSpd.toFixed(1)}px/s)`);
+ assert.ok(nuke.scale<=1.7&&nuke.collision.radius<=11,'mech_nuke bullet is surprisingly compact');
+ assert.ok(nuke.blastRadius>=270,`mech_nuke blast covers >= 1/4 map (r=${nuke.blastRadius})`);
+ assert.equal(nuke.sheetPath,'bullets/Enemy_Tier16_Mech_NukeOrb_Sheet.png');
+ g.renderGame();
+ nuke.travelDist=nuke.detonateDist+1;
+ tick(0.02);
+ const legBlast=s.explosions.find(ex=>ex.kind==='TIER16_LEGENDARY_NUKE');
+ assert.ok(legBlast&&legBlast.radius>=270,'mech_nuke detonates into massive 1/4-map TIER16_LEGENDARY_NUKE');
+ assert.equal(s.enemyBullets.length,0,'mech_nuke is explosion-only with zero shrapnel bullets');
+ g.renderGame();
+
+ // Verify Phase 1 Cannon-Arm Smash & Phase 1 Blitz Dash
+ s.boss.t16Mech.p1State='SMASH_WINDUP';s.boss.t16Mech.p1Timer=0.04;tick(0.08);
+ assert.equal(s.boss.t16Mech.p1State,'SMASH_LUNGE','Phase 1 executes Cannon-Arm Smash lunge');
+ s.boss.t16Mech.p1State='DASH_WARN';s.boss.t16Mech.p1Timer=0.04;s.boss.t16Mech.dashDir=-1;s.boss.t16Mech.dashPassIdx=0;s.boss.t16Mech.dashTotalPasses=1;s.boss.t16Mech.dashY=362;
+ tick(0.08);
+ assert.equal(s.boss.t16Mech.p1State,'DASH_RUN','Phase 1 executes occasional Blitz Dash');
+ s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;s.boss.t16Mech.p1State='IDLE';s.boss.exemptFromRightThird=false;
+
+ // Drop HP <= 30% -> Cannon detaches & Mech enters Cooldown-Gated Berserk Phase 2
+ s.boss.hp=Math.floor(s.boss.maxHp*0.30);
+ tick(0.05);
+ assert.equal(s.boss.t16Mech.berserk,true,'<=30% HP triggers Mech Berserk phase');
+ assert.equal(s.boss.t16Mech.cannonAttached,false,'<=30% HP detaches 3-prong cannon');
+ assert.ok(s.boss.t16Mech.detachedCannon!==null,'detached cannon pod debris spawns');
+ assert.equal(s.boss.t16Mech.shieldOpen,false,'shield turns off in Berserk phase');
+ assert.equal(s.boss.exemptFromRightThird,true,'Berserk Mech is free to roam across entire arena');
+ const centerBanners=s.floatingTexts.filter(ft=>Math.abs(ft.y-195)<4);
+ assert.equal(centerBanners.length,1,'enterTier16MechBerserk clears stale y=195 banners leaving only one announcement');
+ g.renderGame();
+
+ // Verify Signature 3-Spin Combo: Punch Advance -> 3 full spins (6*PI) -> Right Claw Finisher ("삭!")
+ s.boss.t16Mech.berserkState='COMBO_PUNCH_WINDUP';s.boss.t16Mech.berserkTimer=0.04;
+ tick(0.06);
+ assert.equal(s.boss.t16Mech.berserkState,'COMBO_PUNCH_DASH','3-Spin Combo starts with punch advance');
+ for(let k=0;k<8&&s.boss.t16Mech.berserkState!=='COMBO_SPIN';k++)tick(0.05);
+ assert.equal(s.boss.t16Mech.berserkState,'COMBO_SPIN');
+ let maxSpinSeen=0,sawWideSpinArms=false;
+ for(let k=0;k<24&&s.boss.t16Mech.berserkState==='COMBO_SPIN';k++){
+  tick(0.05);
+  maxSpinSeen=Math.max(maxSpinSeen,s.boss.t16Mech.spinAngle||0);
+  if(Math.abs(s.boss.t16Mech.lSh)>0.85&&s.boss.t16Mech.afterimages.some(a=>a.ls&&a.rs))sawWideSpinArms=true;
+  if(k%5===0)g.renderGame();
+ }
+ assert.ok(maxSpinSeen>=5.2*Math.PI,`3-Spin Combo revolves full 3 turns (${(maxSpinSeen/(2*Math.PI)).toFixed(2)} turns)`);
+ assert.ok(sawWideSpinArms,'3-Spin Combo flings arms wide with full-Mech afterimages');
+ assert.equal(s.boss.t16Mech.berserkState,'COMBO_CLAW_FINISH','3-Spin Combo finishes directly with Right Claw Finisher');
+
+ // Verify Irregular Snap-Punch + Backstep, Frequent Ping-Pong Blitz, Claw Rake, and melee damage
+ s.boss.x=420;s.boss.y=g.CONFIG.CANVAS_HEIGHT/2;
+ s.boss.t16Mech.berserkState='STALK';s.boss.t16Mech.berserkTimer=0.05;s.boss.t16Mech.berserkCycle=0;
+ s.boss.t16Mech.cds={punch:0,spinCombo:99,blitz:0,claw:0};
+ s.player.x=260;s.player.y=g.CONFIG.CANVAS_HEIGHT/2;s.player.hp=s.player.maxHp;s.player.invulnTimer=0;s.debugInvincible=false;
+ let minSeenX=s.boss.x,sawPunchBackstep=false,sawBlitz=false,sawClaw=false,sawMeleeDmg=false;
+ const hpBeforeMelee=s.player.hp;
+ for(let k=0;k<180;k++){
+  tick(0.05);
+  const bs=s.boss.t16Mech.berserkState;
+  if(bs!=='BLITZ_EDGE_WARN'&&s.boss.x>=0)minSeenX=Math.min(minSeenX,s.boss.x);
+  if(bs==='P2_PUNCH_BACKSTEP')sawPunchBackstep=true;
+  if(bs.startsWith('BLITZ'))sawBlitz=true;
+  if(bs==='CLAW_SLASH')sawClaw=true;
+  if(s.player.hp<hpBeforeMelee){sawMeleeDmg=true;s.player.hp=s.player.maxHp;s.player.invulnTimer=0;}
+  if(k%15===0)g.renderGame();
+ }
+ assert.ok(minSeenX<g.CONFIG.ENEMY_MIN_X,`Berserk Mech roams freely across left arena (${minSeenX.toFixed(0)} < ${g.CONFIG.ENEMY_MIN_X})`);
+ assert.ok(sawBlitz,'Berserk Phase 2 triggers frequent Ping-Pong Blitz dashes');
+ assert.ok(sawPunchBackstep,'Berserk Phase 2 executes Irregular Punch -> Backstep disengage');
+ assert.ok(sawClaw,'Berserk Phase 2 executes cooldown-gated Right Claw Shred');
+ assert.ok(sawMeleeDmg,'Berserk Mech melee attacks deal damage cleanly');
+
+ // Verify kinematic polish: streamlined swept-wing BLITZ_RUN, chambered->straight P2_PUNCH_STRIKE + fistTrail, alternating forehand/backhand CLAW_SLASH + clawTrail
+ s.boss.x=920;s.boss.y=362;s.boss.t16Mech.berserkState='BLITZ_WARN';s.boss.t16Mech.berserkTimer=0.04;s.boss.t16Mech.dashOriginX=920;s.boss.t16Mech.dashDir=-1;s.boss.t16Mech.dashY=362;s.boss.t16Mech.dashPassIdx=0;s.boss.t16Mech.dashTotalPasses=1;
+ for(let k=0;k<8&&s.boss.t16Mech.berserkState!=='BLITZ_RUN';k++)tick(0.04);
+ assert.equal(s.boss.t16Mech.berserkState,'BLITZ_RUN');
+ assert.ok((s.boss.t16Mech.warpRings?.length||0)>0,'Juggernaut emits crimson Astro warp sonic ring on blitz launch');
+ for(let k=0;k<4;k++)tick(0.04);
+ assert.ok(s.boss.t16Mech.lSh<-1.5&&s.boss.t16Mech.rSh>-1.3,`BLITZ_RUN uses swept-back aerodynamic wings (lSh=${s.boss.t16Mech.lSh.toFixed(2)}, rSh=${s.boss.t16Mech.rSh.toFixed(2)})`);
+ assert.ok(Math.abs(s.boss.t16Mech.bodyTwist)<0.25,'BLITZ_RUN holds stable non-jittering torso alignment');
+ g.renderGame();
+
+ // Verify Juggernaut Phase 2 BLITZ_EDGE_WARN -> BLITZ_RUN is cleanly dodgeable at base PLAYER_SPEED (350 px/s) after 0.25s reaction delay
+ s.player.x=180;s.player.y=362;s.player.hp=s.player.maxHp;s.player.invulnTimer=0;s.debugInvincible=false;
+ s.boss.x=-95;s.boss.y=362;s.boss.t16Mech.berserkState='BLITZ_EDGE_WARN';s.boss.t16Mech.berserkTimer=0.62;s.boss.t16Mech.dashDir=1;s.boss.t16Mech.dashY=362;s.boss.t16Mech.dashPassIdx=0;s.boss.t16Mech.dashTotalPasses=1;s.boss.t16Mech.dashHitPlayer=false;
+ for(let k=0;k<5;k++)tick(0.05); // 0.25s human reaction pause
+ for(let k=0;k<22&&['BLITZ_EDGE_WARN','BLITZ_RUN'].includes(s.boss.t16Mech.berserkState);k++){
+  s.player.y+=g.CONFIG.PLAYER_SPEED*0.04;
+  tick(0.04);
+  if(k===6)g.renderGame();
+ }
+ assert.equal(s.player.hp,s.player.maxHp,'Juggernaut Phase 2 Blitz edge attack is cleanly dodgeable at base speed after 0.25s reaction delay');
+
+ s.boss.x=440;s.boss.y=362;s.player.x=220;s.player.y=362;
+ s.boss.t16Mech.berserkState='P2_PUNCH_WINDUP';s.boss.t16Mech.berserkTimer=0.20;s.boss.t16Mech.p2WindupMax=0.20;s.boss.t16Mech.fistTrail=[];s.boss.t16Mech.slashMarks=[];s.boss.t16Mech.shockwaves=[];
+ for(let k=0;k<4&&s.boss.t16Mech.berserkState==='P2_PUNCH_WINDUP';k++)tick(0.04);
+ const chamberLSh=s.boss.t16Mech.lSh;
+ assert.ok(chamberLSh<-1.7,`P2_PUNCH_WINDUP chambers left arm back (lSh=${chamberLSh.toFixed(2)})`);
+ for(let k=0;k<4&&s.boss.t16Mech.berserkState==='P2_PUNCH_WINDUP';k++)tick(0.04);
+ assert.equal(s.boss.t16Mech.berserkState,'P2_PUNCH_STRIKE');
+ let minAbsLSh=Infinity,minAbsLEl=Infinity,sawFistTrail=false,sawPunchCone=false,sawPunchShockwave=false;
+ for(let k=0;k<7&&s.boss.t16Mech.berserkState==='P2_PUNCH_STRIKE';k++){
+  tick(0.03);
+  minAbsLSh=Math.min(minAbsLSh,Math.abs(s.boss.t16Mech.lSh));
+  minAbsLEl=Math.min(minAbsLEl,Math.abs(s.boss.t16Mech.lEl));
+  if((s.boss.t16Mech.fistTrail?.length||0)>0)sawFistTrail=true;
+  if(s.boss.t16Mech.slashMarks.some(sm=>sm.kind==='PUNCH'))sawPunchCone=true;
+  if((s.boss.t16Mech.shockwaves?.length||0)>0)sawPunchShockwave=true;
+  if(k===3)g.renderGame();
+ }
+ assert.ok(minAbsLSh<0.35&&minAbsLEl<0.35,`P2_PUNCH_STRIKE snaps arm dead-straight forward (|lSh|=${minAbsLSh.toFixed(2)}, |lEl|=${minAbsLEl.toFixed(2)})`);
+ assert.ok(sawFistTrail,'P2_PUNCH_STRIKE emits live fist motion ribbon trail');
+ assert.ok(sawPunchCone,'P2_PUNCH_STRIKE triggers fist-anchored sonic shock cone');
+ assert.ok(sawPunchShockwave,'Juggernaut melee impacts emit expanding crimson shockwaves');
+
+ s.boss.x=390;s.boss.y=362;s.player.x=220;s.player.y=362;
+ s.boss.t16Mech.berserkState='CLAW_WINDUP';s.boss.t16Mech.berserkTimer=0.08;s.boss.t16Mech.clawTrail=[];s.boss.t16Mech.slashMarks=[];
+ for(let k=0;k<4&&s.boss.t16Mech.berserkState!=='CLAW_SLASH';k++)tick(0.04);
+ assert.equal(s.boss.t16Mech.berserkState,'CLAW_SLASH');
+ let minRSh=Infinity,maxRSh=-Infinity,sawClawTrail=false;
+ const seenSweepDirs=new Set();
+ for(let k=0;k<36&&s.boss.t16Mech.berserkState==='CLAW_SLASH';k++){
+  tick(0.03);
+  minRSh=Math.min(minRSh,s.boss.t16Mech.rSh);
+  maxRSh=Math.max(maxRSh,s.boss.t16Mech.rSh);
+  if((s.boss.t16Mech.clawTrail?.length||0)>0)sawClawTrail=true;
+  for(const sm of s.boss.t16Mech.slashMarks)if(sm.kind==='CLAW')seenSweepDirs.add(sm.sweepDir);
+  if(k%8===0)g.renderGame();
+ }
+ assert.ok(maxRSh-minRSh>1.5,`CLAW_SLASH sweeps broad front arc (delta=${(maxRSh-minRSh).toFixed(2)} rad)`);
+ assert.ok(seenSweepDirs.has(-1)&&seenSweepDirs.has(1),'CLAW_SLASH executes alternating forehand (-1) and backhand (+1) sweeps');
+ assert.ok(sawClawTrail,'CLAW_SLASH emits live claw-tip motion ribbon trail');
+
+ // Defeat Mech -> advances into 670 Articulated Carrier with right-third restored
+ s.boss.t16Mech.berserkState='STALK';s.boss.x=640;s.boss.y=362;s.boss.hp=100;
+ s.playerBullets=[{
+  x:s.boss.x,y:s.boss.y,prevX:s.boss.x-25,prevY:s.boss.y,
+  vx:800,vy:0,radius:14,damage:200,age:0,piercing:false,path:'bullets/Player_Bullet_01.png',size:[8,8],scale:2,hitTargets:new Set()
+ }];
+ tick(0.02);
+ assert.equal(s.boss.t16Stage,'CARRIER','defeating Mech advances to 670 Carrier');
+ assert.equal(s.boss.exemptFromRightThird,false,'670 Carrier restores right-third boundary');
+ assert.equal(s.boss.hp,24000,'670 Carrier HP doubled to 24000');
+
+ // 7. 670 Articulated 3 independent front spotlight turrets + rotating twin-barrel Astro railgun upper head
+ s.boss.entering=false;s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;
+ s.player.x=220;s.player.y=180;s.player.invulnTimer=999;s.player.hp=s.player.maxHp;
+ s.boss.t16AttackCooldown=0.02;
+ tick(0.1);
+ const hugeBeams=s.lasers.filter(l=>l.kind==='TIER16_SPOTLIGHT');
+ assert.equal(hugeBeams.length,3,'670 fires 3 independent front spotlight lasers');
+ for(const l of hugeBeams){
+  assert.ok(g.getLaserStageThicknessPx(l,3)>=45,`670 spotlight lasers must be huge (${g.getLaserStageThicknessPx(l,3)}px)`);
+ }
+ const initTurretAngles=[...s.boss.t16TurretAngles];
+ const initHeadAngle=s.boss.t16HeadAngle;
+ // Advance past charge + queued upper head twin-railgun volley (CHARGE -> LOCK_DANGER -> FIRE)
+ let maxTurretSpread=0,sawHeadCharge=false,sawHeadLock=false,sawHeadFire=false,maxRailHeadDist=0,maxHeadDev=0;
+ for(let i=0;i<44;i++){
+  tick(0.05);
+  maxTurretSpread=Math.max(maxTurretSpread,Math.max(...s.boss.t16TurretAngles)-Math.min(...s.boss.t16TurretAngles));
+  maxHeadDev=Math.max(maxHeadDev,Math.abs(Math.atan2(Math.sin((s.boss.t16HeadAngle??Math.PI)-Math.PI),Math.cos((s.boss.t16HeadAngle??Math.PI)-Math.PI))));
+  const hrg=s.boss.t16HeadRailgun;
+  if(hrg){
+   if(hrg.phase==='CHARGE'){sawHeadCharge=true;g.renderGame();}
+   else if(hrg.phase==='LOCK_DANGER'){sawHeadLock=true;g.renderGame();}
+   else if(hrg.phase==='FIRE'){sawHeadFire=true;maxRailHeadDist=Math.max(maxRailHeadDist,hrg.headDist||0);g.renderGame();}
+  }
+ }
+ const uniqueTurretAngles=new Set(s.boss.t16TurretAngles.map(a=>a.toFixed(4)));
+ assert.equal(uniqueTurretAngles.size,3,'670 3 front turrets aim & sweep independently');
+ assert.ok(maxTurretSpread>0.65,`670 3 front turrets fan widely diagonally (maxSpread=${maxTurretSpread.toFixed(2)} rad)`);
+ for(let i=0;i<3;i++){
+  const tip=g.getTier16BossTurretTip(s.boss,i);
+  const b=hugeBeams[i];
+  assert.ok(Math.hypot(b.ox-tip.x,b.oy-tip.y)<1.5,`spotlight beam ${i} stays bolted to rotating turret tip`);
+ }
+ assert.ok(maxHeadDev>0.12,`670 upper head rotates toward player (${maxHeadDev.toFixed(2)} rad from PI, init=${initHeadAngle.toFixed(2)})`);
+ assert.ok(sawHeadCharge&&sawHeadLock&&sawHeadFire,'670 upper head cycles CHARGE -> LOCK_DANGER -> FIRE as a twin-barrel Astro railgun');
+ assert.ok(maxRailHeadDist>400,`670 upper twin railgun fires across arena (headDist=${maxRailHeadDist.toFixed(0)}px)`);
+ assert.notEqual(s.boss.t16TurretAngles[0],initTurretAngles[0]);
+
+ // Verify upper twin railgun deals 2 damage on axis hit
+ s.lasers=[];s.boss.t16CarrierQueue=[];s.boss.t16HeadRailgunShotsLeft=0;
+ s.player.x=520;s.player.y=s.boss.y;s.player.invulnTimer=0;s.player.hp=s.player.maxHp;s.debugInvincible=false;
+ g.startTier16CarrierHeadSweep(s.boss,1,0.05,0.05,0.34,1);
+ for(let i=0;i<16;i++)tick(0.05);
+ assert.equal(s.player.hp,s.player.maxHp-2,'670 upper twin railgun deals 2 damage on hit');
+ g.renderGame();
+
+ // 7b. Carrier inertial entrance, overdrive wide-angle ADVANCE + FLYBY/SQUADRON + relativistic warp & retro-thrust retreat
+ {
+  const drRaw=decodeRgba('assets/enemies/Tier_16/Carrier_Drone.png');
+  for(const [cx,cy] of [[0,0],[30,0],[0,31],[30,31]])assert.equal(drRaw.out[(cy*31+cx)*4+3],0,'Carrier_Drone corners transparent');
+ }
+ assert.equal(g.CONFIG.TIER16_CARRIER_DRONE_HP,300,'Carrier interceptor drone HP=300 (10 Stage-8 hits)');
+
+ // Inertial deceleration entrance with visible prow retro-braking thrust
+ s.escorts=[];s.enemyBullets=[];s.lasers=[];
+ s.player.hp=s.player.maxHp;s.player.invulnTimer=999;s.mode='PLAYING';
+ s.boss.entering=true;s.boss.x=g.CONFIG.CANVAS_WIDTH+240;s.boss.y=s.boss.homeY;s.boss.t16EntranceAge=0;s.boss.t16SternThrust=1.25;s.boss.t16RetroThrust=0;
+ let maxEnterRetro=0;
+ for(let k=0;k<80&&s.boss.entering;k++){
+  tick(0.05);
+  maxEnterRetro=Math.max(maxEnterRetro,s.boss.t16RetroThrust||0);
+  if(k===15||k===35)g.renderGame();
+ }
+ assert.equal(s.boss.entering,false,'Carrier completes inertial braking entrance cleanly');
+ assert.ok(Math.abs(s.boss.x-s.boss.homeX)<2,`Carrier settles cleanly at homeX (x=${s.boss.x.toFixed(1)}, homeX=${s.boss.homeX.toFixed(1)})`);
+ assert.ok(maxEnterRetro>0.2,`Carrier fires forward prow retro-thrusters while braking on entrance (retro=${maxEnterRetro.toFixed(2)})`);
+
+ // 10-hit kill test with 30-damage shots + 0.20s twin simultaneous straight-forward burst test
+ s.escorts=[];s.enemyBullets=[];s.lasers=[];
+ s.player.hp=s.player.maxHp;s.player.invulnTimer=999;s.mode='PLAYING';
+ const testDrone=g.spawnTier16CarrierDrone(s.boss,-1,0);
+ assert.ok(testDrone,'spawns Carrier interceptor drone');
+ assert.equal(testDrone.hp,300);
+ for(let k=0;k<7;k++)tick(0.05);
+ assert.equal(testDrone.launchTimer,0,'drone finishes catapult launch cleanly');
+ for(let h=0;h<9;h++){
+  s.playerBullets=[{x:testDrone.x,y:testDrone.y,prevX:testDrone.x-24,prevY:testDrone.y,vx:800,vy:0,radius:14,damage:30,age:0,piercing:false,path:'bullets/Player_Bullet_01.png',size:[8,8],scale:2,hitTargets:new Set()}];
+  tick(0.02);
+ }
+ assert.equal(testDrone.hp,30,'9 hits of 30-dmg Stage-8 wave leave 30 HP');
+ assert.equal(s.escorts.filter(e=>e.kind==='TIER16_CARRIER_DRONE').length,1);
+ s.playerBullets=[{x:testDrone.x,y:testDrone.y,prevX:testDrone.x-24,prevY:testDrone.y,vx:800,vy:0,radius:14,damage:30,age:0,piercing:false,path:'bullets/Player_Bullet_01.png',size:[8,8],scale:2,hitTargets:new Set()}];
+ tick(0.02);
+ assert.equal(s.escorts.filter(e=>e.kind==='TIER16_CARRIER_DRONE').length,0,'10th hit of 30-dmg Stage-8 wave destroys drone cleanly');
+
+ // Verify 0.20s twin-simultaneous straight-forward burst cadence on active SQUADRON interceptor
+ s.escorts=[];s.enemyBullets=[];
+ const cadenceDrone=g.spawnTier16CarrierDrone(s.boss,1,0,{role:'SQUADRON'});
+ cadenceDrone.entering=false;cadenceDrone.launchTimer=0;cadenceDrone.x=g.CONFIG.ENEMY_MIN_X+120;cadenceDrone.homeX=cadenceDrone.x;cadenceDrone.y=360;cadenceDrone.homeY=360;cadenceDrone.retargetTimer=99;cadenceDrone.fireCooldown=0.01;cadenceDrone.burstLeft=0;
+ tick(0.05);
+ assert.equal(s.enemyBullets.length,2,'SQUADRON drone fires 2 simultaneous side-cannon shots');
+ assert.ok(s.enemyBullets.every(b=>b.vx<-450&&Math.abs(b.vy)<15&&b.scale<=1.2&&b.sheetPath==='bullets/Enemy_Tier16_376_Shot_Sheet.png'),'twin shots fly straight left as fast compact orange bolts');
+ tick(0.10);
+ assert.equal(s.enemyBullets.length,2,'no premature spam before 0.20s interval');
+ tick(0.15);
+ assert.equal(s.enemyBullets.length,4,'fires 2nd twin shot cleanly at 0.20s mark');
+
+ // Verify periodic normal-combat FLYBY launch flies straight left WITHOUT shooting bullets and despawns off left edge
+ s.escorts=[];s.enemyBullets=[];s.lasers=[];
+ s.boss.t16CarrierMode='COMBAT';s.boss.t16MiniLaunchCooldown=0.05;s.boss.t16AttackCooldown=99;
+ for(let k=0;k<22;k++)tick(0.05);
+ const periodicDrones=s.escorts.filter(e=>e.kind==='TIER16_CARRIER_DRONE');
+ assert.equal(periodicDrones.length,2,'Carrier periodically opens front hatches during normal combat to launch 2 FLYBY drones');
+ assert.ok(periodicDrones.every(d=>d.droneRole==='FLYBY'),'periodic drones are straight-flying FLYBY role');
+ assert.ok(s.boss.t16HatchOpen>0.35,'front steel hatches slide forward open during periodic launch');
+ const firstFlybyX=periodicDrones[0].x;
+ for(let k=0;k<12;k++)tick(0.05);
+ assert.ok(periodicDrones[0].x<firstFlybyX-80,'FLYBY drone flies straight forward leftward');
+ assert.equal(s.enemyBullets.length,0,'FLYBY interceptors do not shoot bullets while charging forward');
+ for(let k=0;k<120&&s.escorts.some(e=>e.kind==='TIER16_CARRIER_DRONE');k++)tick(0.05);
+ assert.equal(s.escorts.filter(e=>e.kind==='TIER16_CARRIER_DRONE').length,0,'FLYBY drones exit off left edge cleanly');
+ assert.equal(s.enemyBullets.length,0,'zero bullets fired across entire FLYBY rush');
+ g.renderGame();
+
+ // Full Assault Sequence: Open-hatch FLYBY launch during slow laser ADVANCE -> OFFSCREEN_WAIT spawns 5 right-edge SQUADRON -> kill all 5 -> WARP
+ s.escorts=[];s.enemyBullets=[];s.lasers=[];
+ s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;
+ g.startTier16CarrierAssault(s.boss);
+ assert.equal(s.boss.t16CarrierMode,'HATCH_LAUNCH');
+ for(let k=0;k<20&&s.boss.t16CarrierMode==='HATCH_LAUNCH';k++){
+  tick(0.05);
+  if(k===10)g.renderGame();
+ }
+ assert.equal(s.boss.t16CarrierMode,'ADVANCE','Carrier transitions into ADVANCE with hatches opening and beams lighting up');
+ const advStartX=s.boss.x;
+ let sawOpenHatchInAdvance=false,sawFlybyDuringAdvance=false,maxAdvSpread=0,maxAdvStern=0;
+ for(let k=0;k<60&&s.boss.t16CarrierMode==='ADVANCE';k++){
+  tick(0.05);
+  if(s.boss.t16HatchOpen>0.4)sawOpenHatchInAdvance=true;
+  if(s.escorts.some(e=>e.kind==='TIER16_CARRIER_DRONE'&&e.droneRole==='FLYBY'))sawFlybyDuringAdvance=true;
+  maxAdvStern=Math.max(maxAdvStern,s.boss.t16SternThrust||0);
+  const advBeams=s.lasers.filter(l=>l.kind==='TIER16_SPOTLIGHT');
+  if(advBeams.length>=2){
+   const angs=advBeams.map(b=>b.angle);
+   maxAdvSpread=Math.max(maxAdvSpread,Math.max(...angs)-Math.min(...angs));
+  }
+  if(k===20)g.renderGame();
+ }
+ assert.ok(sawOpenHatchInAdvance,'hatches remain open while launching during ADVANCE');
+ assert.ok(sawFlybyDuringAdvance,'Carrier catapults FLYBY interceptors while advancing');
+ assert.ok(maxAdvStern>1.1,`ADVANCE ramps stern overdrive plumes (thrust=${maxAdvStern.toFixed(2)})`);
+ assert.ok(maxAdvSpread>0.55,`ADVANCE sweeps wide diagonal beams (spread=${maxAdvSpread.toFixed(2)} rad)`);
+ assert.ok(s.boss.x<advStartX-120,'Carrier slowly advances leftward while keeping beams active');
+ for(let k=0;k<180&&s.boss.t16CarrierMode==='ADVANCE';k++)tick(0.05);
+ assert.equal(s.boss.t16CarrierMode,'OFFSCREEN_WAIT','Carrier disappears offscreen left cleanly after advance');
+ assert.equal(s.lasers.filter(l=>l.kind==='TIER16_SPOTLIGHT'||l.kind==='TIER16_UPPER_LASER').length,0,'offscreen Carrier clears beams');
+ assert.equal(g.canDamageBossWithPlayerAttack(s.boss),false,'offscreen Carrier is untargetable while waiting');
+
+ const squadron=s.escorts.filter(e=>e.kind==='TIER16_CARRIER_DRONE'&&e.droneRole==='SQUADRON');
+ assert.equal(squadron.length,5,'OFFSCREEN_WAIT spawns 5 SQUADRON interceptors from right enemy spawn side');
+ assert.ok(squadron.every(d=>d.x>g.CONFIG.CANVAS_WIDTH),'SQUADRON interceptors spawn off right edge like normal enemies');
+ for(let k=0;k<48;k++)tick(0.05);
+ assert.ok(squadron.every(d=>!d.entering&&d.x>=g.CONFIG.ENEMY_MIN_X&&d.x<=g.CONFIG.CANVAS_WIDTH),'SQUADRON settles cleanly inside right-third');
+ g.renderGame();
+
+ // Killing 4 of 5 keeps Carrier waiting; killing 5th (all!) triggers player-targeted WARP_TELEGRAPH -> WARP_ARRIVE
+ s.player.x=300;s.player.y=360;s.player.hp=s.player.maxHp;s.player.invulnTimer=0;s.debugInvincible=false;
+ for(let i=0;i<squadron.length;i++){
+  const esc=squadron[i];
+  esc.hp=10;
+  s.playerBullets=[{x:esc.x,y:esc.y,prevX:esc.x-24,prevY:esc.y,vx:800,vy:0,radius:14,damage:50,age:0,piercing:false,path:'bullets/Player_Bullet_01.png',size:[8,8],scale:2,hitTargets:new Set()}];
+  tick(0.02);
+  if(i<4)assert.equal(s.boss.t16CarrierMode,'OFFSCREEN_WAIT',`killing ${i+1}/5 keeps Carrier offscreen until all 5 are cleared`);
+ }
+ tick(0.02);
+ assert.equal(s.boss.t16CarrierMode,'WARP_TELEGRAPH','clearing all 5 squadron interceptors triggers player-targeted warp');
+ assert.ok(Math.hypot(s.boss.t16WarpX-s.player.x,s.boss.t16WarpY-s.player.y)<80,'warp coordinates lock near player position');
+ g.renderGame();
+ // Wait until WARP_ARRIVE shockwave fires (2 dmg inside blast radius)
+ s.enemyBullets=[];s.player.x=s.boss.t16WarpX+60;s.player.y=s.boss.t16WarpY;
+ s.player.invulnTimer=0;s.player.hp=s.player.maxHp;
+ const hpBeforeWarp=s.player.hp;
+ for(let k=0;k<30&&s.boss.t16CarrierMode==='WARP_TELEGRAPH';k++)tick(0.05);
+ assert.equal(s.boss.t16CarrierMode,'WARP_ARRIVE','Carrier snaps into arena at warp coordinates');
+ tick(0.05);
+ assert.ok(s.boss.t16WarpArriveAge<0.24,'WARP_ARRIVE tracks relativistic materialization window');
+ assert.ok(s.boss.t16WarpShockwave!==null,'Carrier warp arrival emits expanding spatial shockwave');
+ assert.equal(s.player.hp,hpBeforeWarp-2,'warp arrival shockwave deals 2 damage inside blast radius');
+ g.renderGame();
+ s.player.invulnTimer=999;s.player.hp=s.player.maxHp;
+ let maxReturnRetro=0;
+ for(let k=0;k<65&&s.boss.t16CarrierMode!=='COMBAT';k++){
+  tick(0.05);
+  if(s.boss.t16CarrierMode==='WARP_RETURN'){
+   maxReturnRetro=Math.max(maxReturnRetro,s.boss.t16RetroThrust||0);
+  }
+  if(k===30)g.renderGame();
+ }
+ assert.ok(maxReturnRetro>0.35,`WARP_RETURN fires strong forward prow retro-thrusters (retro=${maxReturnRetro.toFixed(2)})`);
+ assert.equal(s.boss.t16CarrierMode,'COMBAT','Carrier glides smoothly back to right-third COMBAT after warp');
+ assert.equal(s.boss.exemptFromRightThird,false);
 });
 
 console.log(`\n${results.length} scenario checks passed.`);

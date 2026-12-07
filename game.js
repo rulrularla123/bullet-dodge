@@ -24,7 +24,12 @@
     BOSS_FILL_RECT: { x: 5, y: 16, width: 54, height: 2 },
 
     WAVE_DURATION: 60.0,      // Default 60s wave per tier
-    TOTAL_TIERS: 15,
+    TOTAL_TIERS: 16,
+    TIER16_TRIO_HP: 8400,
+    TIER16_TRIO_HP_BY_IDX: { 1: 8400, 2: 9600, 3: 7200 }, // 514(idx 2: 9600) > 376(idx 1: 8400) > 509(idx 3: 7200), total = 25200 (all >= 7000)
+    TIER16_DETAINER_HP: 15000,
+    TIER16_MECH_HP: 18000,
+    TIER16_CARRIER_DRONE_HP: 300,
 
     PLAYER_MAX_HP: 5,
     PLAYER_SPEED: 350,
@@ -152,8 +157,8 @@
   // ============================================================================
   // 2. BACKGROUND LAYOUT (from assets/backgrounds/Space_Unique/manifest.json)
   // ============================================================================
-  // Keep established pattern/asset IDs stable while inserting Acid at Stage 9 (after Laser) and Electricity at Stage 11.
-  const STAGE_ORDER=[1,2,3,4,5,10,6,7,15,11,9,8,12,13,14];
+  // Keep established pattern/asset IDs stable while inserting Acid at Stage 9, Electricity at Stage 11, and Heavy Ordnance Carrier at Stage 16.
+  const STAGE_ORDER=[1,2,3,4,5,10,6,7,15,11,9,8,12,13,14,16];
   function getStageNumber(patternTier) { return STAGE_ORDER.indexOf(patternTier)+1 || patternTier; }
   function getPatternTier(stageNumber) { return STAGE_ORDER[stageNumber-1] || 1; }
 
@@ -227,6 +232,25 @@
     'enemies/Tier_15/Enemy_03.png': { size: [32, 48], visibleBounds: [5, 11, 22, 29], coreOffset: { x: 16.0, y: 29.0 }, muzzles: [{ x: 9.5, y: 11.0 }, { x: 22.5, y: 11.0 }, { x: 16.0, y: 15.0 }] },
     'enemies/Tier_15/Enemy_04.png': { size: [32, 48], visibleBounds: [5, 11, 22, 29], coreOffset: { x: 16.0, y: 29.0 }, muzzles: [{ x: 9.5, y: 11.0 }, { x: 22.5, y: 11.0 }, { x: 16.0, y: 29.0 }] },
     'bosses/Tier_15/Boss.png':       { size: [40, 48], visibleBounds: [1, 3, 38, 42], coreOffset: { x: 20.0, y: 29.0 }, muzzles: [{ x: 26.5, y: 10.0, kind: 'acid-cannon-upper' }, { x: 13.5, y: 10.0, kind: 'acid-cannon-lower' }, { x: 20.0, y: 29.0, kind: 'acid-core' }, { x: 20.0, y: 3.0, kind: 'acid-main-barrel' }] },
+    // Tier 16 (Heavy Artillery Fleet: 376/514/509+932 Trio Wave + 670 Articulated Carrier Boss)
+    'enemies/Tier_16/Enemy_01.png':      { size: [64, 32], visibleBounds: [6, 2, 52, 30], coreOffset: { x: 32.0, y: 17.0 }, muzzles: [{ x: 18.5, y: 2.0, kind: 't16-cannon-outer-l' }, { x: 45.5, y: 2.0, kind: 't16-cannon-outer-r' }, { x: 24.5, y: 7.5, kind: 't16-cannon-inner-l' }, { x: 39.5, y: 7.5, kind: 't16-cannon-inner-r' }], laserMuzzles: [{ x: 11.0, y: 8.0, kind: 't16-laser-l' }, { x: 52.0, y: 8.0, kind: 't16-laser-r' }] },
+    'enemies/Tier_16/Enemy_02.png':      { size: [64, 32], visibleBounds: [2, 2, 60, 29], coreOffset: { x: 32.0, y: 18.0 }, muzzles: [{ x: 10.5, y: 2.0, kind: 't16-cannon-1' }, { x: 18.5, y: 2.0, kind: 't16-cannon-2' }, { x: 45.5, y: 2.0, kind: 't16-cannon-3' }, { x: 53.5, y: 2.0, kind: 't16-cannon-4' }] },
+    'enemies/Tier_16/Enemy_03.png':      { size: [64, 32], visibleBounds: [11, 0, 42, 31], coreOffset: { x: 31.5, y: 20.0 }, muzzles: [{ x: 31.5, y: 0.0, kind: 't16-mega-cannon' }], openChamberOffset: { x: 31.5, y: 6.5 }, laserMuzzles: [{ x: 16.0, y: 7.0, kind: 't16-laser-l' }, { x: 47.0, y: 7.0, kind: 't16-laser-r' }] },
+    'enemies/Tier_16/Enemy_03_Open.png': { size: [64, 32], visibleBounds: [11, 0, 42, 31], coreOffset: { x: 31.5, y: 20.0 }, muzzles: [{ x: 31.5, y: 0.0, kind: 't16-mega-cannon' }], openChamberOffset: { x: 31.5, y: 6.5 }, laserMuzzles: [{ x: 16.0, y: 7.0, kind: 't16-laser-l' }, { x: 47.0, y: 7.0, kind: 't16-laser-r' }] },
+    'bosses/Tier_16/Boss.png':           { size: [65, 96], visibleBounds: [4, 8, 57, 77], coreOffset: { x: 32.0, y: 38.0 }, muzzles: [{ x: 14.0, y: 11.0, kind: 't16-boss-laser-1' }, { x: 32.0, y: 14.0, kind: 't16-boss-laser-2' }, { x: 51.0, y: 11.0, kind: 't16-boss-laser-3' }, { x: 24.0, y: 31.0, kind: 't16-boss-upper-laser-l' }, { x: 40.0, y: 31.0, kind: 't16-boss-upper-laser-r' }] },
+    'bosses/Tier_16/Detainer_Body.png':  { size: [25, 27], visibleBounds: [1, 1, 23, 25], coreOffset: { x: 12.5, y: 13.5 }, muzzles: [] },
+    'bosses/Tier_16/Mech_Torso.png':     { size: [32, 28], visibleBounds: [1, 1, 30, 27], coreOffset: { x: 16.0, y: 14.0 }, muzzles: [] },
+    'enemies/Tier_16/Carrier_Drone.png': {
+      size: [31, 32],
+      visibleBounds: [0, 4, 31, 23],
+      coreOffset: { x: 15.5, y: 18.0 },
+      muzzles: [
+        { x: 1.0, y: 13.0, kind: 't16-drone-outer-l' },
+        { x: 4.0, y: 13.0, kind: 't16-drone-inner-l' },
+        { x: 26.0, y: 13.0, kind: 't16-drone-inner-r' },
+        { x: 29.0, y: 13.0, kind: 't16-drone-outer-r' }
+      ]
+    },
     'player/주인공.png': {
       size: [32, 32],
       visibleBounds: [6, 6, 20, 18],
@@ -374,13 +398,14 @@
     9: { primary: 'Cyan', secondary: 'Blue', accent: 'Cyan' },
     13: { primary: 'Violet', secondary: 'Red', accent: 'Cyan' },
     14: { primary: 'Yellow', secondary: 'Cyan', accent: 'Red' },
-    15: { primary: 'Lime', secondary: 'Yellow', accent: 'Lime' }
+    15: { primary: 'Lime', secondary: 'Yellow', accent: 'Lime' },
+    16: { primary: 'Orange', secondary: 'Yellow', accent: 'Red' }
   };
 
   const BOSS_BAR_IDS = [
     'Tier_01', 'Tier_02', 'Tier_03', 'Tier_04',
     'Tier_05', 'Tier_06', 'Tier_07', 'Tier_08', 'Tier_09', 'Tier_10',
-    'Final_Shadow', 'Final_Revealed', 'Chain_Boss', 'Tier_12', 'Tier_13', 'Tier_14', 'Tier_15'
+    'Final_Shadow', 'Final_Revealed', 'Chain_Boss', 'Tier_12', 'Tier_13', 'Tier_14', 'Tier_15', 'Tier_16'
   ];
 
   // Weapon descriptions for HUD & auto-evolution (Forms 1..8 -> weaponLevel 0..7)
@@ -574,6 +599,26 @@
       paths.add(`effects/Ordnance_V2/${ordSheet}`);
     }
 
+    for (const f of ['Enemy_01.png', 'Enemy_02.png', 'Enemy_03.png', 'Enemy_03_Open.png', 'Enemy_03_Transition_Sheet.png', 'Carrier_Drone.png']) {
+      paths.add(`enemies/Tier_16/${f}`);
+    }
+    for (const bf of [
+      'Boss.png', 'Boss_Body_Front.png', 'Boss_Hatch_Left.png', 'Boss_Hatch_Right.png', 'Boss_Laser_Pod.png', 'Boss_Upper_Head.png',
+      'Detainer_Body.png', 'Detainer_Arm_Shoulder.png', 'Detainer_Arm_Upper.png',
+      'Detainer_Arm_Boom.png', 'Detainer_Arm_Hub.png', 'Detainer_Claw_Top.png', 'Detainer_Claw_Bottom.png',
+      'Mech_Torso.png',
+      'Mech_LeftArm_Upper.png', 'Mech_LeftArm_Forearm.png', 'Mech_LeftArm_Fist.png',
+      'Mech_RightArm_Upper.png', 'Mech_RightArm_Cannon.png', 'Mech_RightArm_CannonPod.png',
+      'Mech_RightArm_Forearm.png', 'Mech_RightArm_Claw.png', 'Mech_Shield.png'
+    ]) {
+      paths.add(`bosses/Tier_16/${bf}`);
+    }
+    for (const bSheet of ['Enemy_Orange_Bolt_Sheet.png', 'Enemy_Tier16_376_Shot_Sheet.png', 'Enemy_Tier16_514_Shell_Sheet.png', 'Enemy_Tier16_509_MegaOrb_Sheet.png', 'Enemy_Tier16_Mech_NukeOrb_Sheet.png']) {
+      paths.add(`bullets/${bSheet}`);
+    }
+    paths.add('effects/Tier16_Cannon_Charge_Sheet.png');
+    paths.add('effects/Tier16_Mech_Blast_Sheet.png');
+
     paths.add('effects/Electric_Laser/Electric_Laser_Blue_Spritesheet.png');
     paths.add('effects/Electric_Laser/Electric_Laser_Red_Spritesheet.png');
     paths.add('effects/Electric_Laser/Electric_Laser_Spritesheet.png');
@@ -635,7 +680,8 @@
     12: 10000, // Error boss
     13: 11000, // Singularity / Black Hole / Neutron Star boss
     14: 11500, // Chronos Time Boss
-    15: 7000   // Acid Bio-Chemical Boss (Displayed Stage 9)
+    15: 7000,  // Acid Bio-Chemical Boss (Displayed Stage 9)
+    16: 24000  // Heavy Artillery Triple-Laser Carrier (670)
   };
 
   /** Regular enemy HP follows displayed campaign stages, never asset/pattern IDs.
@@ -679,6 +725,10 @@
   }
 
   function getEnemyMaxHp(tier, enemyIdx) {
+    if (tier === 16) {
+      const idx16 = Math.max(0, Math.min(2, (enemyIdx || 1) - 1));
+      return [2400, 2800, 2000][idx16];
+    }
     const t = Math.max(1, Math.min(CONFIG.TOTAL_TIERS, getStageNumber(tier)));
     const idx = Math.max(1, Math.min(4, enemyIdx));
     const base = 34 * Math.pow(1.25, t - 1);
@@ -1282,6 +1332,7 @@
       state.player.acidExposureFlash = 0;
     }
     if(nextTier===11)startChainBoss({combat:false,campaign:true});
+    if(nextTier===16)startTier16TrioWave();
     state.floatingTexts.push({
       text: `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} WAVE START!`,
       x: CONFIG.CANVAS_WIDTH / 2,
@@ -1306,10 +1357,11 @@
       enforceRightThirdBound(enemy);
       return enemy;
     }
-    const enemyIdx = options.enemyIdx || (1 + Math.floor(Math.random() * 4));
+    const rawIdx = options.enemyIdx || (tier === 16 ? (1 + Math.floor(Math.random() * 3)) : (1 + Math.floor(Math.random() * 4)));
+    const enemyIdx = tier === 16 ? (((rawIdx - 1) % 3) + 1) : rawIdx;
     const relPath = `enemies/Tier_${String(tier).padStart(2,'0')}/Enemy_0${enemyIdx}.png`;
     const spec = SPRITE_SPECS[relPath];
-    const scale = CONFIG.SHIP_SCALE;
+    const scale = tier === 16 ? 2.15 : CONFIG.SHIP_SCALE;
     const [, H] = spec.size;
     const [, by] = spec.visibleBounds;
 
@@ -1340,6 +1392,7 @@
       entering: true,
       retreating: false,
       age: 0.0,
+      rotation: -Math.PI / 2,
       phaseOffset: Math.random() * Math.PI * 2,
       moveAmpX: 14 + Math.random() * 22,
       moveAmpY: 26 + Math.random() * 50,
@@ -1354,6 +1407,7 @@
     enemy.specialCooldown = 3 + Math.random() * 2;
     enemy.summonedBy = options.summonedBy || null;
     if (tier === 8) prepareEnemyFlyby(enemy);
+    if (tier === 16) initTier16UnitState(enemy, false);
     enforceRightThirdBound(enemy);
     state.enemies.push(enemy);
     return enemy;
@@ -2340,7 +2394,7 @@
     }
   }
 
-  function startTierBoss(tier) {
+  function startTierBoss(tier, options = {}) {
     stopErrorHandPreview();
     if(tier===11)return startChainBoss({combat:true,campaign:true});
     const preserveAcidExposure = state.phase === 'WAVE' && state.currentTier === 15 && tier === 15;
@@ -2496,6 +2550,7 @@
     if(tier===13)initTier13Boss(boss);
     if(tier===14)initTier14Boss(boss);
     if(tier===15)initTier15Boss(boss);
+    if(tier===16)initTier16Boss(boss, options);
 
     if (tier === 4) {
       state.escorts = [
@@ -3481,6 +3536,8 @@
       followBossMuzzleIndex: opts.followBossMuzzleIndex ?? null,
       followEscortId: opts.followEscortId ?? null,
       followEnemyId: opts.followEnemyId ?? null,
+      followT16MemberId: opts.followT16MemberId ?? null,
+      useLaserMuzzles: opts.useLaserMuzzles === true,
       followEnemyMuzzleIndex: opts.followEnemyMuzzleIndex ?? 0,
       empLarge: opts.empLarge===true,
       stunDuration: opts.stunDuration || 0,
@@ -3493,7 +3550,9 @@
       length: opts.length ?? null,
       kind: opts.kind || 'STANDARD',
       scale: opts.scale ?? CONFIG.LASER_SCALE,
-      widthMultiplier: opts.widthMultiplier ?? 1
+      widthMultiplier: opts.widthMultiplier ?? 1,
+      smallLaser: opts.smallLaser === true,
+      isDetainerCounter: opts.isDetainerCounter === true
     };
 
     // Sync initial origin immediately to the attached entity muzzle
@@ -3528,7 +3587,7 @@
     return beam &&
       beam.followBossMuzzleIndex !== null &&
       !beam.glitch &&
-      !['FINAL_VOLLEY', 'ELECTRIC_BOSS', 'CHAIN_HEAD', 'CHAIN_CURRENT'].includes(beam.kind);
+      !['FINAL_VOLLEY', 'ELECTRIC_BOSS', 'CHAIN_HEAD', 'CHAIN_CURRENT', 'TIER16_SPOTLIGHT', 'TIER16_UPPER_LASER', 'TIER16_DETAINER_BEAM'].includes(beam.kind);
   }
 
   function getFacingBossMuzzles(boss) {
@@ -3536,12 +3595,30 @@
   }
 
   function syncLaserBeamOrigin(beam) {
+    if (beam.followT16MemberId) {
+      const member = state.boss?.t16Trio?.find(m => m.id === beam.followT16MemberId && m.hp > 0);
+      if (member) {
+        const specForBeam = beam.useLaserMuzzles && member.spec?.laserMuzzles
+          ? { ...member.spec, muzzles: member.spec.laserMuzzles }
+          : member.spec;
+        const muzzles = getRotatedEntityMuzzles(member.x, member.y, specForBeam, member.scale, member.rotation ?? -Math.PI / 2);
+        const m = muzzles[beam.followEnemyMuzzleIndex || 0] || muzzles[0];
+        if (m) {
+          beam.ox = m.x;
+          beam.oy = m.y;
+        }
+      }
+      return;
+    }
     if (beam.followEnemyId) {
       const enemy = state.enemies.find(e => e.id === beam.followEnemyId && e.hp > 0 && !e.retreating);
       if (enemy) {
+        const specForBeam = beam.useLaserMuzzles && enemy.spec?.laserMuzzles
+          ? { ...enemy.spec, muzzles: enemy.spec.laserMuzzles }
+          : enemy.spec;
         const muzzles = beam.kind === 'ELECTRIC_ENEMY'
           ? getWorldMuzzles(enemy.x, enemy.y, enemy.spec, false, enemy.scale)
-          : getRotatedEntityMuzzles(enemy.x, enemy.y, enemy.spec, enemy.scale, enemy.rotation ?? -Math.PI / 2);
+          : getRotatedEntityMuzzles(enemy.x, enemy.y, specForBeam, enemy.scale, enemy.rotation ?? -Math.PI / 2);
         const m = muzzles[beam.followEnemyMuzzleIndex || 0] || muzzles[0];
         beam.ox = m.x;
         beam.oy = m.y;
@@ -3549,6 +3626,35 @@
       return;
     }
     if (beam.followBossMuzzleIndex !== null && state.boss) {
+      if (state.boss.tier === 16 && state.boss.t16Stage === 'DETAINER' &&
+          beam.kind === 'TIER16_DETAINER_BEAM' && typeof computeTier16DetainerPose === 'function') {
+        const pose = computeTier16DetainerPose(state.boss);
+        const arm = pose?.arms?.[beam.followBossMuzzleIndex === 1 ? 'R' : 'L'];
+        if (arm?.centerTip) {
+          beam.ox = arm.centerTip.x;
+          beam.oy = arm.centerTip.y;
+        }
+        return;
+      }
+      if (state.boss.tier === 16 && state.boss.t16Stage === 'CARRIER') {
+        if (beam.kind === 'TIER16_SPOTLIGHT' && typeof getTier16BossTurretTip === 'function') {
+          const tip = getTier16BossTurretTip(state.boss, beam.followBossMuzzleIndex);
+          if (tip) {
+            beam.ox = tip.x;
+            beam.oy = tip.y;
+          }
+          return;
+        }
+        if (beam.kind === 'TIER16_UPPER_LASER' && typeof getTier16BossHeadMuzzles === 'function') {
+          const head = getTier16BossHeadMuzzles(state.boss);
+          const tip = head?.muzzles?.[beam.followBossMuzzleIndex === 4 ? 1 : 0];
+          if (tip) {
+            beam.ox = tip.x;
+            beam.oy = tip.y;
+          }
+          return;
+        }
+      }
       const muzzles = beam.kind === 'ELECTRIC_BOSS'
         ? getElectricBossLaserMuzzles(state.boss)
         : (beam.kind === 'FINAL_VOLLEY'
@@ -14079,6 +14185,7076 @@
   }
 
   // ============================================================================
+  // 10F. TIER 16 HEAVY ARTILLERY FLEET (376 / 514 / 509+932) & CARRIER BOSS (670)
+  // ============================================================================
+  const TIER16_VARIANTS = { 1: '376', 2: '514', 3: '509' };
+
+  function clampTier16ForwardAngle(rawAngle, maxDeflect = 0.45) {
+    const diff = Math.atan2(Math.sin(rawAngle - Math.PI), Math.cos(rawAngle - Math.PI));
+    return Math.PI + Math.max(-maxDeflect, Math.min(maxDeflect, diff));
+  }
+
+  function rotateTowardAngle(cur, target, maxStep) {
+    const diff = Math.atan2(Math.sin(target - cur), Math.cos(target - cur));
+    if (Math.abs(diff) <= maxStep) return target;
+    return cur + Math.sign(diff) * maxStep;
+  }
+
+  const TIER16_BULLET_SPECS = {
+    '376': {
+      sheetPath: 'bullets/Enemy_Tier16_376_Shot_Sheet.png',
+      sheetSize: [24, 12],
+      sheetFps: 24,
+      collision: { type: 'capsule', radius: 2.0, length: 7.0 }
+    },
+    '514': {
+      sheetPath: 'bullets/Enemy_Tier16_514_Shell_Sheet.png',
+      sheetSize: [28, 18],
+      sheetFps: 18,
+      collision: { type: 'capsule', radius: 4.0, length: 8.5 }
+    },
+    '509': {
+      sheetPath: 'bullets/Enemy_Tier16_509_MegaOrb_Sheet.png',
+      sheetSize: [44, 32],
+      sheetFps: 16,
+      collision: { type: 'circle', radius: 10.2, length: 10.2 }
+    },
+    'detainer_throw': {
+      sheetPath: 'bullets/Enemy_Tier16_509_MegaOrb_Sheet.png',
+      sheetSize: [44, 32],
+      sheetFps: 20,
+      collision: { type: 'circle', radius: 22.0, length: 22.0 }
+    },
+    'mech_nuke': {
+      sheetPath: 'bullets/Enemy_Tier16_Mech_NukeOrb_Sheet.png',
+      sheetSize: [24, 24],
+      sheetFps: 16,
+      collision: { type: 'circle', radius: 9.0, length: 9.0 }
+    }
+  };
+
+  function spawnTier16CannonBolt(x, y, angle, speed, scale, damage = 1, radius = 2.4, opts = {}) {
+    const kind = opts.kind || '376';
+    const bSpec = TIER16_BULLET_SPECS[kind] || TIER16_BULLET_SPECS['376'];
+    const isExplosive = kind === '514' || kind === 'mech_nuke' || opts.explosiveShell === true;
+    const isMega = kind === '509' || opts.isMegaCannon === true;
+    const bolt = {
+      glitch: false,
+      path: bSpec.sheetPath,
+      sheetPath: bSpec.sheetPath,
+      sheetSize: [...bSpec.sheetSize],
+      sheetFps: bSpec.sheetFps,
+      directional: true,
+      isTier16Bolt: true,
+      t16BulletKind: kind,
+      isMegaCannon: isMega,
+      isLegendaryNuke: kind === 'mech_nuke',
+      explosiveShell: isExplosive,
+      blastRadius: opts.blastRadius ?? 46,
+      blastDamage: opts.blastDamage ?? 1,
+      detonateDist: opts.detonateDist ?? 560,
+      travelDist: 0,
+      trailTimer: 0.03,
+      shape: kind === '509' ? 'MegaOrb' : (kind === '514' ? 'ExplosiveShell' : 'OrangeBolt'),
+      color: 'Orange',
+      size: [...bSpec.sheetSize],
+      collision: {
+        type: bSpec.collision.type,
+        radius: radius ?? bSpec.collision.radius,
+        length: bSpec.collision.length
+      },
+      scale,
+      x: Math.round(x),
+      y: Math.round(y),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      angle,
+      damage,
+      age: 0
+    };
+    state.enemyBullets.push(bolt);
+    return bolt;
+  }
+
+  function detonateTier16Shell(eb, directHit = false) {
+    if (!eb || eb.detonated) return false;
+    eb.detonated = true;
+    if (eb.t16BulletKind === 'mech_nuke' || eb.isLegendaryNuke) {
+      const r = eb.blastRadius ?? 280;
+      state.explosions.push({
+        glitch: false,
+        kind: 'TIER16_LEGENDARY_NUKE',
+        x: eb.x,
+        y: eb.y,
+        radius: r,
+        timer: 1.05,
+        maxTimer: 1.05,
+        rot: 0,
+        flip: 1
+      });
+      spawnExplosion(eb.x, eb.y, '#ff1c30', 46);
+      spawnExplosion(eb.x, eb.y, '#ff6878', 24);
+      triggerCameraShake(0.55, 13.5);
+      if (!directHit && state.player && state.player.hp > 0) {
+        const d = Math.hypot(state.player.x - eb.x, state.player.y - eb.y);
+        if (d <= r * 0.50 + state.player.hitboxRadius) {
+          damagePlayer(3, 'LEGENDARY CANNON CORE');
+        } else if (d <= r + state.player.hitboxRadius) {
+          damagePlayer(eb.blastDamage ?? 2, 'LEGENDARY CANNON BLAST');
+        }
+      }
+      return true;
+    }
+    const r = eb.blastRadius ?? 46;
+    state.explosions.push({
+      glitch: false,
+      kind: 'MISSILE',
+      x: eb.x,
+      y: eb.y,
+      radius: r,
+      timer: 0.36,
+      maxTimer: 0.36,
+      rot: (Math.random() - 0.5) * 0.65,
+      flip: Math.random() < 0.5 ? -1 : 1
+    });
+    spawnExplosion(eb.x, eb.y, '#ff7a22', 14);
+    triggerCameraShake(0.07, 1.8);
+    if (!directHit && state.player && state.player.hp > 0) {
+      const hitR = r + state.player.hitboxRadius;
+      if (Math.hypot(state.player.x - eb.x, state.player.y - eb.y) <= hitR) {
+        damagePlayer(eb.blastDamage ?? 1, 'ARTILLERY SHELL BLAST');
+      }
+    }
+    return true;
+  }
+
+  function getTier16OwnerSpecForLasers(unit) {
+    if (!unit?.spec) return null;
+    if (unit.spec.laserMuzzles) return { ...unit.spec, muzzles: unit.spec.laserMuzzles };
+    return unit.spec;
+  }
+
+  function getTier16LaserMuzzles(unit) {
+    const spec = getTier16OwnerSpecForLasers(unit);
+    return spec ? getRotatedEntityMuzzles(unit.x, unit.y, spec, unit.scale, unit.rotation ?? -Math.PI / 2) : [];
+  }
+
+  function getTier16CannonMuzzles(unit) {
+    return unit?.spec ? getRotatedEntityMuzzles(unit.x, unit.y, unit.spec, unit.scale, unit.rotation ?? -Math.PI / 2) : [];
+  }
+
+  function getTier16OpenChamberPos(unit) {
+    const off = unit?.spec?.openChamberOffset;
+    if (!off) return { x: unit.x, y: unit.y };
+    const rot = unit.rotation ?? -Math.PI / 2;
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    const lx = (off.x - unit.spec.size[0] / 2) * unit.scale;
+    const ly = (off.y - unit.spec.size[1] / 2) * unit.scale;
+    return { x: unit.x + lx * cos - ly * sin, y: unit.y + lx * sin + ly * cos };
+  }
+
+  const TIER16_DASH_MODES = new Set([
+    'RAM_WARN', 'RAM_DASH', 'RAM_OFFSCREEN', 'RAM_RETURN', 'RAM_RETREAT',
+    'DASH_WARN', 'DASH_RUN', 'DASH_EDGE_WARN', 'DASH_RETURN', 'DASH_RETREAT'
+  ]);
+  const TIER16_EVADE_PROFILES = {
+    '376': { lookahead: 460, dodgeSpeed: 400, spring: 8.2, margin: 14 },
+    '509': { lookahead: 430, dodgeSpeed: 350, spring: 7.5, margin: 14 },
+    '514': { lookahead: 410, dodgeSpeed: 325, spring: 7.2, margin: 14 }
+  };
+
+  function isTier16UnitDashing(unit) {
+    return !!(unit?.t16 && TIER16_DASH_MODES.has(unit.t16.mode));
+  }
+
+  function isTier16UnitOffscreen(unit) {
+    const mode = unit?.t16?.mode;
+    if (mode === 'RAM_OFFSCREEN' || mode === 'DASH_EDGE_WARN') return true;
+    return isTier16UnitDashing(unit) && (unit.x < -60 || unit.x > CONFIG.CANVAS_WIDTH + 60);
+  }
+
+  function pushTier16DashAfterimage(unit, tintColor, duration = 0.22) {
+    state.afterimages.push({
+      path: unit.path,
+      x: unit.x,
+      y: unit.y,
+      size: unit.spec.size,
+      scale: unit.scale,
+      rotation: unit.rotation ?? -Math.PI / 2,
+      tintColor,
+      timer: duration,
+      maxTimer: duration
+    });
+  }
+
+  function computeTier16LowGradeEvasion(unit, trio = [], dt = 0.016) {
+    const u = unit?.t16;
+    if (!u || unit.hp <= 0 || unit.entering || isTier16UnitDashing(unit)) {
+      if (u) u.evading = false;
+      return { vx: 0, vy: 0, active: false, maxSpd: 0, spring: 4.5 };
+    }
+    const prof = TIER16_EVADE_PROFILES[u.variant] || TIER16_EVADE_PROFILES['509'];
+    const bounds = unit.spec
+      ? getRotatedBounds(unit.x, unit.y, unit.spec, false, unit.scale)
+      : { height: 110 };
+    const halfH = bounds.height * 0.5 + prof.margin;
+    const threats = [];
+
+    if (state.player?.skills?.laser?.remaining > 0) {
+      const lo = getPlayerSkillLaserOrigin();
+      if (lo && unit.x >= lo.x) {
+        threats.push({ y: lo.y, radius: 20, urgency: 2.2 });
+      }
+    }
+
+    for (const pb of state.playerBullets) {
+      if (!pb || pb.errorMiss || pb.hitTargets?.has(unit) || pb.vx <= 80) continue;
+      const dx = unit.x - pb.x;
+      if (dx < -24 || dx > prof.lookahead) continue;
+      const projY = dx > 0 ? pb.y + (pb.vy / pb.vx) * dx : pb.y;
+      const tti = Math.max(0.08, dx / pb.vx);
+      threats.push({ y: projY, radius: (pb.radius || 6) + 4, urgency: 1 / tti });
+    }
+
+    const dangerAt = (candY) => {
+      let total = 0;
+      for (const th of threats) {
+        const reach = halfH + th.radius;
+        const dist = Math.abs(candY - th.y);
+        if (dist < reach) {
+          total += (1 - dist / reach + 0.35) * th.urgency;
+        }
+      }
+      return total;
+    };
+
+    u.evadeDirTimer = Math.max(0, (u.evadeDirTimer || 0) - dt);
+    if (threats.length === 0 || dangerAt(unit.y) <= 0) {
+      u.evading = false;
+      return { vx: 0, vy: 0, active: false, maxSpd: 0, spring: 4.5 };
+    }
+
+    const offsets = [-175, -140, -110, -85, -60, 60, 85, 110, 140, 175];
+    let bestY = unit.y;
+    let bestCost = Infinity;
+    for (const off of offsets) {
+      const candY = Math.max(TIER16_ROAM_MIN_Y, Math.min(TIER16_ROAM_MAX_Y, unit.y + off));
+      const dng = dangerAt(candY);
+      const moveCost = Math.abs(candY - unit.y) * 0.008;
+      const stickyBonus = (u.evadeDirTimer > 0 && Math.sign(candY - unit.y) === u.evadeDir) ? -0.25 : 0;
+      let peerPen = 0;
+      for (const peer of trio) {
+        if (!peer || peer === unit || peer.hp <= 0 || isTier16UnitDashing(peer)) continue;
+        if (Math.hypot(unit.x - peer.x, candY - peer.y) < 130) {
+          peerPen += 0.8;
+        }
+      }
+      const cost = dng * 6.0 + moveCost + stickyBonus + peerPen;
+      if (cost < bestCost) {
+        bestCost = cost;
+        bestY = candY;
+      }
+    }
+
+    u.evadeDir = Math.sign(bestY - unit.y) || u.evadeDir || 1;
+    u.evadeDirTimer = 0.35;
+
+    const damp = (u.activeBeamIds?.length > 0 || (u.variant === '509' && u.mode === 'CANNON_OPEN_HOLD')) ? 0.45 : 1.0;
+    const dy = bestY - unit.y;
+    const spd = prof.dodgeSpeed * damp;
+    const vy = Math.abs(dy) < 4 ? 0 : Math.sign(dy) * Math.min(spd, Math.abs(dy) * 7.5);
+    const minX = TIER16_ROAM_MIN_X();
+    const maxX = TIER16_ROAM_MAX_X();
+    const vx = (unit.x > (minX + maxX) * 0.5 ? -1 : 1) * 35 * damp;
+
+    u.evading = true;
+    return {
+      vx,
+      vy,
+      targetY: bestY,
+      active: true,
+      maxSpd: spd,
+      spring: prof.spring
+    };
+  }
+
+  function initTier16UnitState(unit, isBossVanguard = false) {
+    const variant = TIER16_VARIANTS[unit.enemyIdx] || '376';
+    unit.t16 = {
+      variant,
+      isBossVanguard,
+      mode: 'IDLE', // 'IDLE' | 'LASER_CHARGE' | 'LASER_ACTIVE' | 'CANNON_CHARGE' | 'CANNON_SPRAY' | 'SHORT_CHARGE' | 'SEQ_FIRE' | 'CANNON_PRE_CHARGE' | 'CANNON_OPENING' | 'CANNON_OPEN_HOLD' | 'CANNON_CLOSING' | RAM_* | DASH_*
+      timer: isBossVanguard ? (0.7 + (unit.enemyIdx || 1) * 0.25) : (1.1 + Math.random() * 0.9),
+      shotIdx: 0,
+      burstLeft: 0,
+      burstCooldown: 0,
+      cycleCount: 0,
+      transDir: 0,
+      transElapsed: 0,
+      transDuration: 0.24,
+      openHoldDuration: 1.0,
+      chargeDuration: 0.5,
+      chargeElapsed: 0,
+      recoilX: 0,
+      activeBeamIds: [],
+      cannonFlashes: [],
+      laserGlow: 0,
+      lockAimAngle: Math.PI,
+      dashY: unit.y || CONFIG.CANVAS_HEIGHT / 2,
+      dashStartX: unit.x || CONFIG.ENEMY_MIN_X + 200,
+      dashVx: 0,
+      dashDir: -1,
+      dashPassIdx: 0,
+      dashTotalPasses: 4,
+      dashHitPlayer: false,
+      dashAfterimageTimer: 0,
+      retreatTargetX: unit.homeX || CONFIG.ENEMY_MIN_X + 200,
+      retreatTargetY: unit.homeY || CONFIG.CANVAS_HEIGHT / 2,
+      retreatElapsed: 0,
+      evading: false,
+      evadeDir: 0,
+      evadeDirTimer: 0
+    };
+    return unit.t16;
+  }
+
+  function fireTier16UnitLasers(unit, aimAngle, s1, s2, s3) {
+    const u = unit.t16;
+    if (!u) return [];
+    const isTrioMember = u.isBossVanguard === true;
+    const activeWaveBeams = state.lasers.filter(l => l.followEnemyId && !l.followT16MemberId).length;
+    if (!isTrioMember && activeWaveBeams >= 4) return [];
+
+    const lMuzzles = getTier16LaserMuzzles(unit);
+    const created = [];
+    for (let i = 0; i < lMuzzles.length; i++) {
+      const m = lMuzzles[i];
+      const beam = spawnLaserBeam({
+        kind: u.variant === '376' ? 'TIER16_376_LASER' : 'TIER16_509_LASER',
+        color: 'Orange',
+        scale: CONFIG.LASER_SCALE,
+        widthMultiplier: 1,
+        smallLaser: false,
+        stage1Time: s1,
+        stage2Time: s2,
+        aimLockTime: s2,
+        stage3Time: s3,
+        ox: m.x,
+        oy: m.y,
+        angle: aimAngle,
+        followEnemyId: isTrioMember ? null : unit.id,
+        followT16MemberId: isTrioMember ? unit.id : null,
+        followEnemyMuzzleIndex: i,
+        useLaserMuzzles: true,
+        damage: 1,
+        updateFn: u.variant === '376'
+          ? (b) => { b.angle = (unit.rotation ?? -Math.PI / 2) - Math.PI / 2; }
+          : null
+      });
+      u.activeBeamIds.push(beam.id);
+      created.push(beam);
+    }
+    return created;
+  }
+
+  function updateTier16Unit(unit, dt) {
+    const u = unit.t16;
+    if (!u) return;
+
+    for (let i = u.cannonFlashes.length - 1; i >= 0; i--) {
+      u.cannonFlashes[i].timer -= dt;
+      if (u.cannonFlashes[i].timer <= 0) u.cannonFlashes.splice(i, 1);
+    }
+    if (u.recoilX > 0) u.recoilX = Math.max(0, u.recoilX - 36 * dt);
+    u.activeBeamIds = u.activeBeamIds.filter(id => state.lasers.some(l => l.id === id));
+
+    const px = state.player ? state.player.x : 220;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const rawAim = Math.atan2(py - unit.y, px - unit.x);
+    const clampedAim = clampTier16ForwardAngle(rawAim, 0.44);
+
+    // Smooth orientation control:
+    // - 376 aims toward player so both sequential rapid cannons & twin lasers track facing direction
+    // - 509 aims slowly during CANNON_OPEN_HOLD (first 0.65s) then locks before firing
+    // - Disabled during active dash sequences where each dash state owns rotation
+    if (!isTier16UnitDashing(unit)) {
+      if (u.variant === '376') {
+        const hasStage3OrLockBeam = u.activeBeamIds.some(id => {
+          const b = state.lasers.find(l => l.id === id);
+          return b && (b.stage >= 2);
+        });
+        if (!hasStage3OrLockBeam) {
+          const turnSpd = u.mode === 'LASER_ACTIVE' ? 0.55 : (u.mode === 'CANNON_SPRAY' ? 1.10 : 1.65);
+          unit.rotation = rotateTowardAngle(unit.rotation ?? -Math.PI / 2, clampedAim + Math.PI / 2, turnSpd * dt);
+        }
+      } else if (u.variant === '509') {
+        if (u.mode === 'CANNON_OPEN_HOLD') {
+          if (u.timer > 0.32) {
+            unit.rotation = rotateTowardAngle(unit.rotation ?? -Math.PI / 2, clampedAim + Math.PI / 2, 1.35 * dt);
+          }
+        } else if (u.mode === 'IDLE') {
+          unit.rotation = rotateTowardAngle(unit.rotation ?? -Math.PI / 2, -Math.PI / 2, 2.2 * dt);
+        }
+      } else {
+        unit.rotation = -Math.PI / 2;
+      }
+    }
+
+    if (unit.entering) return;
+
+    u.timer -= dt;
+    const facingAngle = (unit.rotation ?? -Math.PI / 2) - Math.PI / 2;
+
+    if (u.variant === '376') {
+      if (u.mode === 'IDLE') {
+        u.laserGlow = 0;
+        if (u.timer <= 0) {
+          const phaseIdx = u.isBossVanguard ? (u.cycleCount % 3) : (u.cycleCount % 2);
+          if (phaseIdx === 0) {
+            u.mode = 'CANNON_CHARGE';
+            u.chargeDuration = u.isBossVanguard ? 0.56 : 0.62;
+            u.chargeElapsed = 0;
+            u.timer = u.chargeDuration;
+          } else if (phaseIdx === 1) {
+            u.mode = 'LASER_CHARGE';
+            u.chargeDuration = 0.55;
+            u.chargeElapsed = 0;
+            u.timer = u.chargeDuration;
+          } else {
+            u.mode = 'DASH_WARN';
+            u.chargeDuration = 0.65;
+            u.chargeElapsed = 0;
+            u.timer = 0.65;
+            u.dashPassIdx = 0;
+            u.dashTotalPasses = 4;
+            u.dashDir = -1; // Pass 1: R -> L
+            u.dashHitPlayer = false;
+            u.dashAfterimageTimer = 0;
+            u.dashStartX = unit.x;
+            u.dashY = state.player
+              ? Math.round(Math.max(104, Math.min(CONFIG.CANVAS_HEIGHT - 104, state.player.y)))
+              : Math.round(unit.y);
+            unit.vx = 0;
+            unit.vy = 0;
+          }
+          u.cycleCount += 1;
+        }
+      } else if (u.mode === 'CANNON_CHARGE') {
+        u.chargeElapsed = Math.min(u.chargeDuration, u.chargeElapsed + dt);
+        if (u.timer <= 0) {
+          u.mode = 'CANNON_SPRAY';
+          u.burstLeft = u.isBossVanguard ? 12 : 8;
+          u.burstCooldown = 0;
+          u.shotIdx = 0;
+        }
+      } else if (u.mode === 'CANNON_SPRAY') {
+        u.burstCooldown -= dt;
+        const barrelOrder = [0, 2, 3, 1]; // spatial L -> inner-L -> inner-R -> outer-R cycle
+        const fireStep = 0.20;
+        while (u.burstLeft > 0 && u.burstCooldown <= 0) {
+          const muzzles = getTier16CannonMuzzles(unit);
+          const bIdx = barrelOrder[u.shotIdx % 4];
+          const m = muzzles[bIdx] || muzzles[0];
+          const spread = ((u.shotIdx % 4) - 1.5) * 0.022 + Math.sin(u.shotIdx * 0.85) * 0.05;
+          const ang = facingAngle + spread;
+          spawnTier16CannonBolt(m.x, m.y, ang, 525, 2.15, 1, 2.0, { kind: '376' });
+          u.cannonFlashes.push({ x: m.x, y: m.y, timer: 0.11, kind: '376' });
+          u.shotIdx += 1;
+          u.burstLeft -= 1;
+          u.burstCooldown += fireStep;
+        }
+        if (u.burstLeft <= 0) {
+          u.mode = 'IDLE';
+          u.timer = u.isBossVanguard ? 0.72 : 1.15;
+        }
+      } else if (u.mode === 'LASER_CHARGE') {
+        u.chargeElapsed = Math.min(u.chargeDuration, u.chargeElapsed + dt);
+        u.laserGlow = Math.min(1, u.chargeElapsed / u.chargeDuration);
+        if (u.timer <= 0) {
+          const beams = fireTier16UnitLasers(unit, facingAngle, 0.72, 0.35, 1.0);
+          u.mode = beams.length > 0 ? 'LASER_ACTIVE' : 'IDLE';
+          u.timer = beams.length > 0 ? 2.15 : 0.85;
+          u.laserGlow = beams.length > 0 ? 1 : 0;
+        }
+      } else if (u.mode === 'LASER_ACTIVE') {
+        if (u.activeBeamIds.length === 0) {
+          u.mode = 'IDLE';
+          u.laserGlow = 0;
+          u.timer = u.isBossVanguard ? 0.85 : 1.35;
+        }
+      } else if (u.mode === 'DASH_WARN') {
+        u.chargeElapsed = Math.min(u.chargeDuration, u.chargeElapsed + dt);
+        unit.rotation = -Math.PI / 2;
+        const dy = u.dashY - unit.y;
+        const maxStepY = 520 * dt;
+        unit.y += Math.abs(dy) <= maxStepY ? dy : Math.sign(dy) * maxStepY;
+        const targetWindX = Math.min(TIER16_ROAM_MAX_X(), u.dashStartX + 20);
+        const dxW = targetWindX - unit.x;
+        const maxStepX = 140 * dt;
+        unit.x += Math.abs(dxW) <= maxStepX ? dxW : Math.sign(dxW) * maxStepX;
+        if (u.timer <= 0) {
+          unit.y = u.dashY;
+          unit.prevX = unit.x;
+          unit.prevY = unit.y;
+          u.dashVx = u.dashDir * 1580;
+          u.mode = 'DASH_RUN';
+          u.dashAfterimageTimer = 0;
+          spawnExplosion(unit.x + 22, unit.y, '#ffaa30', 10);
+        }
+      } else if (u.mode === 'DASH_EDGE_WARN') {
+        unit.rotation = u.dashDir < 0 ? -Math.PI / 2 : Math.PI / 2;
+        if (u.timer <= 0) {
+          unit.x = u.dashDir > 0 ? -95 : CONFIG.CANVAS_WIDTH + 95;
+          unit.y = u.dashY;
+          unit.prevX = unit.x;
+          unit.prevY = unit.y;
+          u.dashVx = u.dashDir * 1580;
+          u.mode = 'DASH_RUN';
+          u.dashAfterimageTimer = 0;
+        }
+      } else if (u.mode === 'DASH_RUN') {
+        unit.rotation = u.dashDir < 0 ? -Math.PI / 2 : Math.PI / 2;
+        unit.x += u.dashVx * dt;
+        unit.y = u.dashY;
+        u.dashAfterimageTimer -= dt;
+        if (u.dashAfterimageTimer <= 0 && unit.x >= -40 && unit.x <= CONFIG.CANVAS_WIDTH + 40) {
+          pushTier16DashAfterimage(unit, '#ff9a2e', 0.22);
+          u.dashAfterimageTimer = 0.022;
+        }
+        if (!u.dashHitPlayer && state.player && state.player.hp > 0) {
+          const hitR = 28 + state.player.hitboxRadius;
+          if (distSqPointToSegment(state.player.x, state.player.y, unit.prevX, unit.prevY, unit.x, unit.y) <= hitR * hitR) {
+            if (damagePlayer(1, '376 BLITZ DASH', 1.25)) {
+              u.dashHitPlayer = true;
+              spawnExplosion(state.player.x, state.player.y, '#ffaa33', 18);
+              triggerCameraShake(0.18, 4.5);
+              u.retreatTargetX = unit.homeX;
+              u.retreatTargetY = unit.homeY;
+              u.retreatElapsed = 0;
+              unit.vx = 0;
+              unit.vy = 0;
+              u.mode = 'DASH_RETREAT';
+              return;
+            }
+          }
+        }
+        const exited = u.dashDir < 0 ? unit.x < -105 : unit.x > CONFIG.CANVAS_WIDTH + 105;
+        if (exited) {
+          u.dashPassIdx += 1;
+          if (u.dashPassIdx < u.dashTotalPasses) {
+            u.dashDir = -u.dashDir;
+            unit.x = u.dashDir > 0 ? -95 : CONFIG.CANVAS_WIDTH + 95;
+            u.dashY = state.player
+              ? Math.round(Math.max(104, Math.min(CONFIG.CANVAS_HEIGHT - 104, state.player.y)))
+              : Math.round(unit.homeY);
+            unit.y = u.dashY;
+            unit.prevX = unit.x;
+            unit.prevY = unit.y;
+            unit.rotation = u.dashDir < 0 ? -Math.PI / 2 : Math.PI / 2;
+            u.mode = 'DASH_EDGE_WARN';
+            u.timer = 0.36;
+          } else {
+            unit.x = CONFIG.CANVAS_WIDTH + 90;
+            unit.y = unit.homeY;
+            unit.prevX = unit.x;
+            unit.prevY = unit.y;
+            unit.rotation = -Math.PI / 2;
+            u.mode = 'DASH_RETURN';
+          }
+        }
+      } else if (u.mode === 'DASH_RETREAT') {
+        u.retreatElapsed += dt;
+        unit.rotation = rotateTowardAngle(unit.rotation ?? -Math.PI / 2, -Math.PI / 2, 4.8 * dt);
+        const dx = u.retreatTargetX - unit.x;
+        const dy = u.retreatTargetY - unit.y;
+        const dist = Math.hypot(dx, dy);
+        const ramp = Math.min(1, u.retreatElapsed / 0.25);
+        const targetSpd = Math.min(240, Math.max(85, dist * 2.4)) * (0.35 + 0.65 * ramp);
+        const desVx = dist > 1 ? (dx / dist) * targetSpd : 0;
+        const desVy = dist > 1 ? (dy / dist) * targetSpd : 0;
+        const sp = Math.min(1, dt * 5.2);
+        unit.vx = (unit.vx || 0) + (desVx - (unit.vx || 0)) * sp;
+        unit.vy = (unit.vy || 0) + (desVy - (unit.vy || 0)) * sp;
+        unit.x += unit.vx * dt;
+        unit.y += unit.vy * dt;
+        if (dist <= 10 && unit.x >= TIER16_ROAM_MIN_X()) {
+          unit.x = u.retreatTargetX;
+          unit.y = u.retreatTargetY;
+          unit.vx = 0;
+          unit.vy = 0;
+          unit.rotation = -Math.PI / 2;
+          u.mode = 'IDLE';
+          u.timer = 1.05;
+          pickTier16TrioWaypoint(unit, state.boss?.t16Trio || []);
+        }
+      } else if (u.mode === 'DASH_RETURN') {
+        unit.rotation = -Math.PI / 2;
+        unit.x -= 460 * dt;
+        unit.y = unit.homeY;
+        if (unit.x <= unit.homeX) {
+          unit.x = unit.homeX;
+          unit.vx = 0;
+          unit.vy = 0;
+          u.mode = 'IDLE';
+          u.timer = 0.95;
+          pickTier16TrioWaypoint(unit, state.boss?.t16Trio || []);
+        }
+      }
+    } else if (u.variant === '514') {
+      if (u.mode === 'IDLE') {
+        if (u.timer <= 0) {
+          if (u.isBossVanguard && u.cycleCount % 2 === 1) {
+            u.mode = 'RAM_WARN';
+            u.chargeDuration = 0.85;
+            u.chargeElapsed = 0;
+            u.timer = 0.85;
+            u.dashHitPlayer = false;
+            u.dashAfterimageTimer = 0;
+            u.dashStartX = unit.x;
+            u.dashY = state.player
+              ? Math.round(Math.max(108, Math.min(CONFIG.CANVAS_HEIGHT - 108, state.player.y)))
+              : Math.round(unit.y);
+            unit.vx = 0;
+            unit.vy = 0;
+          } else {
+            u.mode = 'SHORT_CHARGE';
+            u.chargeDuration = 0.52;
+            u.chargeElapsed = 0;
+            u.timer = u.chargeDuration;
+          }
+          u.cycleCount += 1;
+        }
+      } else if (u.mode === 'SHORT_CHARGE') {
+        u.chargeElapsed = Math.min(u.chargeDuration, u.chargeElapsed + dt);
+        if (u.timer <= 0) {
+          u.mode = 'SEQ_FIRE';
+          u.shotIdx = 0;
+          u.burstCooldown = 0;
+          u.lockAimAngle = clampTier16ForwardAngle(rawAim, 0.28);
+        }
+      } else if (u.mode === 'SEQ_FIRE') {
+        u.burstCooldown -= dt;
+        const shotGap = u.isBossVanguard ? 0.42 : 0.48;
+        if (u.shotIdx < 4 && u.burstCooldown <= 0) {
+          const muzzles = getTier16CannonMuzzles(unit);
+          const m = muzzles[u.shotIdx] || muzzles[0];
+          const aimToTarget = clampTier16ForwardAngle(Math.atan2(py - m.y, px - m.x), 0.30);
+          const detDist = Math.max(300, Math.min(880, Math.hypot(px - m.x, py - m.y)));
+          spawnTier16CannonBolt(m.x, m.y, aimToTarget, 410, 2.45, 2, 4.0, {
+            kind: '514',
+            blastRadius: 46,
+            blastDamage: 1,
+            detonateDist: detDist
+          });
+          u.cannonFlashes.push({ x: m.x, y: m.y, timer: 0.22, heavy: true });
+          u.recoilX = 6.5;
+          spawnExplosion(m.x, m.y, '#ff6818', 10);
+          triggerCameraShake(0.08, u.isBossVanguard ? 2.2 : 1.2);
+          u.shotIdx += 1;
+          u.burstCooldown = shotGap;
+        }
+        if (u.shotIdx >= 4) {
+          u.mode = 'IDLE';
+          u.timer = u.isBossVanguard ? 0.90 : 1.45;
+        }
+      } else if (u.mode === 'RAM_WARN') {
+        u.chargeElapsed = Math.min(u.chargeDuration, u.chargeElapsed + dt);
+        unit.rotation = -Math.PI / 2;
+        const dy = u.dashY - unit.y;
+        const maxStepY = 460 * dt;
+        unit.y += Math.abs(dy) <= maxStepY ? dy : Math.sign(dy) * maxStepY;
+        const targetWindX = Math.min(TIER16_ROAM_MAX_X(), u.dashStartX + 26);
+        const dxW = targetWindX - unit.x;
+        const maxStepX = 110 * dt;
+        unit.x += Math.abs(dxW) <= maxStepX ? dxW : Math.sign(dxW) * maxStepX;
+        if (u.timer <= 0) {
+          unit.y = u.dashY;
+          unit.prevX = unit.x;
+          unit.prevY = unit.y;
+          u.dashVx = -1180;
+          u.mode = 'RAM_DASH';
+          u.dashAfterimageTimer = 0;
+          spawnExplosion(unit.x + 28, unit.y, '#ff7820', 14);
+          triggerCameraShake(0.10, 2.6);
+        }
+      } else if (u.mode === 'RAM_DASH') {
+        unit.rotation = -Math.PI / 2;
+        unit.x += u.dashVx * dt;
+        unit.y = u.dashY;
+        u.dashAfterimageTimer -= dt;
+        if (u.dashAfterimageTimer <= 0 && unit.x >= -40 && unit.x <= CONFIG.CANVAS_WIDTH + 40) {
+          pushTier16DashAfterimage(unit, '#ff7020', 0.24);
+          u.dashAfterimageTimer = 0.032;
+        }
+        if (!u.dashHitPlayer && state.player && state.player.hp > 0) {
+          const hitR = 32 + state.player.hitboxRadius;
+          if (distSqPointToSegment(state.player.x, state.player.y, unit.prevX, unit.prevY, unit.x, unit.y) <= hitR * hitR) {
+            if (damagePlayer(2, '514 HEAVY RAM', 2.0)) {
+              u.dashHitPlayer = true;
+              spawnExplosion(state.player.x, state.player.y, '#ff9830', 22);
+              triggerCameraShake(0.24, 6.0);
+              unit.x = Math.min(CONFIG.CANVAS_WIDTH - 90, unit.x + 18);
+              u.retreatTargetX = unit.homeX;
+              u.retreatTargetY = Math.max(TIER16_ROAM_MIN_Y, Math.min(TIER16_ROAM_MAX_Y, unit.y));
+              u.retreatElapsed = 0;
+              unit.vx = 0;
+              unit.vy = 0;
+              u.mode = 'RAM_RETREAT';
+              return;
+            }
+          }
+        }
+        if (unit.x < -110) {
+          u.mode = 'RAM_OFFSCREEN';
+          u.timer = 0.25;
+        }
+      } else if (u.mode === 'RAM_OFFSCREEN') {
+        unit.rotation = -Math.PI / 2;
+        if (u.timer <= 0) {
+          unit.x = CONFIG.CANVAS_WIDTH + 95;
+          unit.y = unit.homeY;
+          unit.prevX = unit.x;
+          unit.prevY = unit.y;
+          u.mode = 'RAM_RETURN';
+        }
+      } else if (u.mode === 'RAM_RETURN') {
+        unit.rotation = -Math.PI / 2;
+        unit.x -= 480 * dt;
+        unit.y = unit.homeY;
+        if (unit.x <= unit.homeX) {
+          unit.x = unit.homeX;
+          unit.vx = 0;
+          unit.vy = 0;
+          u.mode = 'IDLE';
+          u.timer = 0.95;
+          pickTier16TrioWaypoint(unit, state.boss?.t16Trio || []);
+        }
+      } else if (u.mode === 'RAM_RETREAT') {
+        u.retreatElapsed += dt;
+        unit.rotation = rotateTowardAngle(unit.rotation ?? -Math.PI / 2, -Math.PI / 2, 4.0 * dt);
+        const dx = u.retreatTargetX - unit.x;
+        const dy = u.retreatTargetY - unit.y;
+        const dist = Math.hypot(dx, dy);
+        const ramp = Math.min(1, u.retreatElapsed / 0.28);
+        const targetSpd = Math.min(250, Math.max(85, dist * 2.5)) * (0.28 + 0.72 * ramp);
+        const desVx = dist > 1 ? (dx / dist) * targetSpd : 0;
+        const desVy = dist > 1 ? (dy / dist) * targetSpd : 0;
+        const sp = Math.min(1, dt * 5.2);
+        unit.vx = (unit.vx || 0) + (desVx - (unit.vx || 0)) * sp;
+        unit.vy = (unit.vy || 0) + (desVy - (unit.vy || 0)) * sp;
+        unit.x += unit.vx * dt;
+        unit.y += unit.vy * dt;
+        if (dist <= 10 && unit.x >= TIER16_ROAM_MIN_X()) {
+          unit.x = u.retreatTargetX;
+          unit.y = u.retreatTargetY;
+          unit.vx = 0;
+          unit.vy = 0;
+          u.mode = 'IDLE';
+          u.timer = 1.05;
+          pickTier16TrioWaypoint(unit, state.boss?.t16Trio || []);
+        }
+      }
+    } else if (u.variant === '509') {
+      if (u.mode === 'IDLE') {
+        u.laserGlow = 0;
+        if (u.timer <= 0) {
+          if (u.cycleCount % 2 === 0) {
+            u.mode = 'CANNON_PRE_CHARGE';
+            u.chargeDuration = 0.72;
+            u.chargeElapsed = 0;
+            u.timer = u.chargeDuration;
+          } else {
+            u.mode = 'LASER_CHARGE';
+            u.chargeDuration = 0.58;
+            u.chargeElapsed = 0;
+            u.timer = u.chargeDuration;
+          }
+          u.cycleCount += 1;
+        }
+      } else if (u.mode === 'LASER_CHARGE') {
+        u.chargeElapsed = Math.min(u.chargeDuration, u.chargeElapsed + dt);
+        u.laserGlow = Math.min(1, u.chargeElapsed / u.chargeDuration);
+        if (u.timer <= 0) {
+          const beamAng = clampTier16ForwardAngle(rawAim, 0.28);
+          unit.rotation = beamAng + Math.PI / 2;
+          const beams = fireTier16UnitLasers(unit, beamAng, 0.72, 0.35, 1.05);
+          u.mode = beams.length > 0 ? 'LASER_ACTIVE' : 'IDLE';
+          u.timer = beams.length > 0 ? 2.2 : 0.9;
+        }
+      } else if (u.mode === 'LASER_ACTIVE') {
+        if (u.activeBeamIds.length === 0) {
+          u.mode = 'IDLE';
+          u.laserGlow = 0;
+          u.timer = u.isBossVanguard ? 1.0 : 1.7;
+        }
+      } else if (u.mode === 'CANNON_PRE_CHARGE') {
+        u.chargeElapsed = Math.min(u.chargeDuration, u.chargeElapsed + dt);
+        if (u.timer <= 0) {
+          u.mode = 'CANNON_OPENING';
+          u.transDir = 1;
+          u.transElapsed = 0;
+          u.timer = u.transDuration;
+        }
+      } else if (u.mode === 'CANNON_OPENING') {
+        u.transElapsed = Math.min(u.transDuration, u.transElapsed + dt);
+        if (u.timer <= 0) {
+          u.mode = 'CANNON_OPEN_HOLD';
+          u.openHoldDuration = 1.0;
+          u.timer = 1.0;
+          u.chargeElapsed = 0;
+        }
+      } else if (u.mode === 'CANNON_OPEN_HOLD') {
+        u.chargeElapsed = Math.min(u.openHoldDuration, u.chargeElapsed + dt);
+        if (u.timer <= 0) {
+          const m = getTier16CannonMuzzles(unit)[0] || { x: unit.x, y: unit.y };
+          const chamber = getTier16OpenChamberPos(unit);
+          const fireAngle = clampTier16ForwardAngle(Math.atan2(py - m.y, px - m.x), 0.36);
+          unit.rotation = fireAngle + Math.PI / 2;
+          spawnTier16CannonBolt(m.x, m.y, fireAngle, 265, 3.6, 2, 10.2, { kind: '509' });
+          u.cannonFlashes.push({ x: m.x, y: m.y, timer: 0.24, mega: true });
+          u.cannonFlashes.push({ x: chamber.x, y: chamber.y, timer: 0.20, mega: true });
+          u.recoilX = 5.5;
+          spawnExplosion(m.x, m.y, '#ff9028', 16);
+          triggerCameraShake(0.14, 3.0);
+          u.mode = 'CANNON_CLOSING';
+          u.transDir = -1;
+          u.transElapsed = 0;
+          u.timer = u.transDuration;
+        }
+      } else if (u.mode === 'CANNON_CLOSING') {
+        u.transElapsed = Math.min(u.transDuration, u.transElapsed + dt);
+        if (u.timer <= 0) {
+          u.mode = 'IDLE';
+          u.timer = u.isBossVanguard ? 1.15 : 1.75;
+        }
+      }
+    }
+  }
+
+  function renderTier16ChargeRing(x, y, frameVal, scale = 1.0, alpha = 0.95) {
+    const drawn = drawSpriteSheetFrame(
+      'effects/Tier16_Cannon_Charge_Sheet.png',
+      frameVal,
+      32, 32,
+      x, y,
+      scale,
+      0,
+      alpha
+    );
+    if (!drawn) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 168, 42, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(Math.round(x), Math.round(y), Math.round(10 * scale), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawTier16UnitSprite(unit) {
+    const u = unit.t16;
+    const rot = unit.rotation ?? -Math.PI / 2;
+    const flash = unit.hitFlash > 0;
+    const drawX = unit.x + (u?.recoilX || 0);
+    if (!u || u.variant !== '509') {
+      drawRotatedSprite(unit.path, drawX, unit.y, unit.spec.size, unit.scale, rot, flash, null, unit.phaseOffset || 0);
+      return;
+    }
+
+    if (u.mode === 'CANNON_OPEN_HOLD') {
+      drawRotatedSprite('enemies/Tier_16/Enemy_03_Open.png', drawX, unit.y, unit.spec.size, unit.scale, rot, flash, null, unit.phaseOffset || 0);
+    } else if (u.mode === 'CANNON_OPENING' || u.mode === 'CANNON_CLOSING') {
+      const frac = Math.max(0, Math.min(1, u.transElapsed / Math.max(0.01, u.transDuration)));
+      const frameIdx = u.mode === 'CANNON_OPENING' ? Math.min(5, Math.floor(frac * 6)) : Math.max(0, 5 - Math.floor(frac * 6));
+      const drawn = drawSpriteSheetFrame('enemies/Tier_16/Enemy_03_Transition_Sheet.png', frameIdx, 64, 32, drawX, unit.y, unit.scale, rot);
+      if (!drawn) {
+        const fbPath = frameIdx >= 3 ? 'enemies/Tier_16/Enemy_03_Open.png' : unit.path;
+        drawRotatedSprite(fbPath, drawX, unit.y, unit.spec.size, unit.scale, rot, flash);
+      }
+    } else {
+      drawRotatedSprite(unit.path, drawX, unit.y, unit.spec.size, unit.scale, rot, flash, null, unit.phaseOffset || 0);
+    }
+  }
+
+  function renderTier16CannonEnergy(x, y, intensity = 1.0, radius = 12, barrelAngle = null, barrelLen = 0) {
+    const a = Math.max(0, Math.min(1, intensity));
+    if (a <= 0.02) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    if (barrelAngle !== null && barrelLen > 0) {
+      const bx = x - Math.cos(barrelAngle) * barrelLen;
+      const by = y - Math.sin(barrelAngle) * barrelLen;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgba(255, 130, 24, ${(a * 0.72).toFixed(2)})`;
+      ctx.lineWidth = Math.max(3, radius * 0.62);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(bx), Math.round(by));
+      ctx.lineTo(Math.round(x), Math.round(y));
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 232, 168, ${(a * 0.65).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.5, radius * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(bx), Math.round(by));
+      ctx.lineTo(Math.round(x), Math.round(y));
+      ctx.stroke();
+    }
+    const r = Math.max(4, Math.round(radius));
+    const cx = Math.round(x);
+    const cy = Math.round(y);
+    const grad = makeSafeRadialGradient(cx, cy, 1, cx, cy, r, [
+      [0, `rgba(255, 252, 224, ${Math.min(1, a * 0.96).toFixed(2)})`],
+      [0.42, `rgba(255, 152, 30, ${(a * 0.88).toFixed(2)})`],
+      [0.78, `rgba(255, 76, 12, ${(a * 0.48).toFixed(2)})`],
+      [1, 'rgba(255, 64, 0, 0)']
+    ]);
+    if (grad) {
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderTier16UnitFx(unit) {
+    const u = unit.t16;
+    if (!u) return;
+    const facingAngle = (unit.rotation ?? -Math.PI / 2) - Math.PI / 2;
+
+    // 1. Cannon charging energy glow, rings & sparks (376, 514, 509) & dash charge FX
+    if (u.variant === '376' && (u.mode === 'CANNON_CHARGE' || u.mode === 'CANNON_SPRAY' || u.mode === 'DASH_WARN')) {
+      const muzzles = getTier16CannonMuzzles(unit);
+      if (u.mode === 'DASH_WARN') {
+        const p = Math.min(1, u.chargeElapsed / Math.max(0.01, u.chargeDuration));
+        renderTier16CannonEnergy(unit.x, unit.y, 0.55 + p * 0.45, 14 + p * 8, facingAngle, 20);
+        renderTier16ChargeRing(unit.x, unit.y, p * 5.9, 1.35 + p * 0.45, 0.95);
+        renderTier16ChargeRing(unit.x + 24, unit.y, u.chargeElapsed * 16, 1.05 + p * 0.3, 0.85);
+      } else if (u.mode === 'CANNON_CHARGE') {
+        const p = Math.min(1, u.chargeElapsed / Math.max(0.01, u.chargeDuration));
+        for (const m of muzzles) {
+          renderTier16CannonEnergy(m.x, m.y, 0.45 + p * 0.55, 7 + p * 9, facingAngle, 18);
+          renderTier16ChargeRing(m.x, m.y, p * 5.9, 1.0 + p * 0.42, 0.95);
+        }
+      } else if (u.burstLeft > 0) {
+        const barrelOrder = [0, 2, 3, 1];
+        const nextIdx = barrelOrder[u.shotIdx % 4];
+        const ready = Math.max(0, Math.min(1, 1 - u.burstCooldown / 0.20));
+        for (let i = 0; i < muzzles.length; i++) {
+          const m = muzzles[i];
+          if (i === nextIdx) {
+            renderTier16CannonEnergy(m.x, m.y, 0.68 + ready * 0.32, 9 + ready * 6, facingAngle, 18);
+            renderTier16ChargeRing(m.x, m.y, ready * 5.9, 0.72 + ready * 0.28, 0.9);
+          } else if (u.burstLeft > 1) {
+            renderTier16CannonEnergy(m.x, m.y, 0.48, 7.5, facingAngle, 14);
+          }
+        }
+      }
+    } else if (u.variant === '514' && u.mode === 'RAM_WARN') {
+      const p = Math.min(1, u.chargeElapsed / Math.max(0.01, u.chargeDuration));
+      renderTier16CannonEnergy(unit.x - 18, unit.y, 0.55 + p * 0.45, 16 + p * 8, facingAngle, 22);
+      renderTier16ChargeRing(unit.x - 18, unit.y, p * 5.9, 1.45 + p * 0.45, 0.95);
+      renderTier16ChargeRing(unit.x + 28, unit.y, u.chargeElapsed * 15, 1.2 + p * 0.4, 0.88);
+    } else if (u.variant === '514' && (u.mode === 'SHORT_CHARGE' || (u.mode === 'SEQ_FIRE' && u.shotIdx < 4))) {
+      const muzzles = getTier16CannonMuzzles(unit);
+      if (u.mode === 'SHORT_CHARGE') {
+        const p = Math.min(1, u.chargeElapsed / Math.max(0.01, u.chargeDuration));
+        for (let i = 0; i < muzzles.length; i++) {
+          const m = muzzles[i];
+          renderTier16CannonEnergy(m.x, m.y, 0.42 + p * 0.58, 8 + p * 9, facingAngle, 24);
+          renderTier16ChargeRing(m.x, m.y, p * 5.9, (i === 0 ? 1.12 : 0.86) + p * 0.34, 0.95);
+        }
+      } else {
+        const shotGap = u.isBossVanguard ? 0.42 : 0.48;
+        const p = Math.max(0, Math.min(1, 1 - u.burstCooldown / shotGap));
+        for (let i = u.shotIdx; i < muzzles.length; i++) {
+          const m = muzzles[i];
+          if (i === u.shotIdx) {
+            renderTier16CannonEnergy(m.x, m.y, 0.8 + p * 0.2, 12 + p * 6, facingAngle, 26);
+            renderTier16ChargeRing(m.x, m.y, p * 5.9, 1.1 + p * 0.32, 0.98);
+          } else {
+            renderTier16CannonEnergy(m.x, m.y, 0.68, 10.5, facingAngle, 22);
+          }
+        }
+      }
+    } else if (u.variant === '509') {
+      if (u.mode === 'CANNON_PRE_CHARGE') {
+        const p = Math.min(1, u.chargeElapsed / Math.max(0.01, u.chargeDuration));
+        const m = getTier16CannonMuzzles(unit)[0];
+        if (m) {
+          renderTier16CannonEnergy(m.x, m.y, 0.45 + p * 0.55, 10 + p * 10, facingAngle, 20);
+          renderTier16ChargeRing(m.x, m.y, p * 5.9, 1.4 + p * 0.4, 0.95);
+        }
+      } else if (u.mode === 'CANNON_OPENING') {
+        const ch = getTier16OpenChamberPos(unit);
+        renderTier16CannonEnergy(ch.x, ch.y, 0.85, 14, facingAngle, 16);
+      } else if (u.mode === 'CANNON_OPEN_HOLD') {
+        const p = Math.min(1, u.chargeElapsed / Math.max(0.01, u.openHoldDuration));
+        const ch = getTier16OpenChamberPos(unit);
+        const nose = getTier16CannonMuzzles(unit)[0] || ch;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const r = 8 + p * 18;
+        const grad = makeSafeRadialGradient(Math.round(ch.x), Math.round(ch.y), 2, Math.round(ch.x), Math.round(ch.y), r, [
+          [0, 'rgba(255, 252, 232, 0.95)'],
+          [0.45, 'rgba(255, 148, 28, 0.82)'],
+          [1, 'rgba(255, 72, 10, 0)']
+        ]);
+        if (grad) {
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(Math.round(ch.x), Math.round(ch.y), r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        renderTier16ChargeRing(ch.x, ch.y, u.chargeElapsed * 15, 1.65 - p * 0.35, 0.95);
+        renderTier16ChargeRing(nose.x, nose.y, p * 5.9, 1.3 + p * 0.65, 0.9);
+      }
+    }
+
+    // 2. Active laser pod glow (both pre-beam LASER_CHARGE & beam Stage 1/2 buildup)
+    const ownerBeam = u.activeBeamIds
+      .map(id => state.lasers.find(l => l.id === id))
+      .find(Boolean);
+    const podGlowStrength = u.mode === 'LASER_CHARGE'
+      ? Math.min(1, u.chargeElapsed / Math.max(0.01, u.chargeDuration))
+      : (ownerBeam ? (ownerBeam.stage < 3 ? 0.85 : 0.45) : 0);
+    if (podGlowStrength > 0.02) {
+      const lMuzzles = getTier16LaserMuzzles(unit);
+      for (const lm of lMuzzles) {
+        renderTier16ChargeRing(lm.x, lm.y, state.boss?.age ? state.boss.age * 16 : unit.age * 16, 0.95 * (0.7 + podGlowStrength * 0.5), podGlowStrength);
+      }
+    }
+
+    // 3. Recoil muzzle flashes
+    for (const fl of u.cannonFlashes) {
+      const dur = fl.mega ? 0.24 : (fl.heavy ? 0.22 : (fl.kind === '376' ? 0.09 : 0.14));
+      const a = Math.max(0, Math.min(1, fl.timer / dur));
+      const rad = (fl.mega ? 30 : (fl.heavy ? 20 : 10)) * (0.6 + (1 - a) * 0.5);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(255, 196, 86, ${(a * 0.85).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(Math.round(fl.x), Math.round(fl.y), rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(255, 250, 232, ${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(Math.round(fl.x), Math.round(fl.y), rad * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function renderTier16DashTelegraph(unit) {
+    const u = unit?.t16;
+    if (!u) return;
+    if (u.mode === 'RAM_WARN') {
+      const laneY = Math.round(u.dashY ?? unit.y);
+      const halfH = 38;
+      const blink = Math.floor((u.timer || 0) * 18) % 2 === 0;
+      ctx.save();
+      ctx.fillStyle = blink ? 'rgba(255, 86, 32, 0.24)' : 'rgba(255, 86, 32, 0.14)';
+      ctx.fillRect(0, laneY - halfH, CONFIG.CANVAS_WIDTH, halfH * 2);
+      ctx.strokeStyle = blink ? '#ffe366' : '#ff5822';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, laneY - halfH);
+      ctx.lineTo(CONFIG.CANVAS_WIDTH, laneY - halfH);
+      ctx.moveTo(0, laneY + halfH);
+      ctx.lineTo(CONFIG.CANVAS_WIDTH, laneY + halfH);
+      ctx.stroke();
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(unit.x), laneY);
+      ctx.lineTo(0, laneY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ffe366';
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('<<< 514 HEAVY RAM · STUN 2s <<<', CONFIG.CANVAS_WIDTH / 2, laneY - 10);
+      ctx.restore();
+    } else if (u.mode === 'DASH_WARN' || u.mode === 'DASH_EDGE_WARN') {
+      const laneY = Math.round(u.dashY ?? unit.y);
+      const halfH = 26;
+      const dir = u.dashDir < 0 ? -1 : 1;
+      const blink = Math.floor((u.timer || 0) * 22) % 2 === 0;
+      ctx.save();
+      ctx.fillStyle = blink ? 'rgba(255, 168, 36, 0.24)' : 'rgba(255, 168, 36, 0.14)';
+      ctx.fillRect(0, laneY - halfH, CONFIG.CANVAS_WIDTH, halfH * 2);
+      ctx.strokeStyle = blink ? '#fff08a' : '#ff9a24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, laneY - halfH);
+      ctx.lineTo(CONFIG.CANVAS_WIDTH, laneY - halfH);
+      ctx.moveTo(0, laneY + halfH);
+      ctx.lineTo(CONFIG.CANVAS_WIDTH, laneY + halfH);
+      ctx.stroke();
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.moveTo(0, laneY);
+      ctx.lineTo(CONFIG.CANVAS_WIDTH, laneY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const badgeX = dir > 0 ? 10 : CONFIG.CANVAS_WIDTH - 34;
+      const badgeY = laneY - 14;
+      ctx.fillStyle = blink ? '#ff526b' : '#ffce36';
+      ctx.fillRect(badgeX, badgeY, 24, 28);
+      ctx.fillStyle = '#180d05';
+      ctx.font = 'bold 16px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('!', badgeX + 12, badgeY + 20);
+
+      ctx.fillStyle = '#fff08a';
+      ctx.font = 'bold 14px monospace';
+      const label = dir < 0
+        ? `<<< 376 BLITZ DASH (${(u.dashPassIdx || 0) + 1}/${u.dashTotalPasses || 4}) <<<`
+        : `>>> 376 BLITZ DASH (${(u.dashPassIdx || 0) + 1}/${u.dashTotalPasses || 4}) >>>`;
+      ctx.fillText(label, CONFIG.CANVAS_WIDTH / 2, laneY - 8);
+      ctx.restore();
+    }
+  }
+
+  const TIER16_ROAM_MIN_X = () => CONFIG.ENEMY_MIN_X + 78;
+  const TIER16_ROAM_MAX_X = () => CONFIG.CANVAS_WIDTH - 78;
+  const TIER16_ROAM_MIN_Y = 114;
+  const TIER16_ROAM_MAX_Y = CONFIG.CANVAS_HEIGHT - 94;
+
+  function pickTier16TrioWaypoint(member, allMembers = []) {
+    const minX = TIER16_ROAM_MIN_X();
+    const maxX = TIER16_ROAM_MAX_X();
+    const spanX = Math.max(40, maxX - minX);
+    const spanY = TIER16_ROAM_MAX_Y - TIER16_ROAM_MIN_Y;
+    let best = null;
+    let bestScore = -1e9;
+    for (let k = 0; k < 10; k++) {
+      const cx = minX + Math.random() * spanX;
+      const cy = TIER16_ROAM_MIN_Y + Math.random() * spanY;
+      const moveDist = Math.hypot(cx - member.x, cy - member.y);
+      let minPeerDist = 999;
+      for (const peer of allMembers) {
+        if (!peer || peer === member || peer.hp <= 0) continue;
+        minPeerDist = Math.min(minPeerDist, Math.hypot(cx - peer.x, cy - peer.y));
+      }
+      const score = (moveDist >= 170 ? 120 : moveDist * 0.5) + (minPeerDist >= 180 ? 150 : minPeerDist - 150);
+      if (score > bestScore) {
+        bestScore = score;
+        best = { x: cx, y: cy };
+      }
+    }
+    member.moveTargetX = best ? best.x : (minX + spanX * 0.5);
+    member.moveTargetY = best ? best.y : (TIER16_ROAM_MIN_Y + spanY * 0.5);
+    member.moveRetargetTimer = 1.6 + Math.random() * 1.2;
+  }
+
+  function createTier16TrioMember(enemyIdx, homeY, idxSlot) {
+    const relPath = `enemies/Tier_16/Enemy_0${enemyIdx}.png`;
+    const spec = SPRITE_SPECS[relPath];
+    const scale = 2.45;
+    const hp = CONFIG.TIER16_TRIO_HP_BY_IDX?.[enemyIdx] ?? CONFIG.TIER16_TRIO_HP;
+    const homeX = CONFIG.ENEMY_MIN_X + 205 + (idxSlot === 1 ? 45 : -25);
+    const moveSpeed = enemyIdx === 1 ? 285 : (enemyIdx === 2 ? 215 : 205);
+    const member = {
+      id: `t16-vanguard-${enemyIdx}-${idxSlot}`,
+      tier: 16,
+      enemyIdx,
+      path: relPath,
+      spec,
+      scale,
+      x: CONFIG.CANVAS_WIDTH + 90 + idxSlot * 55,
+      y: homeY,
+      prevX: CONFIG.CANVAS_WIDTH + 90,
+      prevY: homeY,
+      homeX,
+      homeY,
+      vx: 0,
+      vy: 0,
+      moveSpeed,
+      moveTargetX: homeX,
+      moveTargetY: homeY,
+      moveRetargetTimer: 0.4 + idxSlot * 0.45,
+      hp,
+      maxHp: hp,
+      entering: true,
+      retreating: false,
+      age: idxSlot * 0.8,
+      rotation: -Math.PI / 2,
+      phaseOffset: idxSlot * 1.4,
+      hitFlash: 0
+    };
+    initTier16UnitState(member, true);
+    return member;
+  }
+
+  function startTier16TrioWave() {
+    clearAllCombatHazards();
+    state.enemies = [];
+    state.currentTier = 16;
+    state.phase = 'WAVE';
+    state.tierWaveElapsed = 0.0;
+    state.cumulativeWaveTime = (getStageNumber(16) - 1) * CONFIG.WAVE_DURATION;
+    startTierBoss(16, { trioWave: true, preserveWavePhase: true });
+    state.phase = 'WAVE';
+    state.floatingTexts.push({
+      text: 'TIER 16 포격 함대 삼총사 출격!',
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 190,
+      color: '#ffaa44',
+      timer: 2.0
+    });
+    updateHudBadges();
+    return state.boss;
+  }
+
+  function initTier16Boss(boss, options = {}) {
+    boss.t16CarrierQueue = [];
+    boss.t16CarrierCycle = 0;
+    boss.t16AttackCooldown = 0.85;
+    boss.t16ActiveBeamIds = [];
+    boss.t16TurretAngles = [Math.PI, Math.PI, Math.PI];
+    boss.t16HeadAngle = Math.PI;
+    boss.t16HeadState = null;
+    boss.t16HeadRailgun = null;
+    boss.t16HeadRailgunShotsLeft = 0;
+    boss.t16HeadRailgunCooldown = 0;
+
+    const launchTrio = options.trioWave === true || (options.startWithTrio === true && !options.mainBossOnly);
+    if (!launchTrio) {
+      if (options.mainBossOnly === true) {
+        transitionTier16TrioToCarrier(boss, options.skipEntrance === true);
+      } else if (options.mechBoss === true) {
+        transitionTier16TrioToMech(boss, options.skipEntrance === true);
+      } else {
+        transitionTier16TrioToDetainer(boss, options.skipEntrance === true);
+      }
+      return;
+    }
+
+    boss.t16Stage = 'TRIO';
+    boss.t16Trio = [
+      createTier16TrioMember(2, 155, 0), // 514 (4-barrel explosive heavy artillery)
+      createTier16TrioMember(3, 362, 1), // 509/932 (twin lasers + 1s open mega plasma orb)
+      createTier16TrioMember(1, 569, 2)  // 376 (rapid sequential 4-shot cannons + facing twin lasers)
+    ];
+    for (const m of boss.t16Trio) {
+      pickTier16TrioWaypoint(m, boss.t16Trio);
+    }
+    boss.hp = boss.maxHp = boss.t16Trio.reduce((sum, m) => sum + m.maxHp, 0);
+    boss.entering = true;
+    boss.x = boss.homeX;
+    boss.y = boss.homeY;
+  }
+
+  const TIER16_MECH_UPPER_L_PIVOT = { x: 19.0, y: 7.5 };
+  const TIER16_MECH_FORE_L_PIVOT = { x: 16.5, y: 5.0 };
+  const TIER16_MECH_FIST_L_PIVOT = { x: 6.0, y: 5.0 };
+  const TIER16_MECH_UPPER_R_PIVOT = { x: 2.0, y: 8.5 };
+  const TIER16_MECH_CANNON_R_PIVOT = { x: 1.5, y: 9.0 };
+  const TIER16_MECH_FORE_R_PIVOT = { x: 1.5, y: 4.0 };
+  const TIER16_MECH_CLAW_R_PIVOT = { x: 1.5, y: 3.0 };
+
+  function dampValue(cur, target, lambda, dt) {
+    return cur + (target - cur) * (1 - Math.exp(-lambda * dt));
+  }
+
+  function dampAngle(cur, target, lambda, dt) {
+    const diff = Math.atan2(Math.sin(target - cur), Math.cos(target - cur));
+    return cur + diff * (1 - Math.exp(-lambda * dt));
+  }
+
+  function computeTier16MechPose(boss) {
+    const m = boss?.t16Mech;
+    if (!m) return null;
+    const sc = boss.scale || 2.85;
+    const effectiveFace = (m.faceAngle ?? Math.PI) + (m.spinAngle || 0);
+    const baseRot = effectiveFace - Math.PI;
+    const bodyTwist = m.bodyTwist || 0;
+    const torsoRot = effectiveFace + Math.PI / 2 + bodyTwist;
+    const tc = Math.cos(torsoRot), ts = Math.sin(torsoRot);
+    const torsoPt = (lx, ly) => ({
+      x: boss.x + (lx * tc - ly * ts) * sc,
+      y: boss.y + (lx * ts + ly * tc) * sc
+    });
+
+    // Left shoulder (screen bottom at default -PI/2), Right shoulder (screen top), Rear thruster bar
+    const ls = torsoPt(-14.5, 0.5);
+    const rs = torsoPt(13.5, 0.5);
+    const thruster = torsoPt(0.0, 14.2);
+    const thAng = effectiveFace + bodyTwist + Math.PI;
+    const thrusterDir = { x: Math.cos(thAng), y: Math.sin(thAng) };
+
+    const lShW = baseRot + m.lSh;
+    const lElW = baseRot + m.lEl;
+    const lWrW = baseRot + m.lWr;
+    const lElbow = {
+      x: ls.x - Math.cos(lShW) * 17.5 * sc,
+      y: ls.y - Math.sin(lShW) * 17.5 * sc
+    };
+    const lWrist = {
+      x: lElbow.x - Math.cos(lElW) * 15.5 * sc,
+      y: lElbow.y - Math.sin(lElW) * 15.5 * sc
+    };
+    const lFist = {
+      x: lWrist.x - Math.cos(lWrW) * 6.0 * sc,
+      y: lWrist.y - Math.sin(lWrW) * 6.0 * sc
+    };
+
+    // Vertical-forearm shield emitter on outer (+y) face of Mech_LeftArm_Forearm
+    const eCos = Math.cos(lElW), eSin = Math.sin(lElW);
+    const rotLeftFore = (lx, ly) => ({
+      x: lElbow.x + (lx * eCos - ly * eSin) * sc,
+      y: lElbow.y + (lx * eSin + ly * eCos) * sc
+    });
+    const lShieldEmitterTips = [
+      rotLeftFore(-11.0, 5.2),
+      rotLeftFore(-8.5, 5.5),
+      rotLeftFore(-6.0, 5.2)
+    ];
+    const outX = -eSin;
+    const outY = eCos;
+    const buckleCenter = rotLeftFore(-8.5, 5.5);
+    const shExpand = m.shieldExpand || 0;
+    const shieldDist = (4.5 + 7.5 * shExpand) * sc;
+    const shCenterX = buckleCenter.x + outX * shieldDist;
+    const shCenterY = buckleCenter.y + outY * shieldDist;
+    const shieldScale = 4.35 * Math.max(0.01, shExpand);
+    const shieldHalfLen = 19.0 * shieldScale;
+
+    // Right arm (screen top): 3-prong cannon in Phase 1 -> bare razor claw in Phase 2 (<=30% HP)
+    const rShW = baseRot + m.rSh;
+    const rElW = baseRot + m.rEl;
+    const rWrW = baseRot + m.rWr;
+    const rElbow = {
+      x: rs.x + Math.cos(rShW) * 17.0 * sc,
+      y: rs.y + Math.sin(rShW) * 17.0 * sc
+    };
+    const rCos = Math.cos(rElW), rSin = Math.sin(rElW);
+    const rotRightFore = (lx, ly) => ({
+      x: rElbow.x + (lx * rCos - ly * rSin) * sc,
+      y: rElbow.y + (lx * rSin + ly * rCos) * sc
+    });
+
+    let rWrist, rClaw, cannonMuzzle, rProngTips;
+    if (m.cannonAttached !== false) {
+      const recoil = m.recoilPx || 0;
+      cannonMuzzle = {
+        x: rElbow.x + rCos * (24.5 - recoil) * sc,
+        y: rElbow.y + rSin * (24.5 - recoil) * sc
+      };
+      rWrist = cannonMuzzle;
+      rClaw = cannonMuzzle;
+      rProngTips = [
+        rotRightFore(26.5 - recoil, -7.0),
+        rotRightFore(26.5 - recoil, 0.0),
+        rotRightFore(26.5 - recoil, 6.0)
+      ];
+    } else {
+      rWrist = {
+        x: rElbow.x + rCos * 15.0 * sc,
+        y: rElbow.y + rSin * 15.0 * sc
+      };
+      rClaw = {
+        x: rWrist.x + Math.cos(rWrW) * 7.5 * sc,
+        y: rWrist.y + Math.sin(rWrW) * 7.5 * sc
+      };
+      cannonMuzzle = rClaw;
+      rProngTips = [];
+    }
+
+    return {
+      sc,
+      faceAngle: effectiveFace,
+      baseRot,
+      torsoRot,
+      lShW,
+      lElW,
+      lWrW,
+      rShW,
+      rElW,
+      rWrW,
+      ls,
+      lElbow,
+      lWrist,
+      lFist,
+      lShieldEmitterTips,
+      shield: {
+        x: shCenterX,
+        y: shCenterY,
+        angle: lElW,
+        scale: shieldScale,
+        halfLen: shieldHalfLen,
+        topX: shCenterX - eCos * shieldHalfLen,
+        topY: shCenterY - eSin * shieldHalfLen,
+        botX: shCenterX + eCos * shieldHalfLen,
+        botY: shCenterY + eSin * shieldHalfLen
+      },
+      rs,
+      rElbow,
+      rWrist,
+      rClaw,
+      rProngTips,
+      cannonMuzzle,
+      thruster,
+      thrusterDir
+    };
+  }
+
+  function pushTier16MechAfterimage(boss, pose, duration = 0.22) {
+    const m = boss?.t16Mech;
+    if (!m || !pose) return;
+    if (m.afterimages.length >= 10) m.afterimages.shift();
+    m.afterimages.push({
+      x: boss.x,
+      y: boss.y,
+      sc: pose.sc,
+      torsoRot: pose.torsoRot,
+      bodyTwist: m.bodyTwist || 0,
+      ls: { x: pose.ls.x, y: pose.ls.y },
+      lElbow: { x: pose.lElbow.x, y: pose.lElbow.y },
+      lWrist: { x: pose.lWrist.x, y: pose.lWrist.y },
+      lShW: pose.lShW,
+      lElW: pose.lElW,
+      lWrW: pose.lWrW,
+      rs: { x: pose.rs.x, y: pose.rs.y },
+      rElbow: { x: pose.rElbow.x, y: pose.rElbow.y },
+      rWrist: { x: pose.rWrist.x, y: pose.rWrist.y },
+      rShW: pose.rShW,
+      rElW: pose.rElW,
+      rWrW: pose.rWrW,
+      cannonAttached: m.cannonAttached !== false,
+      recoilPx: m.recoilPx || 0,
+      age: 0,
+      duration
+    });
+  }
+
+  // ============================================================================
+  // 10F-2. ASTRO DETAINER BOSS (Stage 16: Trio -> Detainer -> Juggernaut -> Carrier)
+  // ============================================================================
+  function drawDetainerPivotedSprite(relPath, worldX, worldY, size, pivotLocal, scale, angleRad, flipY, flashWhite) {
+    const img = assets.images.get(relPath);
+    const [w, h] = size;
+    const dw = Math.round(w * scale);
+    const dh = Math.round(h * scale);
+    const ox = -Math.round((pivotLocal?.x ?? w / 2) * scale);
+    const oy = -Math.round((pivotLocal?.y ?? h / 2) * scale);
+
+    ctx.save();
+    ctx.translate(Math.round(worldX), Math.round(worldY));
+    if (angleRad !== 0) ctx.rotate(angleRad);
+    if (flipY) ctx.scale(1, -1);
+    ctx.imageSmoothingEnabled = false;
+    if (img) {
+      if (flashWhite && flashCtx && typeof flashCtx.clearRect === 'function') {
+        if (flashCanvas.width < dw) flashCanvas.width = dw;
+        if (flashCanvas.height < dh) flashCanvas.height = dh;
+        flashCtx.imageSmoothingEnabled = false;
+        flashCtx.globalCompositeOperation = 'source-over';
+        flashCtx.clearRect(0, 0, dw, dh);
+        flashCtx.drawImage(img, 0, 0, dw, dh);
+        flashCtx.globalCompositeOperation = 'source-atop';
+        flashCtx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        flashCtx.fillRect(0, 0, dw, dh);
+        ctx.drawImage(flashCanvas, 0, 0, dw, dh, ox, oy, dw, dh);
+      } else {
+        ctx.drawImage(img, ox, oy, dw, dh);
+      }
+    } else {
+      ctx.fillStyle = flashWhite ? '#ffffff' : '#647688';
+      ctx.fillRect(ox, oy, dw, dh);
+    }
+    ctx.restore();
+  }
+
+  function computeTier16DetainerPose(boss) {
+    const d = boss?.t16Detainer;
+    if (!d) return null;
+    const sc = boss.scale || 3.0;
+    const faceAngle = d.faceAngle ?? Math.PI;
+    const bodyTwist = d.bodyTwist || 0;
+    const torsoRot = faceAngle + Math.PI / 2 + bodyTwist;
+    const tc = Math.cos(torsoRot), ts = Math.sin(torsoRot);
+    const torsoPt = (lx, ly) => ({
+      x: boss.x + (lx * tc - ly * ts) * sc,
+      y: boss.y + (lx * ts + ly * tc) * sc
+    });
+
+    const solveArm = (armState, lxSocket, lySocket, flipY) => {
+      const shoulder = torsoPt(lxSocket, lySocket);
+      const shW = armState.sh ?? Math.PI;
+      const elW = armState.el ?? Math.PI;
+      const hubW = armState.hub ?? Math.PI;
+      const boomExt = Math.max(0, Math.min(1.5, armState.boomExt || 0));
+      const clawOpen = Math.max(0, Math.min(1.15, armState.clawOpen ?? 0.65));
+
+      const elbow = {
+        x: shoulder.x + Math.cos(shW) * 19.5 * sc,
+        y: shoulder.y + Math.sin(shW) * 19.5 * sc
+      };
+      const boomLen = (18.0 + boomExt * 15.0) * sc;
+      const hub = {
+        x: elbow.x + Math.cos(elW) * boomLen,
+        y: elbow.y + Math.sin(elW) * boomLen
+      };
+      const hc = Math.cos(hubW), hs = Math.sin(hubW);
+      const flip = flipY ? -1 : 1;
+      const centerTip = {
+        x: hub.x + hc * 6.5 * sc,
+        y: hub.y + hs * 6.5 * sc
+      };
+
+      const jawSpread = (0.62 - clawOpen) * 0.96;
+      const topHinge = {
+        x: hub.x + (-hs * (-2.0 * flip)) * sc,
+        y: hub.y + (hc * (-2.0 * flip)) * sc
+      };
+      const botHinge = {
+        x: hub.x + (-hs * (2.0 * flip)) * sc,
+        y: hub.y + (hc * (2.0 * flip)) * sc
+      };
+
+      const topAngle = hubW + jawSpread * flip;
+      const botAngle = hubW - jawSpread * flip;
+      const topC = Math.cos(topAngle), topS = Math.sin(topAngle);
+      const botC = Math.cos(botAngle), botS = Math.sin(botAngle);
+      const topEmitter = {
+        x: topHinge.x + (topC * 8.5 - topS * (-6.5 * flip)) * sc,
+        y: topHinge.y + (topS * 8.5 + topC * (-6.5 * flip)) * sc
+      };
+      const botEmitter = {
+        x: botHinge.x + (botC * 8.5 - botS * (6.0 * flip)) * sc,
+        y: botHinge.y + (botS * 8.5 + botC * (6.0 * flip)) * sc
+      };
+      const clawMid = {
+        x: (topEmitter.x + botEmitter.x) * 0.5,
+        y: (topEmitter.y + botEmitter.y) * 0.5
+      };
+      const bladeAlpha = Math.max(0, Math.min(1, armState.bladeAlpha || 0));
+      const bladeLen = 102 * bladeAlpha;
+      const bladeTip = {
+        x: centerTip.x + hc * bladeLen,
+        y: centerTip.y + hs * bladeLen
+      };
+      return {
+        flipY,
+        shoulder,
+        elbow,
+        hub,
+        centerTip,
+        topHinge,
+        botHinge,
+        topEmitter,
+        botEmitter,
+        clawMid,
+        bladeAlpha,
+        bladeTip,
+        shW,
+        elW,
+        hubW,
+        topAngle,
+        botAngle,
+        boomExt,
+        clawOpen,
+        charge: armState.charge || 0
+      };
+    };
+
+    const armL = solveArm(d.arms.L, -10.5, -1.5, true);
+    const armR = solveArm(d.arms.R, 10.5, -1.5, false);
+    const absorbCenter = {
+      x: (armL.clawMid.x + armR.clawMid.x) * 0.5,
+      y: (armL.clawMid.y + armR.clawMid.y) * 0.5
+    };
+    const clawDist = Math.hypot(armL.clawMid.x - armR.clawMid.x, armL.clawMid.y - armR.clawMid.y);
+    return {
+      sc,
+      torsoRot,
+      faceAngle,
+      corePos: torsoPt(0, -1.5),
+      absorbCenter,
+      clawDist,
+      arms: { L: armL, R: armR }
+    };
+  }
+
+  function transitionTier16TrioToDetainer(boss, immediate = false) {
+    if (!boss) return;
+    state.lasers = state.lasers.filter(l => !l.followT16MemberId && l.kind !== 'TIER16_DETAINER_BEAM');
+    state.enemyBullets = [];
+    state.phase = 'BOSS';
+    state.tierWaveElapsed = state.waveDuration;
+    boss.t16Trio = [];
+    boss.t16Stage = 'DETAINER';
+    boss.exemptFromRightThird = false;
+    boss.path = 'bosses/Tier_16/Detainer_Body.png';
+    boss.spec = SPRITE_SPECS['bosses/Tier_16/Detainer_Body.png'];
+    boss.scale = 3.0;
+    boss.rotation = -Math.PI / 2;
+    boss.maxHp = CONFIG.TIER16_DETAINER_HP;
+    boss.hp = CONFIG.TIER16_DETAINER_HP;
+    boss.homeX = CONFIG.ENEMY_MIN_X + 225;
+    boss.homeY = Math.round(CONFIG.CANVAS_HEIGHT / 2);
+    boss.x = immediate ? boss.homeX : CONFIG.CANVAS_WIDTH + 185;
+    boss.y = boss.homeY;
+    boss.prevX = boss.x;
+    boss.prevY = boss.y;
+    boss.entering = !immediate;
+    boss.phaseX = 0;
+    boss.phaseY = 0;
+    boss.t16Detainer = {
+      faceAngle: Math.PI,
+      bodyTwist: 0,
+      state: 'IDLE',
+      timer: 0.72,
+      cycle: 0,
+      warpHidden: false,
+      warpFlash: immediate ? 0 : 0.25,
+      warpRings: immediate ? [] : [{ x: CONFIG.CANVAS_WIDTH - 40, y: boss.homeY, age: 0, dur: 0.45, maxRx: 70, maxRy: 145 }],
+      warpOriginX: boss.homeX,
+      warpOriginY: boss.homeY,
+      warpTargetX: boss.homeX,
+      warpTargetY: boss.homeY,
+      nextStateAfterWarp: 'RUSH_WARN',
+      afterimages: [],
+      afterimageTimer: 0,
+      slashTrail: [],
+      slashMarks: [],
+      absorbedShots: 0,
+      absorbedPower: 0,
+      throwArm: 'L',
+      pendingThrowCount: 0,
+      pendingThrowPower: 0,
+      throwReleased: false,
+      throwElapsed: 0,
+      throwAim: Math.PI,
+      rushPassIdx: 0,
+      rushTotalPasses: 2,
+      rushDir: -1,
+      rushY: boss.homeY,
+      rushSpeed: 1340,
+      rushWarnDur: 0.62,
+      rushLockDone: false,
+      rushRingTimer: 0,
+      beamElapsed: 0,
+      beamPattern: 0,
+      beamAngles: { L: Math.PI - 0.35, R: Math.PI + 0.35 },
+      beamIds: [],
+      laserCatchArm: 'L',
+      laserCatchCooldown: 0,
+      laserAbsorbTicks: 0,
+      laserAbsorbHealed: 0,
+      laserAbsorbPower: 0,
+      laserMissTimer: 0,
+      laserCounterStartAim: Math.PI,
+      laserCounterSweepDir: 1,
+      laserCounterElapsed: 0,
+      laserCounterAim: Math.PI,
+      activeArm: 'L',
+      hitDone: false,
+      stabAim: Math.PI,
+      swipeDir: 1,
+      swipeElapsed: 0,
+      swipeDuration: 0.34,
+      arms: {
+        L: { sh: Math.PI - 0.72, el: Math.PI - 0.14, hub: Math.PI, boomExt: 0, clawOpen: immediate ? 0.65 : 0.0, charge: 0, bladeAlpha: 0 },
+        R: { sh: Math.PI + 0.72, el: Math.PI + 0.14, hub: Math.PI, boomExt: 0, clawOpen: immediate ? 0.65 : 0.0, charge: 0, bladeAlpha: 0 }
+      }
+    };
+    if (!immediate) {
+      triggerCameraShake(0.24, 4.5);
+      state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
+      state.floatingTexts.push({
+        text: '전위 삼총사 격파! 아스트로 디테이너 출격!',
+        x: CONFIG.CANVAS_WIDTH / 2,
+        y: 195,
+        color: '#ffaa38',
+        timer: 2.3
+      });
+    }
+    updateHudBadges();
+  }
+
+  function checkTier16DetainerCatch(boss, x1, y1, x2, y2, radius = 4) {
+    const d = boss?.t16Detainer;
+    if (!boss || boss.tier !== 16 || boss.t16Stage !== 'DETAINER' || !d || d.state !== 'ABSORB_STANCE' || d.warpHidden) {
+      return null;
+    }
+    const pose = computeTier16DetainerPose(boss);
+    if (!pose || pose.arms.L.clawOpen < 0.65 || pose.arms.R.clawOpen < 0.65 || pose.clawDist > 78) {
+      return null;
+    }
+    const hitR = 56 + radius;
+    if (distSqPointToSegment(pose.absorbCenter.x, pose.absorbCenter.y, x1, y1, x2, y2) <= hitR * hitR) {
+      return { armKey: 'BOTH', pos: pose.absorbCenter };
+    }
+    return null;
+  }
+
+  function recordTier16DetainerAbsorb(boss, armKey, hitX, hitY) {
+    const d = boss?.t16Detainer;
+    if (!d) return;
+    d.absorbedShots = (d.absorbedShots || 0) + 1;
+    d.absorbedPower = Math.min(1, (d.absorbedPower || 0) + 0.16);
+    d.arms.L.charge = 1.0;
+    d.arms.R.charge = 1.0;
+    const pose = computeTier16DetainerPose(boss);
+    const tgt = pose?.absorbCenter || { x: hitX, y: hitY };
+    for (let k = 0; k < 5; k++) {
+      state.particles.push({
+        x: hitX + (Math.random() - 0.5) * 16,
+        y: hitY + (Math.random() - 0.5) * 16,
+        vx: (tgt.x - hitX) * 7 + (Math.random() - 0.5) * 45,
+        vy: (tgt.y - hitY) * 7 + (Math.random() - 0.5) * 45,
+        size: 2.8,
+        color: Math.random() < 0.55 ? '#ffaa30' : '#fff0b8',
+        age: 0,
+        life: 0.19
+      });
+    }
+  }
+
+  function tryStartTier16DetainerLaserAbsorb(boss, laserOrigin) {
+    const d = boss?.t16Detainer;
+    if (!boss || boss.tier !== 16 || boss.t16Stage !== 'DETAINER' || boss.entering || !d || d.warpHidden) {
+      return false;
+    }
+    if (d.state === 'LASER_ABSORB') return true;
+    if ((d.laserCatchCooldown || 0) > 0 || ['RUSH_DASH', 'LASER_COUNTER', 'WARP_OUT', 'WARP_BACK'].includes(d.state)) {
+      return false;
+    }
+    if (!laserOrigin || laserOrigin.x >= boss.x + 30 || Math.abs(laserOrigin.y - boss.y) > 165) {
+      return false;
+    }
+    state.lasers = state.lasers.filter(l => l.kind !== 'TIER16_DETAINER_BEAM');
+    d.beamIds = [];
+    d.state = 'LASER_ABSORB';
+    d.timer = 1.85;
+    d.laserCatchArm = laserOrigin.y >= boss.y ? 'L' : 'R';
+    d.laserMissTimer = 0;
+    d.laserAbsorbTicks = 0;
+    d.laserAbsorbHealed = 0;
+    d.laserAbsorbPower = 0.25;
+    d.arms[d.laserCatchArm].clawOpen = Math.max(d.arms[d.laserCatchArm].clawOpen || 0, 0.95);
+    d.arms[d.laserCatchArm].bladeAlpha = 0;
+    boss.exemptFromRightThird = false;
+    return true;
+  }
+
+  function checkTier16DetainerLaserCatch(boss, ox, oy) {
+    const d = boss?.t16Detainer;
+    if (!boss || boss.tier !== 16 || boss.t16Stage !== 'DETAINER' || !d || d.state !== 'LASER_ABSORB' || d.warpHidden) {
+      return null;
+    }
+    const pose = computeTier16DetainerPose(boss);
+    const armKey = d.laserCatchArm === 'R' ? 'R' : 'L';
+    const arm = pose?.arms?.[armKey];
+    if (!arm) return null;
+    if (ox < arm.clawMid.x + 28 && (Math.abs(oy - arm.clawMid.y) <= 84 || Math.abs(oy - boss.y) <= 115)) {
+      return { armKey, pos: { x: arm.clawMid.x, y: Math.abs(oy - arm.clawMid.y) <= 52 ? oy : arm.clawMid.y } };
+    }
+    return null;
+  }
+
+  function recordTier16DetainerLaserAbsorb(boss, armKey, hitX, hitY, damage = 30) {
+    const d = boss?.t16Detainer;
+    if (!d) return;
+    d.laserAbsorbTicks = (d.laserAbsorbTicks || 0) + 1;
+    d.laserAbsorbPower = Math.min(1, (d.laserAbsorbPower || 0) + 0.05);
+    d.laserMissTimer = 0;
+    const capRem = Math.max(0, 1800 - (d.laserAbsorbHealed || 0));
+    const heal = Math.min(capRem, Math.max(22, Math.round(damage * 0.75 + 18)));
+    if (heal > 0) {
+      boss.hp = Math.min(boss.maxHp, boss.hp + heal);
+      d.laserAbsorbHealed = (d.laserAbsorbHealed || 0) + heal;
+    }
+    const ak = armKey === 'R' ? 'R' : 'L';
+    if (d.arms[ak]) d.arms[ak].charge = 1.0;
+    const pose = computeTier16DetainerPose(boss);
+    const mid = pose?.arms?.[ak]?.clawMid || { x: hitX, y: hitY };
+    const core = pose?.corePos || { x: boss.x, y: boss.y };
+    for (let k = 0; k < 3; k++) {
+      state.particles.push({
+        x: mid.x + (Math.random() - 0.5) * 14,
+        y: mid.y + (Math.random() - 0.5) * 14,
+        vx: (core.x - mid.x) * 3.5 + (Math.random() - 0.5) * 40,
+        vy: (core.y - mid.y) * 3.5 + (Math.random() - 0.5) * 40,
+        size: 2.5,
+        color: Math.random() < 0.5 ? '#55f6ff' : '#ffaa30',
+        age: 0,
+        life: 0.22
+      });
+    }
+    if (heal > 0 && Math.random() < 0.45) {
+      state.particles.push({
+        x: core.x + (Math.random() - 0.5) * 28,
+        y: core.y + (Math.random() - 0.5) * 20,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -55 - Math.random() * 45,
+        size: 2.6,
+        color: Math.random() < 0.6 ? '#7bff9a' : '#ffdf6e',
+        age: 0,
+        life: 0.42
+      });
+    }
+    if (d.laserAbsorbTicks === 1 || d.laserAbsorbTicks % 14 === 0) {
+      state.floatingTexts = state.floatingTexts.filter(t => !t.isDetainerAbsorbNotice);
+      state.floatingTexts.push({
+        text: '레이저 흡수! HP 회복',
+        x: boss.x - 10,
+        y: Math.max(95, boss.y - 84),
+        color: '#6affaa',
+        timer: 0.72,
+        isDetainerAbsorbNotice: true
+      });
+    }
+  }
+
+  function startTier16DetainerRush(boss) {
+    const d = boss?.t16Detainer;
+    if (!d) return;
+    const py = state.player ? state.player.y : boss.homeY;
+    d.rushPassIdx = 0;
+    d.rushTotalPasses = boss.hp <= boss.maxHp * 0.50 ? 3 : 2;
+    d.rushDir = -1;
+    d.rushWarnDur = 0.62;
+    d.rushSpeed = 1340;
+    d.rushLockDone = false;
+    d.warpOriginX = boss.x;
+    d.warpOriginY = boss.y;
+    d.warpTargetX = CONFIG.CANVAS_WIDTH - 96;
+    d.warpTargetY = Math.max(105, Math.min(CONFIG.CANVAS_HEIGHT - 105, py));
+    d.nextStateAfterWarp = 'RUSH_WARN';
+    d.state = 'WARP_OUT';
+    d.timer = 0.14;
+    d.warpHidden = true;
+    d.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.34, maxRx: 72, maxRy: 125 });
+    triggerCameraShake(0.14, 3.6);
+  }
+
+  function checkTier16DetainerBodyHit(boss, pb) {
+    if (!boss || boss.t16Stage !== 'DETAINER' || boss.t16Detainer?.warpHidden) return false;
+    const bounds = getRotatedBounds(boss.x, boss.y, boss.spec, false, boss.scale);
+    if (checkCircleHitsBounds(pb.x, pb.y, pb.radius, bounds)) return true;
+    const pose = computeTier16DetainerPose(boss);
+    if (!pose) return false;
+    for (const armKey of ['L', 'R']) {
+      const a = pose.arms[armKey];
+      if (distSqPointToSegment(pb.x, pb.y, a.shoulder.x, a.shoulder.y, a.elbow.x, a.elbow.y) <= (15 + pb.radius) ** 2 ||
+          distSqPointToSegment(pb.x, pb.y, a.elbow.x, a.elbow.y, a.hub.x, a.hub.y) <= (15 + pb.radius) ** 2) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function startTier16DetainerClawBeams(boss, s1 = 0.62, s2 = 0.20, s3 = 2.35) {
+    const d = boss?.t16Detainer;
+    const pose = computeTier16DetainerPose(boss);
+    if (!d || !pose) return;
+    d.beamIds = [];
+    d.beamElapsed = 0;
+    d.beamPattern = ((d.beamPattern || 0) + 1) % 2;
+    const pat = d.beamPattern;
+    d.beamAngles = { L: Math.PI - 0.36, R: Math.PI + 0.36 };
+    for (const [idx, armKey, phase] of [[0, 'L', -1], [1, 'R', 1]]) {
+      const tip = pose.arms[armKey].centerTip;
+      const baseOff = phase * 0.36;
+      const beam = spawnLaserBeam({
+        kind: 'TIER16_DETAINER_BEAM',
+        color: 'Orange',
+        scale: 1.80,
+        widthMultiplier: 1.20,
+        stage1Time: s1,
+        stage2Time: s2,
+        stage3Time: s3,
+        ox: tip.x,
+        oy: tip.y,
+        angle: Math.PI + baseOff,
+        followBossMuzzleIndex: idx,
+        damage: 2,
+        shakeOnStage3: idx === 0,
+        updateFn: (b, stepDt) => {
+          b._detAge = (b._detAge || 0) + stepDt;
+          const t = Math.max(0, b._detAge - s1 - s2);
+          let targetOff = baseOff;
+          if (b.stage === 3) {
+            if (pat === 0) {
+              // Curved criss-cross wave tracking player height
+              targetOff = Math.sin(t * 2.55) * 0.58 * phase + Math.sin(t * 5.1) * 0.14;
+            } else {
+              // Flowing dual whip sweep shifting between upper & lower flanks
+              targetOff = Math.sin(t * 2.15 + (phase > 0 ? 0.95 : 0)) * 0.62;
+            }
+          } else {
+            targetOff = baseOff * (1 - Math.min(1, b._detAge / Math.max(0.2, s1 + s2)) * 0.35);
+          }
+          b.angle = dampAngle(b.angle, Math.PI + Math.max(-0.72, Math.min(0.72, targetOff)), 8.5, stepDt);
+          if (state.boss === boss && state.boss.t16Detainer) {
+            state.boss.t16Detainer.beamAngles[armKey] = b.angle;
+            state.boss.t16Detainer.arms[armKey].hub = b.angle;
+          }
+        }
+      });
+      d.beamIds.push(beam.id);
+    }
+  }
+
+  function startTier16DetainerCounterBeam(boss, armKey) {
+    const d = boss?.t16Detainer;
+    const pose = computeTier16DetainerPose(boss);
+    if (!d || !pose) return;
+    state.lasers = state.lasers.filter(l => l.kind !== 'TIER16_DETAINER_BEAM');
+    d.beamIds = [];
+    const ak = armKey === 'R' ? 'R' : 'L';
+    const arm = pose.arms[ak];
+    const py = state.player ? state.player.y : boss.y;
+    const px = state.player ? state.player.x : 220;
+    const baseAim = clampTier16ForwardAngle(Math.atan2(py - arm.centerTip.y, px - arm.centerTip.x), 0.24);
+    const sweepDir = ak === 'L' ? 1 : -1;
+    const startAngle = baseAim - sweepDir * 0.46;
+    const endAngle = baseAim + sweepDir * 0.46;
+    d.laserCounterStartAim = startAngle;
+    d.laserCounterSweepDir = sweepDir;
+    d.laserCounterAim = startAngle;
+    d.laserCounterElapsed = 0;
+    const beam = spawnLaserBeam({
+      kind: 'TIER16_DETAINER_BEAM',
+      isDetainerCounter: true,
+      color: 'Cyan',
+      scale: 2.75,
+      widthMultiplier: 1.75,
+      stage1Time: 0.52,
+      stage2Time: 0.20,
+      stage3Time: 2.35,
+      ox: arm.centerTip.x,
+      oy: arm.centerTip.y,
+      angle: startAngle,
+      followBossMuzzleIndex: ak === 'R' ? 1 : 0,
+      damage: 2,
+      shakeOnStage3: true,
+      updateFn: (b, stepDt) => {
+        b._cntAge = (b._cntAge || 0) + stepDt;
+        if (b.stage === 3) {
+          const s3t = Math.max(0, b._cntAge - 0.72);
+          const u = Math.min(1, s3t / 2.35);
+          const ease = 0.5 - 0.5 * Math.cos(u * Math.PI);
+          const sweepAng = startAngle + (endAngle - startAngle) * ease + Math.sin(u * Math.PI * 2) * 0.06;
+          b.angle = dampAngle(b.angle, sweepAng, 4.2, stepDt);
+        } else {
+          b.angle = dampAngle(b.angle, startAngle, 7.5, stepDt);
+        }
+        if (state.boss === boss && state.boss.t16Detainer) {
+          state.boss.t16Detainer.laserCounterAim = b.angle;
+          state.boss.t16Detainer.arms[ak].hub = b.angle;
+        }
+      }
+    });
+    d.beamIds.push(beam.id);
+    spawnExplosion(arm.centerTip.x, arm.centerTip.y, '#55f6ff', 14);
+    spawnExplosion(arm.centerTip.x, arm.centerTip.y, '#ffaa30', 10);
+  }
+
+  function pushTier16DetainerAfterimage(boss, pose, dur = 0.18) {
+    const d = boss?.t16Detainer;
+    if (!d || !pose) return;
+    d.afterimages.push({
+      x: boss.x,
+      y: boss.y,
+      torsoRot: pose.torsoRot,
+      sc: pose.sc,
+      L: { ...d.arms.L, ...pose.arms.L },
+      R: { ...d.arms.R, ...pose.arms.R },
+      age: 0,
+      duration: dur
+    });
+    if (d.afterimages.length > 7) d.afterimages.shift();
+  }
+
+  function updateTier16Detainer(boss, dt) {
+    const d = boss?.t16Detainer;
+    if (!d) return;
+
+    if (d.warpFlash > 0) d.warpFlash = Math.max(0, d.warpFlash - dt);
+    if (d.afterimageTimer > 0) d.afterimageTimer = Math.max(0, d.afterimageTimer - dt);
+    d.laserCatchCooldown = Math.max(0, (d.laserCatchCooldown || 0) - dt);
+    for (let i = d.warpRings.length - 1; i >= 0; i--) {
+      d.warpRings[i].age += dt;
+      if (d.warpRings[i].age >= d.warpRings[i].dur) d.warpRings.splice(i, 1);
+    }
+    for (let i = d.afterimages.length - 1; i >= 0; i--) {
+      d.afterimages[i].age += dt;
+      if (d.afterimages[i].age >= d.afterimages[i].duration) d.afterimages.splice(i, 1);
+    }
+    for (let i = d.slashTrail.length - 1; i >= 0; i--) {
+      d.slashTrail[i].age += dt;
+      if (d.slashTrail[i].age >= d.slashTrail[i].maxAge) d.slashTrail.splice(i, 1);
+    }
+    for (let i = d.slashMarks.length - 1; i >= 0; i--) {
+      d.slashMarks[i].age += dt;
+      if (d.slashMarks[i].age >= d.slashMarks[i].duration) d.slashMarks.splice(i, 1);
+    }
+    for (const key of ['L', 'R']) {
+      d.arms[key].charge = Math.max(0, (d.arms[key].charge || 0) - dt * 1.4);
+    }
+
+    if (boss.entering) {
+      const rem = Math.max(0, boss.x - boss.homeX);
+      const spd = Math.max(68, Math.min(460, rem * 2.5));
+      boss.x -= spd * dt;
+      const unfold = Math.max(0, Math.min(1, 1 - rem / 260));
+      for (const k of ['L', 'R']) {
+        d.arms[k].clawOpen = dampValue(d.arms[k].clawOpen, unfold * 0.68, 8.0, dt);
+        d.arms[k].bladeAlpha = 0;
+      }
+      if (boss.x <= boss.homeX + 1.5) {
+        boss.x = boss.homeX;
+        boss.entering = false;
+        boss.phaseX = 0;
+        boss.phaseY = 0;
+        d.arms.L.clawOpen = 0.68;
+        d.arms.R.clawOpen = 0.68;
+      }
+      enforceRightThirdBound(boss);
+      return;
+    }
+
+    const px = state.player ? state.player.x : 220;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const playerR = state.player ? (state.player.hitboxRadius || CONFIG.PLAYER_BASE_HITBOX_RADIUS) : CONFIG.PLAYER_BASE_HITBOX_RADIUS;
+    const ageNow = boss.age || 0;
+    const sway = Math.sin(ageNow * 2.2);
+    const snapPulse = 0.18 * Math.sin(ageNow * 3.8);
+
+    // Reactive player cyan laser interception (except mid-rush / mid-counter / warped hidden)
+    if (state.player?.skills?.laser?.remaining > 0) {
+      tryStartTier16DetainerLaserAbsorb(boss, getPlayerSkillLaserOrigin());
+    }
+
+    let tgtTwist = sway * 0.05;
+    let tgtL = { sh: Math.PI - 0.68 + sway * 0.08, el: Math.PI - 0.14 + sway * 0.05, hub: Math.PI - 0.06, boomExt: 0.04, clawOpen: 0.64 + snapPulse, bladeAlpha: 0 };
+    let tgtR = { sh: Math.PI + 0.68 - sway * 0.08, el: Math.PI + 0.14 - sway * 0.05, hub: Math.PI + 0.06, boomExt: 0.04, clawOpen: 0.64 - snapPulse, bladeAlpha: 0 };
+    let armRate = 9.5;
+    let lockHubFromBeam = false;
+
+    d.timer -= dt;
+
+    if (d.state === 'IDLE') {
+      boss.exemptFromRightThird = false;
+      d.warpHidden = false;
+      const trackFace = clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.30);
+      d.faceAngle = dampAngle(d.faceAngle, trackFace, 6.5, dt);
+      boss.phaseX = (boss.phaseX || 0) + dt * 0.85;
+      boss.phaseY = (boss.phaseY || 0) + dt * 0.82;
+      const oldY = boss.y;
+      boss.x = boss.homeX + Math.sin(boss.phaseX) * 26;
+      boss.y = boss.homeY + Math.sin(boss.phaseY) * 102;
+      enforceRightThirdBound(boss);
+      const vyNorm = Math.max(-1, Math.min(1, ((boss.y - oldY) / Math.max(0.001, dt)) / 140));
+      tgtTwist = vyNorm * 0.16 + sway * 0.05;
+
+      if (d.timer <= 0) {
+        const slot = (d.cycle++) % 6;
+        if (slot === 0 || slot === 3) {
+          startTier16DetainerRush(boss);
+        } else if (slot === 1) {
+          d.state = 'WARP_OUT';
+          d.timer = 0.15;
+          d.warpHidden = true;
+          d.nextStateAfterWarp = 'STAB_WINDUP';
+          d.activeArm = (d.cycle % 2 === 0) ? 'L' : 'R';
+          d.warpOriginX = boss.x;
+          d.warpOriginY = boss.y;
+          d.warpTargetX = Math.max(385, Math.min(boss.homeX - 35, px + 220));
+          d.warpTargetY = Math.max(115, Math.min(CONFIG.CANVAS_HEIGHT - 115, py));
+          d.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.35, maxRx: 70, maxRy: 125 });
+          triggerCameraShake(0.12, 3.2);
+        } else if (slot === 2) {
+          d.state = 'ABSORB_STANCE';
+          d.timer = 1.95;
+          d.absorbedShots = 0;
+          d.absorbedPower = 0;
+        } else if (slot === 4) {
+          d.state = 'WARP_OUT';
+          d.timer = 0.15;
+          d.warpHidden = true;
+          d.nextStateAfterWarp = 'SWIPE_WINDUP';
+          d.activeArm = py >= boss.y ? 'L' : 'R';
+          d.warpOriginX = boss.x;
+          d.warpOriginY = boss.y;
+          d.warpTargetX = Math.max(340, Math.min(boss.homeX - 45, px + 155));
+          d.warpTargetY = Math.max(125, Math.min(CONFIG.CANVAS_HEIGHT - 125, py));
+          d.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.35, maxRx: 70, maxRy: 125 });
+          triggerCameraShake(0.12, 3.2);
+        } else {
+          d.state = 'CLAW_BEAM';
+          d.timer = 3.20;
+          d.beamElapsed = 0;
+          startTier16DetainerClawBeams(boss, 0.62, 0.20, 2.35);
+        }
+      }
+    } else if (d.state === 'ABSORB_STANCE') {
+      boss.exemptFromRightThird = false;
+      boss.x = dampValue(boss.x, boss.homeX - 24, 5.5, dt);
+      boss.y = dampValue(boss.y, Math.max(145, Math.min(CONFIG.CANVAS_HEIGHT - 145, py)), 3.6, dt);
+      enforceRightThirdBound(boss);
+      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.24), 7.5, dt);
+      tgtTwist = 0.08 * Math.sin(ageNow * 10);
+      // Converge both arms inward toward exact center to form containment vortex
+      tgtL = { sh: Math.PI - 0.34, el: Math.PI + 0.58, hub: Math.PI + 0.10, boomExt: 0.18, clawOpen: 1.08, bladeAlpha: 0 };
+      tgtR = { sh: Math.PI + 0.34, el: Math.PI - 0.58, hub: Math.PI - 0.10, boomExt: 0.18, clawOpen: 1.08, bladeAlpha: 0 };
+      armRate = 14.0;
+      if (d.timer <= 0) {
+        const absCount = d.absorbedShots || 0;
+        const pose = computeTier16DetainerPose(boss);
+        const muz = pose?.absorbCenter || { x: boss.x - 140, y: boss.y };
+        if (absCount >= 1) {
+          d.throwArm = (py >= boss.y) ? 'L' : 'R';
+          d.pendingThrowCount = absCount;
+          d.pendingThrowPower = Math.max(0.45, d.absorbedPower || 0);
+          d.throwReleased = false;
+          d.throwElapsed = 0;
+          d.throwAim = clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.45);
+          d.state = 'ABSORB_WINDUP';
+          d.timer = 0.36;
+          spawnExplosion(muz.x, muz.y, '#ffbe58', 10);
+        } else {
+          spawnExplosion(muz.x, muz.y, '#ff9830', 6);
+          d.state = 'IDLE';
+          d.timer = 0.38;
+        }
+        d.absorbedShots = 0;
+        d.absorbedPower = 0;
+      }
+    } else if (d.state === 'ABSORB_WINDUP') {
+      boss.exemptFromRightThird = false;
+      const throwArm = d.throwArm === 'R' ? 'R' : 'L';
+      const freeArm = throwArm === 'L' ? 'R' : 'L';
+      const sideSign = throwArm === 'L' ? 1 : -1;
+      const aim = clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.45);
+      d.throwAim = aim;
+      boss.x = dampValue(boss.x, boss.homeX + 18, 5.5, dt);
+      enforceRightThirdBound(boss);
+      d.faceAngle = dampAngle(d.faceAngle, Math.PI - sideSign * 0.26, 11.0, dt);
+      tgtTwist = sideSign * 0.62;
+      const cockTgt = { sh: Math.PI - sideSign * 1.52, el: Math.PI - sideSign * 0.96, hub: Math.PI - sideSign * 0.45, boomExt: 0.08, clawOpen: 0.46, bladeAlpha: 0 };
+      const balTgt = { sh: aim + sideSign * 0.34, el: aim, hub: aim, boomExt: 0.26, clawOpen: 0.78, bladeAlpha: 0 };
+      tgtL = throwArm === 'L' ? cockTgt : balTgt;
+      tgtR = throwArm === 'R' ? cockTgt : balTgt;
+      armRate = 16.5;
+      if (d.timer <= 0) {
+        d.state = 'ABSORB_THROW';
+        d.timer = 0.52;
+        d.throwElapsed = 0;
+        d.throwReleased = false;
+      }
+    } else if (d.state === 'ABSORB_THROW') {
+      boss.exemptFromRightThird = false;
+      d.throwElapsed = (d.throwElapsed || 0) + dt;
+      const throwArm = d.throwArm === 'R' ? 'R' : 'L';
+      const sideSign = throwArm === 'L' ? 1 : -1;
+      const aim = d.throwAim ?? Math.PI;
+      boss.x = dampValue(boss.x, boss.homeX - 38, 12.0, dt);
+      enforceRightThirdBound(boss);
+      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(aim, 0.38), 16.0, dt);
+      tgtTwist = -sideSign * 0.62;
+      if (d.throwElapsed >= 0.09 && !d.throwReleased) {
+        d.throwReleased = true;
+        const pose = computeTier16DetainerPose(boss);
+        const muz = pose?.arms?.[throwArm]?.clawMid || { x: boss.x - 115, y: boss.y };
+        const relAim = Math.atan2(py - muz.y, px - muz.x);
+        d.throwAim = relAim;
+        const absCount = Math.max(1, d.pendingThrowCount || 1);
+        const throwSpd = Math.min(980, 790 + absCount * 22);
+        const throwScale = 2.45 + Math.min(1.15, absCount * 0.16);
+        const throwRad = Math.round(20 + Math.min(14, absCount * 2.2));
+        spawnTier16CannonBolt(muz.x, muz.y, relAim, throwSpd, throwScale, 2, throwRad, {
+          kind: 'detainer_throw',
+          isMegaCannon: true,
+          explosiveShell: false,
+          detonateDist: 1650
+        });
+        spawnExplosion(muz.x, muz.y, '#ffaa30', 18);
+        triggerCameraShake(0.24, 5.8);
+        d.pendingThrowCount = 0;
+        d.pendingThrowPower = 0;
+      }
+      const pitchAim = d.throwAim ?? aim;
+      const pitchTgt = {
+        sh: d.throwReleased ? pitchAim + sideSign * 0.34 : pitchAim,
+        el: d.throwReleased ? pitchAim + sideSign * 0.22 : pitchAim,
+        hub: pitchAim,
+        boomExt: d.throwReleased ? 0.56 : 0.86,
+        clawOpen: d.throwReleased ? 1.12 : 0.42,
+        bladeAlpha: 0
+      };
+      const balTgt = {
+        sh: Math.PI + sideSign * 1.38,
+        el: Math.PI + sideSign * 0.82,
+        hub: Math.PI + sideSign * 0.50,
+        boomExt: 0.08,
+        clawOpen: 0.30,
+        bladeAlpha: 0
+      };
+      tgtL = throwArm === 'L' ? pitchTgt : balTgt;
+      tgtR = throwArm === 'R' ? pitchTgt : balTgt;
+      armRate = 24.0;
+      if (d.timer <= 0) {
+        d.state = 'IDLE';
+        d.timer = 0.48;
+      }
+    } else if (d.state === 'LASER_ABSORB') {
+      boss.exemptFromRightThird = false;
+      const catchArm = d.laserCatchArm === 'R' ? 'R' : 'L';
+      const freeArm = catchArm === 'L' ? 'R' : 'L';
+      const lo = state.player?.skills?.laser?.remaining > 0 ? getPlayerSkillLaserOrigin() : null;
+      const trackY = lo ? lo.y + (catchArm === 'L' ? -28 : 28) : py;
+      boss.x = dampValue(boss.x, boss.homeX - 16, 6.0, dt);
+      boss.y = dampValue(boss.y, Math.max(115, Math.min(CONFIG.CANVAS_HEIGHT - 115, trackY)), 7.5, dt);
+      enforceRightThirdBound(boss);
+      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.36), 9.0, dt);
+      tgtTwist = catchArm === 'L' ? 0.34 : -0.34;
+      const catchTgt = { sh: Math.PI + (catchArm === 'L' ? -0.24 : 0.24), el: Math.PI, hub: Math.PI, boomExt: 0.44, clawOpen: 1.12, bladeAlpha: 0 };
+      const freeTgt = { sh: Math.PI + (freeArm === 'L' ? -1.12 : 1.12), el: Math.PI + (freeArm === 'L' ? -0.45 : 0.45), hub: Math.PI, boomExt: 0.05, clawOpen: 0.22, bladeAlpha: 0 };
+      tgtL = catchArm === 'L' ? catchTgt : freeTgt;
+      tgtR = catchArm === 'R' ? catchTgt : freeTgt;
+      armRate = 16.0;
+
+      const laserStillOn = Boolean(lo && checkTier16DetainerLaserCatch(boss, lo.x, lo.y));
+      if (!laserStillOn) d.laserMissTimer = (d.laserMissTimer || 0) + dt;
+      else d.laserMissTimer = 0;
+
+      if (d.timer <= 0 || !(state.player?.skills?.laser?.remaining > 0) || d.laserMissTimer >= 0.42) {
+        if ((d.laserAbsorbTicks || 0) >= 1) {
+          d.state = 'LASER_COUNTER';
+          d.timer = 3.18;
+          startTier16DetainerCounterBeam(boss, catchArm);
+        } else {
+          d.laserCatchCooldown = 1.0;
+          d.state = 'IDLE';
+          d.timer = 0.40;
+        }
+      }
+    } else if (d.state === 'LASER_COUNTER') {
+      boss.exemptFromRightThird = false;
+      d.laserCounterElapsed = (d.laserCounterElapsed || 0) + dt;
+      lockHubFromBeam = true;
+      const catchArm = d.laserCatchArm === 'R' ? 'R' : 'L';
+      const sideSign = catchArm === 'L' ? 1 : -1;
+      const aim = d.laserCounterAim ?? Math.PI;
+      const angOff = Math.atan2(Math.sin(aim - Math.PI), Math.cos(aim - Math.PI));
+      const firingStage3 = state.lasers.some(l => l.kind === 'TIER16_DETAINER_BEAM' && l.isDetainerCounter && l.stage === 3);
+      const sweepU = Math.min(1, Math.max(0, (d.laserCounterElapsed - 0.72) / 2.35));
+      if (firingStage3) {
+        boss.x = dampValue(boss.x, boss.homeX + 24, 3.8, dt);
+        boss.y = dampValue(boss.y, Math.max(125, Math.min(CONFIG.CANVAS_HEIGHT - 125, boss.homeY - angOff * 78)), 2.8, dt);
+        tgtTwist = sideSign * (0.36 - sweepU * 0.90) + angOff * 0.65 + 0.03 * Math.sin(ageNow * 40);
+      } else {
+        boss.x = dampValue(boss.x, boss.homeX - 8, 5.0, dt);
+        tgtTwist = sideSign * 0.46;
+      }
+      enforceRightThirdBound(boss);
+      d.faceAngle = dampAngle(d.faceAngle, Math.PI + angOff * 0.68, 7.5, dt);
+      const fireTgt = {
+        sh: aim - sideSign * 0.28 + angOff * 0.16,
+        el: aim,
+        hub: aim,
+        boomExt: firingStage3 ? 0.56 + 0.20 * sweepU : 0.24,
+        clawOpen: firingStage3 ? 1.12 : 0.72,
+        bladeAlpha: 0
+      };
+      const braceTgt = {
+        sh: Math.PI + sideSign * 1.18 - angOff * 0.55,
+        el: Math.PI + sideSign * 0.48 - angOff * 0.45,
+        hub: Math.PI - angOff * 0.35,
+        boomExt: 0.10,
+        clawOpen: firingStage3 ? 0.62 : 0.26,
+        bladeAlpha: 0
+      };
+      tgtL = catchArm === 'L' ? fireTgt : braceTgt;
+      tgtR = catchArm === 'R' ? fireTgt : braceTgt;
+      armRate = 12.5;
+      const liveCount = state.lasers.filter(l => l.kind === 'TIER16_DETAINER_BEAM').length;
+      if (d.timer <= 0 && liveCount === 0) {
+        d.laserCatchCooldown = 2.6;
+        d.state = 'IDLE';
+        d.timer = 0.52;
+      }
+    } else if (d.state === 'CLAW_BEAM') {
+      boss.exemptFromRightThird = false;
+      d.beamElapsed = (d.beamElapsed || 0) + dt;
+      const t = d.beamElapsed;
+      const tgtX = boss.homeX - 18 + Math.cos(t * 2.4) * 44;
+      const tgtY = Math.max(118, Math.min(CONFIG.CANVAS_HEIGHT - 118, boss.homeY + Math.sin(t * 1.9) * 140 + (py - boss.homeY) * 0.25));
+      boss.x = dampValue(boss.x, tgtX, 4.8, dt);
+      boss.y = dampValue(boss.y, tgtY, 4.4, dt);
+      enforceRightThirdBound(boss);
+      lockHubFromBeam = true;
+      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.28), 6.5, dt);
+      tgtTwist = Math.sin(t * 2.6) * 0.24;
+      const angL = d.beamAngles?.L ?? d.arms.L.hub;
+      const angR = d.beamAngles?.R ?? d.arms.R.hub;
+      const offL = Math.max(-0.7, Math.min(0.7, angL - Math.PI));
+      const offR = Math.max(-0.7, Math.min(0.7, angR - Math.PI));
+      tgtL = {
+        sh: Math.PI - 0.62 + offL * 0.72,
+        el: Math.PI - 0.14 + offL * 0.92,
+        hub: angL,
+        boomExt: 0.24 + 0.26 * (0.5 + 0.5 * Math.sin(t * 3.4)),
+        clawOpen: 1.02 + 0.10 * Math.sin(t * 6.5),
+        bladeAlpha: 0
+      };
+      tgtR = {
+        sh: Math.PI + 0.62 + offR * 0.72,
+        el: Math.PI + 0.14 + offR * 0.92,
+        hub: angR,
+        boomExt: 0.24 + 0.26 * (0.5 + 0.5 * Math.cos(t * 3.4)),
+        clawOpen: 1.02 + 0.10 * Math.cos(t * 6.5),
+        bladeAlpha: 0
+      };
+      armRate = 12.5;
+      const liveCount = state.lasers.filter(l => l.kind === 'TIER16_DETAINER_BEAM').length;
+      if (d.timer <= 0 && liveCount === 0) {
+        d.state = 'IDLE';
+        d.timer = 0.48;
+      }
+    } else if (d.state === 'WARP_OUT') {
+      boss.exemptFromRightThird = true;
+      d.warpHidden = true;
+      if (d.timer <= 0) {
+        boss.x = d.warpTargetX;
+        boss.y = d.warpTargetY;
+        boss.prevX = boss.x;
+        boss.prevY = boss.y;
+        d.warpHidden = false;
+        d.warpFlash = 0.16;
+        d.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.36, maxRx: 72, maxRy: 125 });
+        triggerCameraShake(0.16, 4.2);
+        d.hitDone = false;
+        if (d.nextStateAfterWarp === 'RUSH_WARN') {
+          d.state = 'RUSH_WARN';
+          d.timer = d.rushWarnDur || 0.62;
+          d.rushY = boss.y;
+          d.rushLockDone = false;
+          d.faceAngle = d.rushDir < 0 ? Math.PI : 0;
+        } else if (d.nextStateAfterWarp === 'SWIPE_WINDUP') {
+          d.state = 'SWIPE_WINDUP';
+          d.timer = 0.34;
+          d.swipeDir = d.activeArm === 'L' ? 1 : -1;
+          d.faceAngle = Math.PI;
+        } else {
+          d.state = 'STAB_WINDUP';
+          d.timer = 0.42;
+          d.stabAim = clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.52);
+          d.faceAngle = d.stabAim;
+        }
+      }
+    } else if (d.state === 'RUSH_WARN') {
+      boss.exemptFromRightThird = true;
+      const faceA = d.rushDir < 0 ? Math.PI : 0;
+      d.faceAngle = dampAngle(d.faceAngle, faceA, 20.0, dt);
+      if (d.timer > 0.44) {
+        d.rushY = dampValue(d.rushY, Math.max(95, Math.min(CONFIG.CANVAS_HEIGHT - 95, py)), 11.0, dt);
+        boss.y = d.rushY;
+      } else if (!d.rushLockDone) {
+        d.rushLockDone = true;
+        triggerCameraShake(0.10, 2.8);
+      }
+      tgtTwist = 0.06 * Math.sin(ageNow * 38);
+      const sideSign = d.rushDir < 0 ? 1 : -1;
+      tgtL = { sh: faceA - sideSign * 0.34, el: faceA, hub: faceA, boomExt: 0.55, clawOpen: 0.0, bladeAlpha: 0 };
+      tgtR = { sh: faceA + sideSign * 0.34, el: faceA, hub: faceA, boomExt: 0.55, clawOpen: 0.0, bladeAlpha: 0 };
+      armRate = 22.0;
+      if (d.timer <= 0) {
+        d.state = 'RUSH_DASH';
+        d.timer = 1.65;
+        d.hitDone = false;
+        d.afterimageTimer = 0;
+        d.rushRingTimer = 0;
+        d.warpRings.push({ x: boss.x + d.rushDir * 35, y: d.rushY, age: 0, dur: 0.42, maxRx: 78, maxRy: 145 });
+        triggerCameraShake(0.22, 6.2);
+      }
+    } else if (d.state === 'RUSH_DASH') {
+      boss.exemptFromRightThird = true;
+      const faceA = d.rushDir < 0 ? Math.PI : 0;
+      d.faceAngle = faceA;
+      const rushStep = d.rushDir * (d.rushSpeed || 1340) * dt;
+      const startX = boss.x;
+      boss.x += rushStep;
+      boss.y = d.rushY;
+      tgtTwist = 0;
+      const sideSign = d.rushDir < 0 ? 1 : -1;
+      tgtL = { sh: faceA - sideSign * 0.32, el: faceA, hub: faceA, boomExt: 0.78, clawOpen: 0.0, bladeAlpha: 0 };
+      tgtR = { sh: faceA + sideSign * 0.32, el: faceA, hub: faceA, boomExt: 0.78, clawOpen: 0.0, bladeAlpha: 0 };
+      armRate = 28.0;
+      const pose = computeTier16DetainerPose(boss);
+      if (d.afterimageTimer <= 0) {
+        d.afterimageTimer = 0.025;
+        pushTier16DetainerAfterimage(boss, pose, 0.22);
+      }
+      d.rushRingTimer = (d.rushRingTimer || 0) - dt;
+      if (d.rushRingTimer <= 0) {
+        d.rushRingTimer = 0.085;
+        d.warpRings.push({ x: boss.x - d.rushDir * 25, y: d.rushY, age: 0, dur: 0.34, maxRx: 44, maxRy: 112 });
+      }
+      if (pose) {
+        for (let k = 0; k < 2; k++) {
+          state.particles.push({
+            x: boss.x - d.rushDir * 30 + (Math.random() - 0.5) * 18,
+            y: d.rushY + (Math.random() - 0.5) * 58,
+            vx: -d.rushDir * (180 + Math.random() * 140),
+            vy: (Math.random() - 0.5) * 36,
+            size: 2.5,
+            color: Math.random() < 0.5 ? '#ffaa30' : '#fff0be',
+            age: 0,
+            life: 0.22
+          });
+        }
+      }
+      if (!d.hitDone && state.player) {
+        const segMinX = Math.min(startX, boss.x + d.rushDir * 82) - 18;
+        const segMaxX = Math.max(startX, boss.x + d.rushDir * 82) + 18;
+        if (Math.abs(py - d.rushY) <= 32 + playerR && px >= segMinX && px <= segMaxX) {
+          d.hitDone = true;
+          damagePlayer(2, 'ASTRO DETAINER WARP RUSH', 0.55);
+          spawnExplosion(px, py, '#ffaa30', 22);
+          triggerCameraShake(0.26, 6.5);
+        }
+      }
+      const pastFarEdge = (d.rushDir < 0 && boss.x < -140) || (d.rushDir > 0 && boss.x > CONFIG.CANVAS_WIDTH + 140) || d.timer <= 0;
+      if (pastFarEdge) {
+        d.rushPassIdx = (d.rushPassIdx || 0) + 1;
+        if (d.rushPassIdx < (d.rushTotalPasses || 2)) {
+          d.rushDir *= -1;
+          d.warpTargetX = d.rushDir < 0 ? CONFIG.CANVAS_WIDTH - 96 : 115;
+          d.warpTargetY = Math.max(105, Math.min(CONFIG.CANVAS_HEIGHT - 105, py));
+          d.nextStateAfterWarp = 'RUSH_WARN';
+          d.state = 'WARP_OUT';
+          d.timer = 0.14;
+          d.warpHidden = true;
+        } else {
+          d.faceAngle = Math.PI;
+          d.state = 'WARP_BACK';
+          d.timer = 0.15;
+          d.warpHidden = true;
+        }
+      }
+    } else if (d.state === 'STAB_WINDUP') {
+      boss.exemptFromRightThird = true;
+      d.stabAim = dampAngle(d.stabAim, clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.52), 8.0, dt);
+      d.faceAngle = dampAngle(d.faceAngle, d.stabAim, 10.0, dt);
+      const tgt = d.activeArm === 'L' ? tgtL : tgtR;
+      const off = d.activeArm === 'L' ? tgtR : tgtL;
+      tgtTwist = d.activeArm === 'L' ? 0.42 : -0.42;
+      tgt.sh = Math.PI + (d.activeArm === 'L' ? -1.18 : 1.18);
+      tgt.el = d.stabAim;
+      tgt.hub = d.stabAim;
+      tgt.boomExt = 0;
+      tgt.clawOpen = 0.0;
+      tgt.bladeAlpha = 1.0;
+      off.clawOpen = 0.85;
+      off.bladeAlpha = 0;
+      armRate = 16.5;
+      if (d.timer <= 0) {
+        d.state = 'STAB_THRUST';
+        d.timer = 0.30;
+        d.hitDone = false;
+        triggerCameraShake(0.18, 5.0);
+      }
+    } else if (d.state === 'STAB_THRUST') {
+      boss.exemptFromRightThird = true;
+      d.faceAngle = dampAngle(d.faceAngle, d.stabAim, 14.0, dt);
+      boss.x += Math.cos(d.stabAim) * 110 * dt;
+      boss.y += Math.sin(d.stabAim) * 65 * dt;
+      const frac = Math.min(1, 1 - Math.max(0, d.timer) / 0.30);
+      const tgt = d.activeArm === 'L' ? tgtL : tgtR;
+      tgtTwist = d.activeArm === 'L' ? -0.38 : 0.38;
+      tgt.sh = d.stabAim;
+      tgt.el = d.stabAim;
+      tgt.hub = d.stabAim;
+      tgt.boomExt = 1.40 * easeOutCubic(Math.min(1, frac * 1.45));
+      tgt.clawOpen = 0.0;
+      tgt.bladeAlpha = 1.0;
+      armRate = 28.0;
+      const pose = computeTier16DetainerPose(boss);
+      const arm = pose?.arms?.[d.activeArm];
+      if (d.afterimageTimer <= 0) {
+        d.afterimageTimer = 0.035;
+        pushTier16DetainerAfterimage(boss, pose, 0.18);
+      }
+      if (!d.hitDone && arm && state.player) {
+        if (distSqPointToSegment(px, py, arm.elbow.x, arm.elbow.y, arm.bladeTip.x, arm.bladeTip.y) <= (24 + playerR) ** 2) {
+          d.hitDone = true;
+          damagePlayer(2, 'ASTRO DETAINER BLADE THRUST', 0.5);
+          spawnExplosion(arm.bladeTip.x, arm.bladeTip.y, '#ffaa30', 18);
+          triggerCameraShake(0.24, 5.5);
+        }
+      }
+      if (d.timer <= 0) {
+        if (arm) spawnExplosion(arm.bladeTip.x, arm.bladeTip.y, '#ffaa30', 14);
+        d.state = 'STAB_RECOVER';
+        d.timer = 0.34;
+      }
+    } else if (d.state === 'STAB_RECOVER') {
+      boss.exemptFromRightThird = true;
+      const tgt = d.activeArm === 'L' ? tgtL : tgtR;
+      tgt.boomExt = 0.15;
+      tgt.clawOpen = 0.98;
+      tgt.bladeAlpha = 0;
+      armRate = 13.0;
+      if (d.timer <= 0) {
+        d.state = 'WARP_BACK';
+        d.timer = 0.16;
+        d.warpHidden = true;
+        d.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.36, maxRx: 68, maxRy: 120 });
+      }
+    } else if (d.state === 'SWIPE_WINDUP') {
+      boss.exemptFromRightThird = true;
+      d.faceAngle = dampAngle(d.faceAngle, Math.PI, 10.0, dt);
+      const windA = Math.PI + d.swipeDir * 1.22;
+      const tgt = d.activeArm === 'L' ? tgtL : tgtR;
+      tgtTwist = -d.swipeDir * 0.50;
+      tgt.sh = windA;
+      tgt.el = windA + d.swipeDir * 0.18;
+      tgt.hub = windA + d.swipeDir * 0.18;
+      tgt.boomExt = 0.38;
+      tgt.clawOpen = 0.0;
+      tgt.bladeAlpha = 1.0;
+      armRate = 16.5;
+      if (d.timer <= 0) {
+        d.state = 'SWIPE_ARC';
+        d.swipeDuration = 0.34;
+        d.swipeElapsed = 0;
+        d.timer = 0.34;
+        d.hitDone = false;
+        triggerCameraShake(0.20, 5.0);
+      }
+    } else if (d.state === 'SWIPE_ARC') {
+      boss.exemptFromRightThird = true;
+      d.swipeElapsed = (d.swipeElapsed || 0) + dt;
+      const u = Math.min(1, d.swipeElapsed / Math.max(0.05, d.swipeDuration || 0.34));
+      const sweepA = (Math.PI + d.swipeDir * 1.22) + (-d.swipeDir * 2.55) * easeOutCubic(u);
+      const tgt = d.activeArm === 'L' ? tgtL : tgtR;
+      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(sweepA, 0.36), 14.0, dt);
+      tgtTwist = d.swipeDir * 0.50 * easeOutCubic(u);
+      tgt.sh = sweepA;
+      tgt.el = sweepA - d.swipeDir * 0.14;
+      tgt.hub = sweepA - d.swipeDir * 0.14;
+      tgt.boomExt = 0.82;
+      tgt.clawOpen = u > 0.85 ? 0.95 : 0.0;
+      tgt.bladeAlpha = 1.0;
+      armRate = 30.0;
+      const pose = computeTier16DetainerPose(boss);
+      const arm = pose?.arms?.[d.activeArm];
+      if (arm) {
+        d.slashTrail.push({ x: arm.bladeTip.x, y: arm.bladeTip.y, ex: arm.centerTip.x, ey: arm.centerTip.y, age: 0, maxAge: 0.20 });
+        if (d.slashTrail.length > 12) d.slashTrail.shift();
+        if (u > 0.38 && u < 0.58 && d.slashMarks.length < 2) {
+          d.slashMarks.push({ x: arm.bladeTip.x, y: arm.bladeTip.y, angle: sweepA + Math.PI / 2, len: 120, age: 0, duration: 0.38 });
+        }
+      }
+      if (!d.hitDone && arm && state.player) {
+        if (distSqPointToSegment(px, py, arm.hub.x, arm.hub.y, arm.bladeTip.x, arm.bladeTip.y) <= (24 + playerR) ** 2 ||
+            Math.hypot(px - arm.clawMid.x, py - arm.clawMid.y) <= 36 + playerR) {
+          d.hitDone = true;
+          damagePlayer(2, 'ASTRO DETAINER BLADE SLASH', 0.5);
+          spawnExplosion(arm.bladeTip.x, arm.bladeTip.y, '#ff9830', 18);
+          triggerCameraShake(0.24, 5.4);
+        }
+      }
+      if (d.timer <= 0) {
+        d.state = 'WARP_BACK';
+        d.timer = 0.16;
+        d.warpHidden = true;
+        d.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.36, maxRx: 68, maxRy: 120 });
+      }
+    } else if (d.state === 'WARP_BACK') {
+      boss.exemptFromRightThird = true;
+      d.warpHidden = true;
+      if (d.timer <= 0) {
+        boss.x = d.warpOriginX ?? boss.homeX;
+        boss.y = d.warpOriginY ?? boss.homeY;
+        boss.prevX = boss.x;
+        boss.prevY = boss.y;
+        d.faceAngle = Math.PI;
+        d.warpHidden = false;
+        d.warpFlash = 0.14;
+        boss.exemptFromRightThird = false;
+        enforceRightThirdBound(boss);
+        d.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.36, maxRx: 68, maxRy: 120 });
+        d.state = 'IDLE';
+        d.timer = 0.45;
+      }
+    }
+
+    d.bodyTwist = dampValue(d.bodyTwist, tgtTwist, armRate * 0.75, dt);
+    for (const [key, tgt] of [['L', tgtL], ['R', tgtR]]) {
+      const a = d.arms[key];
+      a.sh = dampAngle(a.sh, tgt.sh, armRate, dt);
+      a.el = dampAngle(a.el, tgt.el, armRate, dt);
+      if (!lockHubFromBeam) {
+        a.hub = dampAngle(a.hub, tgt.hub, armRate * 1.15, dt);
+      }
+      a.boomExt = dampValue(a.boomExt, tgt.boomExt, armRate * 1.2, dt);
+      a.clawOpen = dampValue(a.clawOpen, tgt.clawOpen, armRate * 1.35, dt);
+      a.bladeAlpha = dampValue(a.bladeAlpha || 0, tgt.bladeAlpha || 0, armRate * 1.6, dt);
+    }
+  }
+
+  function renderTier16Detainer(boss) {
+    const d = boss?.t16Detainer;
+    const pose = computeTier16DetainerPose(boss);
+    if (!d || !pose) return;
+    const sc = pose.sc;
+    const flash = boss.hitFlash > 0 || d.warpFlash > 0;
+    const ageNow = boss.age || 0;
+
+    const drawDetainerArmSprites = (arm, flashWhite) => {
+      if (!arm) return;
+      if (arm.boomExt > 0.04) {
+        ctx.save();
+        ctx.strokeStyle = '#18242e';
+        ctx.lineWidth = 4.2 * sc;
+        ctx.beginPath();
+        ctx.moveTo(arm.elbow.x, arm.elbow.y);
+        ctx.lineTo(arm.hub.x, arm.hub.y);
+        ctx.stroke();
+        ctx.strokeStyle = '#526b80';
+        ctx.lineWidth = 1.6 * sc;
+        ctx.beginPath();
+        ctx.moveTo(arm.elbow.x, arm.elbow.y);
+        ctx.lineTo(arm.hub.x, arm.hub.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawDetainerPivotedSprite('bosses/Tier_16/Detainer_Arm_Upper.png', arm.shoulder.x, arm.shoulder.y, [21, 8], { x: 1.5, y: 3.5 }, sc, arm.shW, arm.flipY, flashWhite);
+      drawDetainerPivotedSprite('bosses/Tier_16/Detainer_Arm_Shoulder.png', arm.shoulder.x, arm.shoulder.y, [9, 11], { x: 4.0, y: 4.5 }, sc, arm.shW, arm.flipY, flashWhite);
+
+      const boomAnchorX = arm.hub.x - Math.cos(arm.elW) * 18.0 * sc;
+      const boomAnchorY = arm.hub.y - Math.sin(arm.elW) * 18.0 * sc;
+      drawDetainerPivotedSprite('bosses/Tier_16/Detainer_Arm_Boom.png', boomAnchorX, boomAnchorY, [18, 8], { x: 0.0, y: 3.5 }, sc, arm.elW, arm.flipY, flashWhite);
+
+      drawDetainerPivotedSprite('bosses/Tier_16/Detainer_Arm_Hub.png', arm.hub.x, arm.hub.y, [9, 4], { x: 1.5, y: 1.5 }, sc, arm.hubW, arm.flipY, flashWhite);
+      drawDetainerPivotedSprite('bosses/Tier_16/Detainer_Claw_Top.png', arm.topHinge.x, arm.topHinge.y, [13, 10], { x: 0.5, y: 9.5 }, sc, arm.topAngle, arm.flipY, flashWhite);
+      drawDetainerPivotedSprite('bosses/Tier_16/Detainer_Claw_Bottom.png', arm.botHinge.x, arm.botHinge.y, [13, 10], { x: 0.5, y: 0.0 }, sc, arm.botAngle, arm.flipY, flashWhite);
+    };
+
+    // 0. Sleek Contracting Twin-Rail Astro Rush Sightline + Racing Chevrons (honest 36px lane width)
+    if (d.state === 'RUSH_WARN') {
+      const u = Math.max(0, Math.min(1, 1 - d.timer / Math.max(0.05, d.rushWarnDur || 0.62)));
+      const pulse = 0.5 + 0.5 * Math.sin(ageNow * 24);
+      const ry = Math.round(d.rushY ?? boss.y);
+      const railGap = 36;
+      const dirSign = d.rushDir > 0 ? 1 : -1;
+      const scroll = (ageNow * 760 * dirSign) % 96;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(255, 162, 42, ${(0.07 + u * 0.05).toFixed(2)})`;
+      ctx.fillRect(0, ry - railGap, CONFIG.CANVAS_WIDTH, railGap * 2);
+      ctx.strokeStyle = d.rushLockDone ? `rgba(255, 224, 145, ${(0.75 + pulse * 0.25).toFixed(2)})` : `rgba(255, 162, 42, ${(0.52 + u * 0.35).toFixed(2)})`;
+      ctx.lineWidth = d.rushLockDone ? 2.4 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, ry - railGap); ctx.lineTo(CONFIG.CANVAS_WIDTH, ry - railGap);
+      ctx.moveTo(0, ry + railGap); ctx.lineTo(CONFIG.CANVAS_WIDTH, ry + railGap);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 236, 186, ${(0.45 + pulse * 0.38).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      for (let cx = -96 + ((scroll % 96 + 96) % 96); cx < CONFIG.CANVAS_WIDTH + 96; cx += 96) {
+        ctx.beginPath();
+        ctx.moveTo(Math.round(cx - dirSign * 10), ry - 9);
+        ctx.lineTo(Math.round(cx + dirSign * 8), ry);
+        ctx.lineTo(Math.round(cx - dirSign * 10), ry + 9);
+        ctx.stroke();
+      }
+      // Contracting condensation ring & 4-point strobe star glint at staging nose
+      const condR = Math.max(12, 68 * (1 - u));
+      ctx.strokeStyle = `rgba(255, 210, 112, ${(0.40 + u * 0.55).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(Math.round(boss.x + dirSign * 26), ry, condR * 0.58, condR, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      const gx = boss.x + dirSign * 36;
+      const armR = 14 + Math.sin(u * Math.PI) * 20;
+      ctx.fillStyle = 'rgba(255, 198, 92, 0.88)';
+      ctx.beginPath();
+      ctx.moveTo(gx, ry - armR); ctx.lineTo(gx + 3.8, ry);
+      ctx.lineTo(gx, ry + armR); ctx.lineTo(gx - 3.8, ry);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(gx - armR * 1.35, ry); ctx.lineTo(gx, ry + 3.8);
+      ctx.lineTo(gx + armR * 1.35, ry); ctx.lineTo(gx, ry - 3.8);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // 1. Horizontal Astro Warp Rings
+    if (d.warpRings.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const wr of d.warpRings) {
+        const u = Math.min(1, wr.age / Math.max(0.01, wr.dur));
+        const a = 1 - u;
+        const rx = 14 + easeOutCubic(u) * wr.maxRx;
+        const ry = 24 + easeOutCubic(u) * wr.maxRy;
+        ctx.strokeStyle = `rgba(255, 168, 46, ${(a * 0.85).toFixed(2)})`;
+        ctx.lineWidth = Math.max(2, 6 * a);
+        ctx.beginPath();
+        ctx.ellipse(Math.round(wr.x), Math.round(wr.y), rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 244, 210, ${(a * 0.92).toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(wr.x), Math.round(wr.y), rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. Real Full-Articulated Sprite Afterimages during Astro Rush & Blade Thrust
+    if (d.afterimages.length > 0) {
+      for (const ai of d.afterimages) {
+        const a = Math.max(0, 1 - ai.age / Math.max(0.01, ai.duration)) * 0.40;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.globalCompositeOperation = 'lighter';
+        drawDetainerArmSprites(ai.L, false);
+        drawDetainerArmSprites(ai.R, false);
+        drawRotatedSprite('bosses/Tier_16/Detainer_Body.png', ai.x, ai.y, [25, 27], ai.sc, ai.torsoRot, false);
+        ctx.restore();
+      }
+    }
+
+    if (d.warpHidden) return;
+
+    // 2b. High-Impact Curved Aerodynamic Mach Bow-Shock Arc + Multi-Anchor Gradient Slipstreams + Strobe Glint
+    if (d.state === 'RUSH_DASH') {
+      const ds = d.rushDir > 0 ? 1 : -1;
+      const bowX = Math.round(boss.x - ds * 18);
+      const bowY = Math.round(boss.y);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(255, 152, 34, 0.78)';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.arc(bowX, bowY, 64, ds > 0 ? -Math.PI * 0.42 : Math.PI * 0.58, ds > 0 ? Math.PI * 0.42 : Math.PI * 1.42);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 245, 208, 0.92)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(Math.round(boss.x - ds * 24), bowY, 72, ds > 0 ? -Math.PI * 0.36 : Math.PI * 0.64, ds > 0 ? Math.PI * 0.36 : Math.PI * 1.36);
+      ctx.stroke();
+
+      const anchors = [
+        { pt: pose.arms.L.shoulder, len: 135, lw: 3.4 },
+        { pt: pose.arms.R.shoulder, len: 135, lw: 3.4 },
+        { pt: pose.arms.L.hub, len: 175, lw: 4.0 },
+        { pt: pose.arms.R.hub, len: 175, lw: 4.0 },
+        { pt: pose.corePos, len: 195, lw: 5.0 }
+      ];
+      for (const st of anchors) {
+        if (!st.pt) continue;
+        const sx = st.pt.x, sy = st.pt.y;
+        const ex = sx - ds * st.len;
+        const sGrad = makeSafeLinearGradient(sx, sy, ex, sy, [
+          [0, 'rgba(255, 246, 212, 0.92)'],
+          [0.35, 'rgba(255, 158, 38, 0.68)'],
+          [1, 'rgba(255, 92, 12, 0)']
+        ]);
+        ctx.strokeStyle = sGrad || 'rgba(255, 168, 46, 0.62)';
+        ctx.lineWidth = st.lw;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(ex, sy);
+        ctx.stroke();
+      }
+
+      // Strobe 4-point Astro glare star on nose
+      const gx = boss.x + ds * 38;
+      const gy = boss.y;
+      const glintR = 18 + 9 * Math.sin(ageNow * 65);
+      ctx.fillStyle = 'rgba(255, 244, 205, 0.92)';
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - glintR); ctx.lineTo(gx + 3.5, gy);
+      ctx.lineTo(gx, gy + glintR); ctx.lineTo(gx - 3.5, gy);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(gx - glintR * 1.6, gy); ctx.lineTo(gx, gy + 3.5);
+      ctx.lineTo(gx + glintR * 1.6, gy); ctx.lineTo(gx, gy - 3.5);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Stab Aim Sightline during STAB_WINDUP
+    if (d.state === 'STAB_WINDUP') {
+      const arm = pose.arms[d.activeArm];
+      if (arm) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.setLineDash([10, 7]);
+        ctx.strokeStyle = 'rgba(255, 178, 56, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(arm.centerTip.x, arm.centerTip.y);
+        ctx.lineTo(arm.centerTip.x + Math.cos(d.stabAim) * 380, arm.centerTip.y + Math.sin(d.stabAim) * 380);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+    }
+
+    // 4. Articulated Mirrored Detainer Arm Drawer + Energy Blade + Containment Vortexes
+    const drawPlasmaArc = (ax, ay, bx, by, seed, width, outerColor = 'rgba(255, 148, 28, 0.75)', coreColor = 'rgba(255, 245, 210, 0.94)') => {
+      ctx.strokeStyle = outerColor;
+      ctx.lineWidth = width * 2.2;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      const segs = 4;
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const j = Math.sin(ageNow * 48 + i * 3.7 + seed) * 5.2;
+        const dist = Math.hypot(bx - ax, by - ay) || 1;
+        const nx = -(by - ay) / dist;
+        const ny = (bx - ax) / dist;
+        ctx.lineTo(ax + (bx - ax) * t + nx * j, ay + (by - ay) * t + ny * j);
+      }
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+
+      ctx.strokeStyle = coreColor;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+
+    const drawDetainerEnergyBlade = (arm) => {
+      if ((arm.bladeAlpha || 0) <= 0.05) return;
+      const ax = arm.centerTip.x, ay = arm.centerTip.y;
+      const bx = arm.bladeTip.x, by = arm.bladeTip.y;
+      const dx = bx - ax, dy = by - ay;
+      const len = Math.hypot(dx, dy);
+      if (len < 6) return;
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, arm.bladeAlpha);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(ax, ay);
+      ctx.rotate(ang);
+      // Outer orange plasma sheath
+      ctx.fillStyle = 'rgba(255, 128, 24, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(-4, -9);
+      ctx.lineTo(len * 0.76, -6);
+      ctx.lineTo(len + 8, 0);
+      ctx.lineTo(len * 0.76, 6);
+      ctx.lineTo(-4, 9);
+      ctx.closePath();
+      ctx.fill();
+      // Mid golden blade
+      ctx.fillStyle = 'rgba(255, 206, 92, 0.90)';
+      ctx.beginPath();
+      ctx.moveTo(0, -5);
+      ctx.lineTo(len * 0.80, -3.2);
+      ctx.lineTo(len + 2, 0);
+      ctx.lineTo(len * 0.80, 3.2);
+      ctx.lineTo(0, 5);
+      ctx.closePath();
+      ctx.fill();
+      // Hot white plasma core spine
+      ctx.strokeStyle = 'rgba(255, 252, 232, 0.98)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-2, 0);
+      ctx.lineTo(len - 2, 0);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawDetainerArm = (arm, armKey) => {
+      drawDetainerArmSprites(arm, flash);
+
+      drawDetainerEnergyBlade(arm);
+
+      const isLaserAbsArm = d.state === 'LASER_ABSORB' && d.laserCatchArm === armKey;
+      const isGrippingThrowOrb = (d.state === 'ABSORB_WINDUP' || (d.state === 'ABSORB_THROW' && !d.throwReleased)) && d.throwArm === armKey;
+      // Signature Astro Detainer crackling orange (or Cyan+Orange during Laser Absorb) plasma arcs between claw emitters
+      if (arm.clawOpen > 0.22) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const seedBase = armKey === 'L' ? 0 : 7.3;
+        const arcOuter = isLaserAbsArm ? 'rgba(68, 240, 255, 0.85)' : 'rgba(255, 148, 28, 0.75)';
+        const arcCore = isLaserAbsArm ? 'rgba(255, 232, 175, 0.96)' : 'rgba(255, 245, 210, 0.94)';
+        drawPlasmaArc(arm.topEmitter.x, arm.topEmitter.y, arm.botEmitter.x, arm.botEmitter.y, seedBase + 1, 1.5, arcOuter, arcCore);
+        drawPlasmaArc(arm.topEmitter.x, arm.topEmitter.y, arm.centerTip.x, arm.centerTip.y, seedBase + 2, 1.25, arcOuter, arcCore);
+        drawPlasmaArc(arm.botEmitter.x, arm.botEmitter.y, arm.centerTip.x, arm.centerTip.y, seedBase + 3, 1.25, arcOuter, arcCore);
+
+        for (const ep of [arm.topEmitter, arm.botEmitter]) {
+          const eGrad = makeSafeRadialGradient(ep.x, ep.y, 1, ep.x, ep.y, 12, [
+            [0, 'rgba(255, 245, 200, 0.95)'],
+            [0.45, isLaserAbsArm ? 'rgba(72, 236, 255, 0.72)' : 'rgba(255, 148, 28, 0.65)'],
+            [1, 'rgba(255, 100, 12, 0)']
+          ]);
+          if (eGrad) {
+            ctx.fillStyle = eGrad;
+            ctx.beginPath();
+            ctx.arc(Math.round(ep.x), Math.round(ep.y), 12, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // One-hand gripped compressed energy sphere during ABSORB_WINDUP / pitch
+        if (isGrippingThrowOrb) {
+          const orbR = 17 + (d.pendingThrowPower || 0.5) * 18;
+          const gGrad = makeSafeRadialGradient(arm.clawMid.x, arm.clawMid.y, 3, arm.clawMid.x, arm.clawMid.y, orbR * 1.55, [
+            [0, 'rgba(255, 252, 232, 0.98)'],
+            [0.42, 'rgba(255, 162, 38, 0.88)'],
+            [1, 'rgba(255, 92, 12, 0)']
+          ]);
+          if (gGrad) {
+            ctx.fillStyle = gGrad;
+            ctx.beginPath();
+            ctx.arc(Math.round(arm.clawMid.x), Math.round(arm.clawMid.y), orbR * 1.55, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.strokeStyle = 'rgba(255, 218, 118, 0.92)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(Math.round(arm.clawMid.x), Math.round(arm.clawMid.y), orbR * 0.95, ageNow * 9, ageNow * 9 + Math.PI * 1.45);
+          ctx.stroke();
+        } else if (isLaserAbsArm) {
+          const orbR = 16 + (d.laserAbsorbPower || 0.35) * 18;
+          const vGrad = makeSafeRadialGradient(arm.clawMid.x, arm.clawMid.y, 2, arm.clawMid.x, arm.clawMid.y, orbR * 1.5, [
+            [0, 'rgba(255, 255, 240, 0.98)'],
+            [0.35, 'rgba(72, 242, 255, 0.85)'],
+            [0.72, 'rgba(255, 162, 42, 0.55)'],
+            [1, 'rgba(255, 100, 14, 0)']
+          ]);
+          if (vGrad) {
+            ctx.fillStyle = vGrad;
+            ctx.beginPath();
+            ctx.arc(Math.round(arm.clawMid.x), Math.round(arm.clawMid.y), orbR * 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.strokeStyle = 'rgba(110, 248, 255, 0.92)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(Math.round(arm.clawMid.x), Math.round(arm.clawMid.y), 24, -ageNow * 9, -ageNow * 9 + Math.PI * 1.35);
+          ctx.stroke();
+          // Energy stream flowing up the arm to the core
+          drawPlasmaArc(arm.hub.x, arm.hub.y, pose.corePos.x, pose.corePos.y, seedBase + 11, 1.8, 'rgba(80, 242, 255, 0.70)', 'rgba(255, 210, 110, 0.92)');
+        } else if (arm.charge > 0.12 && d.state !== 'ABSORB_STANCE') {
+          const orbR = 10 + arm.charge * 11;
+          const orbGrad = makeSafeRadialGradient(arm.clawMid.x, arm.clawMid.y, 2, arm.clawMid.x, arm.clawMid.y, orbR * 1.35, [
+            [0, 'rgba(255, 250, 224, 0.92)'],
+            [0.45, 'rgba(255, 165, 42, 0.68)'],
+            [1, 'rgba(255, 100, 14, 0)']
+          ]);
+          if (orbGrad) {
+            ctx.fillStyle = orbGrad;
+            ctx.beginPath();
+            ctx.arc(Math.round(arm.clawMid.x), Math.round(arm.clawMid.y), orbR * 1.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    };
+
+    // Depth sort: center-mounted arm roots attach cleanly behind torso side-armor
+    drawDetainerArm(pose.arms.L, 'L');
+    drawDetainerArm(pose.arms.R, 'R');
+
+    // Converged Twin-Arm Center Containment Vortex (ONLY when both arms are pulled into center!)
+    if (d.state === 'ABSORB_STANCE' && pose.clawDist <= 84) {
+      const cx = pose.absorbCenter.x, cy = pose.absorbCenter.y;
+      const pw = Math.max(0.35, d.absorbedPower || 0);
+      const orbR = 16 + pw * 24;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      drawPlasmaArc(pose.arms.L.topEmitter.x, pose.arms.L.topEmitter.y, pose.arms.R.botEmitter.x, pose.arms.R.botEmitter.y, 21, 1.8);
+      drawPlasmaArc(pose.arms.L.botEmitter.x, pose.arms.L.botEmitter.y, pose.arms.R.topEmitter.x, pose.arms.R.topEmitter.y, 23, 1.8);
+      const cGrad = makeSafeRadialGradient(cx, cy, 3, cx, cy, orbR * 1.55, [
+        [0, 'rgba(255, 252, 230, 0.98)'],
+        [0.42, 'rgba(255, 162, 38, 0.84)'],
+        [1, 'rgba(255, 92, 12, 0)']
+      ]);
+      if (cGrad) {
+        ctx.fillStyle = cGrad;
+        ctx.beginPath();
+        ctx.arc(Math.round(cx), Math.round(cy), orbR * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(255, 214, 108, 0.90)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(Math.round(cx), Math.round(cy), orbR + 10, ageNow * 7, ageNow * 7 + Math.PI * 1.45);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(Math.round(cx), Math.round(cy), orbR + 17, -ageNow * 5, -ageNow * 5 + Math.PI * 1.25);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Core glow + body (+ emerald heal aura during LASER_ABSORB)
+    const coreG = makeSafeRadialGradient(pose.corePos.x, pose.corePos.y, 2, pose.corePos.x, pose.corePos.y, 32, [
+      [0, 'rgba(255, 185, 68, 0.45)'],
+      [1, 'rgba(255, 100, 16, 0)']
+    ]);
+    if (coreG) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = coreG;
+      ctx.beginPath();
+      ctx.arc(Math.round(pose.corePos.x), Math.round(pose.corePos.y), 32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (d.state === 'LASER_ABSORB' && (d.laserAbsorbTicks || 0) >= 1) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(110, 255, 164, 0.78)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(Math.round(pose.corePos.x), Math.round(pose.corePos.y), 38 + Math.sin(ageNow * 14) * 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawRotatedSprite('bosses/Tier_16/Detainer_Body.png', boss.x, boss.y, [25, 27], sc, pose.torsoRot, flash);
+
+    // Overcharged Astro-Orange energy rings along LASER_COUNTER beam
+    if (d.state === 'LASER_COUNTER') {
+      const counterBeam = state.lasers.find(l => l.kind === 'TIER16_DETAINER_BEAM' && l.isDetainerCounter && l.stage === 3);
+      if (counterBeam) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const cCos = Math.cos(counterBeam.angle), cSin = Math.sin(counterBeam.angle);
+        ctx.strokeStyle = 'rgba(255, 172, 52, 0.85)';
+        ctx.lineWidth = 2.6;
+        for (let k = 0; k < 5; k++) {
+          const dist = ((ageNow * 780 + k * 210) % 1050) + 28;
+          const rx = counterBeam.ox + cCos * dist;
+          const ry = counterBeam.oy + cSin * dist;
+          ctx.beginPath();
+          ctx.ellipse(Math.round(rx), Math.round(ry), 8, 22, counterBeam.angle, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 5. Blade Slash Motion Ribbon & Lingering Cut Scars
+    if (d.slashTrail.length >= 2) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(255, 148, 28, 0.62)';
+      ctx.beginPath();
+      for (let i = 0; i < d.slashTrail.length; i++) {
+        const pt = d.slashTrail[i];
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      for (let i = d.slashTrail.length - 1; i >= 0; i--) {
+        const pt = d.slashTrail[i];
+        ctx.lineTo(pt.ex + (pt.x - pt.ex) * 0.25, pt.ey + (pt.y - pt.ey) * 0.25);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 245, 212, 0.94)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i < d.slashTrail.length; i++) {
+        const pt = d.slashTrail[i];
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (d.slashMarks.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const sm of d.slashMarks) {
+        const a = Math.max(0, 1 - sm.age / Math.max(0.01, sm.duration));
+        ctx.save();
+        ctx.translate(Math.round(sm.x), Math.round(sm.y));
+        ctx.rotate(sm.angle);
+        ctx.strokeStyle = `rgba(255, 165, 42, ${(a * 0.78).toFixed(2)})`;
+        ctx.lineWidth = 6 * a;
+        ctx.beginPath();
+        ctx.moveTo(-sm.len * 0.5, 0);
+        ctx.lineTo(sm.len * 0.5, 0);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 250, 224, ${(a * 0.92).toFixed(2)})`;
+        ctx.lineWidth = 2 * a;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+
+  function transitionTier16TrioToMech(boss, immediate = false) {
+    if (!boss) return;
+    state.lasers = state.lasers.filter(l => !l.followT16MemberId);
+    state.enemyBullets = [];
+    state.phase = 'BOSS';
+    state.tierWaveElapsed = state.waveDuration;
+    boss.t16Trio = [];
+    boss.t16Stage = 'MECH';
+    boss.exemptFromRightThird = false;
+    boss.path = 'bosses/Tier_16/Mech_Torso.png';
+    boss.spec = SPRITE_SPECS['bosses/Tier_16/Mech_Torso.png'];
+    boss.scale = 2.85;
+    boss.rotation = -Math.PI / 2 + 0.14;
+    boss.maxHp = CONFIG.TIER16_MECH_HP;
+    boss.hp = CONFIG.TIER16_MECH_HP;
+    boss.homeX = CONFIG.ENEMY_MIN_X + 245;
+    boss.homeY = Math.round(CONFIG.CANVAS_HEIGHT / 2);
+    boss.x = immediate ? boss.homeX : CONFIG.CANVAS_WIDTH + 210;
+    boss.y = boss.homeY;
+    boss.prevX = boss.x;
+    boss.prevY = boss.y;
+    boss.entering = !immediate;
+    boss.phaseX = 0;
+    boss.phaseY = 0;
+    boss.t16Mech = {
+      faceAngle: Math.PI,
+      bodyTwist: 0.14,
+      spinAngle: 0,
+      recoilBodyX: 0,
+      recoilBodyVx: 0,
+      thrusterPower: immediate ? 0.25 : 1.35,
+      glint: null,
+      warpFlashTimer: immediate ? 0 : 0.22,
+      warpRings: immediate ? [] : [{ x: CONFIG.CANVAS_WIDTH - 40, y: boss.homeY, age: 0, dur: 0.45, maxRx: 75, maxRy: 165 }],
+      shockwaves: [],
+      berserkVx: 0,
+      berserkVy: 0,
+      lSh: -0.75,
+      lEl: 0.35,
+      lWr: 0.35,
+      rSh: -2.25,
+      rEl: -2.85,
+      rWr: -2.95,
+      cannonAttached: true,
+      p1State: 'IDLE',
+      p1Timer: 0.55,
+      p1Cycle: 0,
+      p1Cds: { shield: 0.4, cannon: 1.5, smash: 4.0, dash: 6.2 },
+      p1SmashHitDone: false,
+      p1DashVx: 0,
+      p1DashVy: 0,
+      shieldState: 'STOWED',
+      shieldTimer: 0.85,
+      shieldOpen: false,
+      shieldExpand: 0,
+      shieldFlash: 0,
+      shieldImpacts: [],
+      cannonState: 'IDLE',
+      cannonTimer: 2.3,
+      cannonChargeElapsed: 0,
+      cannonChargeDuration: 1.95,
+      cannonAimAngle: Math.PI,
+      recoilPx: 0,
+      recoilKick: 0,
+      dashDir: -1,
+      dashPassIdx: 0,
+      dashTotalPasses: 2,
+      dashY: boss.homeY,
+      dashHitPlayer: false,
+      dashTelegraphY: null,
+      berserk: false,
+      berserkState: 'IDLE',
+      berserkTimer: 0,
+      berserkCycle: 0,
+      berserkSubStep: 0,
+      berserkHitDone: false,
+      berserkDashVx: 0,
+      berserkDashVy: 0,
+      berserkTelegraph: null,
+      cds: { punch: 0.4, spinCombo: 2.2, blitz: 0.8, claw: 1.4 },
+      dashElapsed: 0,
+      dashOriginX: boss.homeX,
+      strikeElapsed: 0,
+      strikeDuration: 0.28,
+      strikeImpactDone: false,
+      clawTrail: [],
+      fistTrail: [],
+      detachedCannon: null,
+      slashMarks: [],
+      afterimages: [],
+      afterimageTimer: 0
+    };
+    if (!immediate) {
+      triggerCameraShake(0.28, 5.2);
+      state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
+      state.floatingTexts.push({
+        text: '디테이너 격파! 아스트로 저거너트 워프 출격!',
+        x: CONFIG.CANVAS_WIDTH / 2,
+        y: 195,
+        color: '#ff283c',
+        timer: 2.3
+      });
+    }
+    updateHudBadges();
+  }
+
+  function recordTier16MechShieldImpact(boss, ix, iy) {
+    const m = boss?.t16Mech;
+    if (!m) return;
+    m.shieldFlash = 0.12;
+    if (!m.shieldImpacts) m.shieldImpacts = [];
+    if (m.shieldImpacts.length >= 12) m.shieldImpacts.shift();
+    m.shieldImpacts.push({ x: ix, y: iy, age: 0, duration: 0.24 });
+    spawnExplosion(ix, iy, '#ff263c', 5);
+  }
+
+  function enterTier16MechBerserk(boss) {
+    const m = boss?.t16Mech;
+    if (!boss || boss.t16Stage !== 'MECH' || !m || m.berserk) return false;
+    const pose = computeTier16MechPose(boss);
+    m.berserk = true;
+    m.cannonAttached = false;
+    boss.exemptFromRightThird = true;
+    m.p1State = 'IDLE';
+    m.shieldState = 'STOWED';
+    m.shieldOpen = false;
+    m.shieldExpand = 0;
+    m.shieldTimer = 99;
+    m.cannonState = 'IDLE';
+    m.cannonTimer = 99;
+    m.recoilPx = 0;
+    m.recoilKick = 0;
+    m.recoilBodyX = 0;
+    m.recoilBodyVx = 0;
+    m.spinAngle = 0;
+    m.dashTelegraphY = null;
+    m.berserkState = 'ROAR';
+    m.berserkTimer = 0.50;
+    m.berserkCycle = 0;
+    m.berserkSubStep = 0;
+    m.berserkHitDone = false;
+    m.berserkDashVx = 0;
+    m.berserkDashVy = 0;
+    m.berserkVx = 0;
+    m.berserkVy = 0;
+    m.berserkTelegraph = null;
+    m.glint = null;
+    m.thrusterPower = 0.9;
+    m.afterimageTimer = 0;
+    m.dashElapsed = 0;
+    m.dashOriginX = boss.x;
+    m.strikeElapsed = 0;
+    m.strikeDuration = 0.28;
+    m.strikeImpactDone = false;
+    m.clawTrail = [];
+    m.fistTrail = [];
+    m.cds = { punch: 0.35, spinCombo: 2.1, blitz: 0.75, claw: 1.35 };
+
+    const dropX = pose ? pose.rElbow.x : boss.x;
+    const dropY = pose ? pose.rElbow.y : boss.y - 36;
+    m.detachedCannon = {
+      x: dropX,
+      y: dropY,
+      vx: -145,
+      vy: -245,
+      rot: pose ? pose.rElW : Math.PI,
+      vRot: -6.2,
+      age: 0,
+      maxAge: 2.2
+    };
+    if (!m.shockwaves) m.shockwaves = [];
+    if (!m.warpRings) m.warpRings = [];
+    m.warpFlashTimer = 0.24;
+    m.shockwaves.push({ x: boss.x, y: boss.y, age: 0, duration: 0.48, maxR: 185, emp: true });
+    spawnExplosion(dropX, dropY, '#ff2038', 28);
+    triggerCameraShake(0.38, 7.5);
+    state.floatingTexts = state.floatingTexts.filter(t => t.y !== 195);
+    state.floatingTexts.push({
+      text: 'EMP 캐논 파손! 저거너트 폭주 — 초고속 근접 난타!',
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 195,
+      color: '#ff2438',
+      timer: 2.3
+    });
+    return true;
+  }
+
+  function addTier16MechSlashMark(m, kind, x, y, angle, sweepDir, radius, duration, extra = null) {
+    m.slashMarks.push({
+      kind,
+      x,
+      y,
+      angle,
+      sweepDir,
+      radius,
+      age: 0,
+      duration,
+      ...(extra || {})
+    });
+  }
+
+  function easeOutCubic(t) {
+    const k = Math.max(0, Math.min(1, t));
+    return 1 - (1 - k) ** 3;
+  }
+
+  function easeInOutQuad(t) {
+    const k = Math.max(0, Math.min(1, t));
+    return k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+  }
+
+  function pushMechTrailPoint(arr, x, y, ex, ey, maxAge = 0.16, maxPts = 10) {
+    if (!arr) return;
+    arr.push({ x, y, ex, ey, age: 0, maxAge });
+    if (arr.length > maxPts) arr.shift();
+  }
+
+  function updateTier16Mech(boss, dt) {
+    const m = boss?.t16Mech;
+    if (!m) return;
+    if (m.shieldFlash > 0) m.shieldFlash = Math.max(0, m.shieldFlash - dt);
+    if ((m.warpFlashTimer || 0) > 0) m.warpFlashTimer = Math.max(0, m.warpFlashTimer - dt);
+    if (!m.clawTrail) m.clawTrail = [];
+    if (!m.fistTrail) m.fistTrail = [];
+    if (!m.warpRings) m.warpRings = [];
+    if (!m.shockwaves) m.shockwaves = [];
+
+    for (let i = m.warpRings.length - 1; i >= 0; i--) {
+      m.warpRings[i].age += dt;
+      if (m.warpRings[i].age >= m.warpRings[i].dur) m.warpRings.splice(i, 1);
+    }
+    for (let i = m.shockwaves.length - 1; i >= 0; i--) {
+      m.shockwaves[i].age += dt;
+      if (m.shockwaves[i].age >= m.shockwaves[i].duration) m.shockwaves.splice(i, 1);
+    }
+    for (let i = (m.shieldImpacts?.length || 0) - 1; i >= 0; i--) {
+      m.shieldImpacts[i].age += dt;
+      if (m.shieldImpacts[i].age >= m.shieldImpacts[i].duration) m.shieldImpacts.splice(i, 1);
+    }
+    for (let i = m.slashMarks.length - 1; i >= 0; i--) {
+      m.slashMarks[i].age += dt;
+      if (m.slashMarks[i].age >= m.slashMarks[i].duration) m.slashMarks.splice(i, 1);
+    }
+    for (let i = m.clawTrail.length - 1; i >= 0; i--) {
+      m.clawTrail[i].age += dt;
+      if (m.clawTrail[i].age >= m.clawTrail[i].maxAge) m.clawTrail.splice(i, 1);
+    }
+    for (let i = m.fistTrail.length - 1; i >= 0; i--) {
+      m.fistTrail[i].age += dt;
+      if (m.fistTrail[i].age >= m.fistTrail[i].maxAge) m.fistTrail.splice(i, 1);
+    }
+    for (let i = m.afterimages.length - 1; i >= 0; i--) {
+      m.afterimages[i].age += dt;
+      if (m.afterimages[i].age >= m.afterimages[i].duration) m.afterimages.splice(i, 1);
+    }
+    if (m.detachedCannon) {
+      const dc = m.detachedCannon;
+      dc.age += dt;
+      dc.x += dc.vx * dt;
+      dc.y += dc.vy * dt;
+      dc.vy += 520 * dt;
+      dc.rot += dc.vRot * dt;
+      if (dc.age < dc.maxAge && Math.random() < 0.6) {
+        state.particles.push({
+          x: dc.x + (Math.random() - 0.5) * 18,
+          y: dc.y + (Math.random() - 0.5) * 18,
+          vx: (Math.random() - 0.5) * 65,
+          vy: -40 - Math.random() * 55,
+          size: 3 + Math.random() * 3,
+          color: Math.random() < 0.55 ? '#ff2038' : '#ffd2dc',
+          age: 0,
+          life: 0.35
+        });
+      }
+      if (dc.age >= dc.maxAge) m.detachedCannon = null;
+    }
+
+    if (boss.entering) {
+      const rem = Math.max(0, boss.x - boss.homeX);
+      const spd = Math.max(70, Math.min(520, rem * 2.4));
+      boss.x -= spd * dt;
+      m.thrusterPower = rem > 90 ? 1.35 : 0.45;
+      if (boss.x <= boss.homeX + 1.5) {
+        boss.x = boss.homeX;
+        boss.entering = false;
+        boss.phaseX = 0;
+        boss.phaseY = 0;
+        m.thrusterPower = 0.28;
+        m.shockwaves.push({ x: boss.x, y: boss.y, age: 0, duration: 0.36, maxR: 120, emp: true });
+        triggerCameraShake(0.22, 4.8);
+      }
+      enforceRightThirdBound(boss);
+      return;
+    }
+
+    if (!m.berserk && boss.hp > 0 && boss.hp <= boss.maxHp * 0.30) {
+      enterTier16MechBerserk(boss);
+    }
+
+    const px = state.player ? state.player.x : 220;
+    const py = state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2;
+    const playerR = state.player ? (state.player.hitboxRadius || CONFIG.PLAYER_BASE_HITBOX_RADIUS) : CONFIG.PLAYER_BASE_HITBOX_RADIUS;
+    const sway = Math.sin((boss.age || 0) * 1.9);
+
+    if (!m.berserk) {
+      if (!m.p1Cds) m.p1Cds = { shield: 0.4, cannon: 1.5, smash: 4.0, dash: 6.2 };
+      for (const k of Object.keys(m.p1Cds)) {
+        if (m.p1Cds[k] > 0) m.p1Cds[k] = Math.max(0, m.p1Cds[k] - dt);
+      }
+      m.recoilBodyX = Math.max(0, Math.min(48, (m.recoilBodyX || 0) + (m.recoilBodyVx || 0) * dt));
+      m.recoilBodyVx = (m.recoilBodyVx || 0) * Math.exp(-9.0 * dt);
+      m.recoilBodyX *= Math.exp(-4.8 * dt);
+      if (m.recoilKick > 0) m.recoilKick = Math.max(0, m.recoilKick - dt * 0.9);
+      m.spinAngle = 0;
+
+      // Sync if external caller (test or URL demo) sets shieldState / cannonState directly
+      if ((m.cannonState === 'AIM' || m.cannonState === 'CHARGE') && m.p1State !== 'CANNON') {
+        m.p1State = 'CANNON';
+        m.shieldState = 'STOWED';
+        m.shieldOpen = false;
+        m.shieldExpand = 0;
+        boss.exemptFromRightThird = false;
+      } else if (m.cannonState === 'IDLE' && (m.shieldState === 'RAISE' || m.shieldState === 'ACTIVE') && m.p1State !== 'SHIELD') {
+        m.p1State = 'SHIELD';
+        boss.exemptFromRightThird = false;
+      } else if (m.p1State === 'SHIELD' && m.shieldState === 'STOWED') {
+        m.p1State = 'IDLE';
+        m.p1Timer = 0.25;
+      }
+
+      let targetBodyTwist = 0.14 + sway * 0.05;
+      let targetLSh = -0.75 + sway * 0.07;
+      let targetLEl = 0.35 + sway * 0.08;
+      let targetLWr = 0.35 + sway * 0.06;
+      let targetRSh = -2.25 + sway * 0.07;
+      let targetREl = -2.85 + sway * 0.08;
+      let targetRWr = -2.95;
+      let armRate = 6.2;
+      let twistRate = 4.2;
+      let lockRightArm = false;
+
+      m.p1Timer -= dt;
+      m.berserkTelegraph = null;
+      m.glint = null;
+      m.dashTelegraphY = null;
+      let targetThruster = 0.28;
+
+      if (m.p1State === 'IDLE') {
+        boss.exemptFromRightThird = false;
+        m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, Math.PI, 6.0, dt);
+        boss.phaseX = (boss.phaseX || 0) + dt * 0.65;
+        boss.phaseY = (boss.phaseY || 0) + dt * 0.58;
+        boss.x = boss.homeX + Math.sin(boss.phaseX) * 24 + m.recoilBodyX;
+        boss.y = boss.homeY + Math.sin(boss.phaseY) * 88;
+        enforceRightThirdBound(boss);
+        m.recoilPx = Math.max(0, (m.recoilPx || 0) - dt * 10);
+
+        if (m.p1Timer <= 0) {
+          const cyc = m.p1Cycle++;
+          if (m.p1Cds.cannon <= 0 && (cyc % 4 === 1 || m.p1Cds.shield > 0)) {
+            m.p1State = 'CANNON';
+            m.cannonState = 'AIM';
+            m.cannonTimer = 0.48;
+            const poseNow = computeTier16MechPose(boss);
+            m.cannonAimAngle = clampTier16ForwardAngle(
+              Math.atan2(py - (poseNow?.cannonMuzzle.y ?? boss.y), px - (poseNow?.cannonMuzzle.x ?? boss.x)),
+              0.34
+            );
+          } else if (m.p1Cds.shield <= 0 && cyc % 4 === 0) {
+            m.p1State = 'SHIELD';
+            m.shieldState = 'RAISE';
+            m.shieldTimer = 0.48;
+          } else if (m.p1Cds.smash <= 0 && cyc % 4 === 2) {
+            m.p1State = 'SMASH_WINDUP';
+            m.p1Timer = 0.46;
+            m.p1SmashHitDone = false;
+            boss.exemptFromRightThird = true;
+          } else if (m.p1Cds.dash <= 0) {
+            m.p1State = 'DASH_WARN';
+            m.p1Timer = 0.56;
+            m.dashOriginX = boss.x;
+            m.dashElapsed = 0;
+            m.dashDir = -1;
+            m.dashPassIdx = 0;
+            m.dashTotalPasses = Math.random() < 0.55 ? 1 : 2;
+            m.dashY = Math.round(Math.max(110, Math.min(CONFIG.CANVAS_HEIGHT - 110, py)));
+            m.dashHitPlayer = false;
+            boss.exemptFromRightThird = true;
+          } else if (m.p1Cds.cannon <= 0) {
+            m.p1State = 'CANNON';
+            m.cannonState = 'AIM';
+            m.cannonTimer = 0.48;
+          } else {
+            m.p1Timer = 0.30;
+          }
+        }
+      } else if (m.p1State === 'SHIELD') {
+        boss.exemptFromRightThird = false;
+        targetThruster = 0.48;
+        m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, Math.PI, 6.0, dt);
+        boss.phaseX = (boss.phaseX || 0) + dt * 0.52;
+        const guardGoalY = Math.max(175, Math.min(CONFIG.CANVAS_HEIGHT - 175, boss.homeY * 0.45 + py * 0.55));
+        boss.x = dampValue(boss.x, boss.homeX + Math.sin(boss.phaseX) * 18 + m.recoilBodyX, 5.5, dt);
+        boss.y = dampValue(boss.y, guardGoalY, 3.6, dt);
+        enforceRightThirdBound(boss);
+
+        m.shieldTimer -= dt;
+        if (m.shieldState === 'RAISE') {
+          targetBodyTwist = 0.26 + sway * 0.03;
+          targetLSh = 0.06;
+          targetLEl = Math.PI / 2;
+          targetLWr = Math.PI / 2;
+          const frac = 1 - Math.max(0, m.shieldTimer) / 0.48;
+          m.shieldOpen = frac >= 0.35;
+          if (m.shieldOpen) m.shieldExpand = Math.min(1, (frac - 0.35) / 0.65);
+          if (m.shieldTimer <= 0) {
+            m.shieldState = 'ACTIVE';
+            m.shieldTimer = 3.4;
+            m.shieldOpen = true;
+            m.shieldExpand = 1;
+          }
+        } else if (m.shieldState === 'ACTIVE') {
+          targetBodyTwist = 0.26 + sway * 0.04;
+          targetLSh = 0.06 + sway * 0.03;
+          targetLEl = Math.PI / 2 + sway * 0.03;
+          targetLWr = Math.PI / 2 + sway * 0.02;
+          m.shieldOpen = true;
+          m.shieldExpand = 1;
+          if (m.shieldTimer <= 0) {
+            m.shieldState = 'LOWER';
+            m.shieldTimer = 0.42;
+          }
+        } else if (m.shieldState === 'LOWER') {
+          const frac = Math.max(0, m.shieldTimer) / 0.42;
+          m.shieldExpand = Math.max(0, frac * 1.2 - 0.2);
+          m.shieldOpen = m.shieldExpand > 0.05;
+          if (m.shieldTimer <= 0) {
+            m.shieldState = 'STOWED';
+            m.shieldOpen = false;
+            m.shieldExpand = 0;
+            m.p1Cds.shield = 4.6;
+            m.p1State = 'IDLE';
+            m.p1Timer = 0.55;
+          }
+        }
+      } else if (m.p1State === 'CANNON') {
+        boss.exemptFromRightThird = false;
+        m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, Math.PI, 6.0, dt);
+        boss.phaseX = (boss.phaseX || 0) + dt * 0.45;
+        boss.phaseY = (boss.phaseY || 0) + dt * 0.42;
+        boss.x = boss.homeX + Math.sin(boss.phaseX) * 18 + m.recoilBodyX;
+        boss.y = boss.homeY + Math.sin(boss.phaseY) * 68;
+        enforceRightThirdBound(boss);
+
+        const poseNow = computeTier16MechPose(boss);
+        m.cannonTimer -= dt;
+        if (m.cannonState === 'AIM') {
+          targetThruster = 0.52;
+          const aimNow = clampTier16ForwardAngle(
+            Math.atan2(py - (poseNow?.cannonMuzzle.y ?? boss.y), px - (poseNow?.cannonMuzzle.x ?? boss.x)),
+            0.34
+          );
+          m.cannonAimAngle = dampAngle(m.cannonAimAngle, aimNow, 5.2, dt);
+          targetBodyTwist = -0.44;
+          targetRSh = m.cannonAimAngle;
+          targetREl = m.cannonAimAngle;
+          targetLSh = -1.25;
+          targetLEl = -0.72;
+          targetLWr = -0.45;
+          armRate = 10.5;
+          twistRate = 8.5;
+          if (m.cannonTimer <= 0) {
+            m.cannonState = 'CHARGE';
+            m.cannonChargeElapsed = 0;
+            m.cannonChargeDuration = 1.95;
+            m.cannonTimer = m.cannonChargeDuration;
+          }
+        } else if (m.cannonState === 'CHARGE') {
+          targetThruster = 0.65;
+          m.cannonChargeElapsed = Math.min(m.cannonChargeDuration, m.cannonChargeElapsed + dt);
+          const frac = m.cannonChargeElapsed / Math.max(0.01, m.cannonChargeDuration);
+          if (frac < 0.72) {
+            const aimNow = clampTier16ForwardAngle(
+              Math.atan2(py - (poseNow?.cannonMuzzle.y ?? boss.y), px - (poseNow?.cannonMuzzle.x ?? boss.x)),
+              0.34
+            );
+            m.cannonAimAngle = dampAngle(m.cannonAimAngle, aimNow, 2.2, dt);
+          }
+          const chargeVib = Math.sin((boss.age || 0) * 55) * 0.016 * frac;
+          targetBodyTwist = -0.44 - frac * 0.08;
+          targetRSh = m.cannonAimAngle + chargeVib;
+          targetREl = m.cannonAimAngle + chargeVib * 0.8;
+          targetLSh = -1.28;
+          targetLEl = -0.78;
+          targetLWr = -0.48;
+          m.recoilPx = 1.8 * frac;
+          if (m.cannonTimer <= 0) {
+            m.bodyTwist = targetBodyTwist;
+            m.rSh = targetRSh;
+            m.rEl = targetREl;
+            const firePose = computeTier16MechPose(boss);
+            const muz = firePose ? firePose.cannonMuzzle : { x: boss.x - 95, y: boss.y - 36 };
+            const detDist = Math.max(460, Math.min(680, Math.hypot(px - muz.x, py - muz.y)));
+            spawnTier16CannonBolt(muz.x, muz.y, m.cannonAimAngle, 125, 1.55, 3, 9.0, {
+              kind: 'mech_nuke',
+              explosiveShell: true,
+              blastRadius: 280,
+              blastDamage: 2,
+              detonateDist: detDist
+            });
+            spawnExplosion(muz.x, muz.y, '#ff1c30', 22);
+            m.shockwaves.push({ x: muz.x, y: muz.y, age: 0, duration: 0.34, maxR: 92, emp: true });
+            triggerCameraShake(0.32, 7.2);
+            m.recoilPx = 5.6;
+            m.recoilKick = 0.7;
+            m.recoilBodyVx = 275;
+            m.cannonState = 'RECOIL';
+            m.cannonTimer = 0.78;
+          }
+        } else if (m.cannonState === 'RECOIL') {
+          targetThruster = 0.92;
+          const fracR = 1 - Math.max(0, m.cannonTimer) / 0.78;
+          const easeCurve = Math.sin(Math.min(1, fracR * 1.4) * Math.PI * 0.5) * (1 - fracR * 0.55);
+          targetBodyTwist = 0.24 * easeCurve + 0.14 * fracR;
+          targetRSh = m.cannonAimAngle + 0.96 * easeCurve;
+          targetREl = m.cannonAimAngle + 0.14 * easeCurve;
+          targetLSh = -0.95;
+          targetLEl = -0.25;
+          armRate = 13.5;
+          twistRate = 9.5;
+          m.recoilPx = Math.max(0, m.recoilPx - dt * 8.0);
+          if (poseNow && Math.random() < 0.45) {
+            state.particles.push({
+              x: poseNow.cannonMuzzle.x, y: poseNow.cannonMuzzle.y,
+              vx: -40 - Math.random() * 55, vy: -25 - Math.random() * 40,
+              size: 2.5 + Math.random() * 2.5, color: '#ff3448', age: 0, life: 0.28
+            });
+          }
+          if (m.cannonTimer <= 0) {
+            m.cannonState = 'IDLE';
+            m.p1Cds.cannon = 4.8;
+            m.p1State = 'IDLE';
+            m.p1Timer = 0.55;
+          }
+        } else {
+          m.p1State = 'IDLE';
+          m.p1Timer = 0.35;
+        }
+      } else if (m.p1State === 'SMASH_WINDUP') {
+        boss.exemptFromRightThird = true;
+        targetThruster = 0.82;
+        const dxP = px - boss.x, dyP = py - boss.y;
+        const distP = Math.max(1, Math.hypot(dxP, dyP));
+        const angP = Math.atan2(dyP, dxP);
+        m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, angP, 9.5, dt);
+        if (distP > 195) {
+          boss.x += (dxP / distP) * 440 * dt;
+          boss.y += (dyP / distP) * 440 * dt;
+        } else if (distP < 165) {
+          boss.x -= (dxP / distP) * 60 * dt;
+          boss.y -= (dyP / distP) * 60 * dt;
+        }
+        targetBodyTwist = 0.58;
+        targetRSh = -0.82; targetREl = -1.78; targetRWr = -1.90;
+        targetLSh = -0.45; targetLEl = 0.15; targetLWr = 0.15;
+        armRate = 14.0;
+        twistRate = 12.0;
+        m.glint = { part: 'CANNON', progress: Math.max(0, Math.min(1, 1 - m.p1Timer / 0.46)) };
+        if (m.p1Timer <= 0) {
+          m.p1State = 'SMASH_LUNGE';
+          m.p1Timer = 0.38;
+          m.strikeElapsed = 0;
+          m.strikeDuration = 0.38;
+          m.strikeImpactDone = false;
+          m.p1SmashHitDone = false;
+          m.p1DashVx = Math.cos(m.faceAngle) * 640;
+          m.p1DashVy = Math.sin(m.faceAngle) * 640;
+          m.glint = null;
+        }
+      } else if (m.p1State === 'SMASH_LUNGE') {
+        boss.exemptFromRightThird = true;
+        targetThruster = 1.0;
+        lockRightArm = true;
+        m.strikeElapsed = (m.strikeElapsed || 0) + dt;
+        const u = Math.min(1, m.strikeElapsed / Math.max(0.05, m.strikeDuration || 0.38));
+        const vScale = Math.max(0.12, (1 - u) ** 1.45);
+        boss.x += (m.p1DashVx || 0) * vScale * dt;
+        boss.y += (m.p1DashVy || 0) * vScale * dt;
+        const swingT = easeOutCubic(Math.min(1, u / 0.42));
+        const elT = easeOutCubic(Math.min(1, Math.max(0, (u - 0.05) / 0.40)));
+        m.rSh = -0.82 + (-3.58 - (-0.82)) * swingT;
+        m.rEl = -1.78 + (-3.65 - (-1.78)) * elT;
+        m.rWr = m.rEl;
+        targetBodyTwist = 0.58 + (-0.62 - 0.58) * swingT;
+        targetLSh = -1.55; targetLEl = -1.05; targetLWr = -0.85;
+        armRate = 18.0;
+        twistRate = 18.0;
+        const pNow = computeTier16MechPose(boss);
+        if (pNow && u < 0.65) {
+          pushMechTrailPoint(m.fistTrail, pNow.cannonMuzzle.x, pNow.cannonMuzzle.y, pNow.rElbow.x, pNow.rElbow.y, 0.16, 10);
+        }
+        if (!m.strikeImpactDone && u >= 0.24 && pNow) {
+          m.strikeImpactDone = true;
+          addTier16MechSlashMark(m, 'PUNCH', pNow.cannonMuzzle.x, pNow.cannonMuzzle.y, m.faceAngle, -1, 128, 0.28);
+          m.shockwaves.push({ x: pNow.cannonMuzzle.x, y: pNow.cannonMuzzle.y, age: 0, duration: 0.30, maxR: 105 });
+          triggerCameraShake(0.16, 4.2);
+        }
+        if (m.afterimageTimer <= 0) {
+          m.afterimageTimer = 0.045;
+          pushTier16MechAfterimage(boss, pNow, 0.22);
+        }
+        if (!m.p1SmashHitDone && pNow && state.player) {
+          const hitArm = distSqPointToSegment(px, py, pNow.rElbow.x, pNow.rElbow.y, pNow.cannonMuzzle.x, pNow.cannonMuzzle.y) <= (38 + playerR) ** 2;
+          const hitBody = Math.hypot(px - boss.x, py - boss.y) <= 44 + playerR;
+          if (hitArm || hitBody) {
+            m.p1SmashHitDone = true;
+            damagePlayer(2, 'MECH CANNON SMASH', 0.65);
+            state.player.x = Math.max(60, Math.min(CONFIG.PLAYER_MAX_RIGHT_X - 24, state.player.x + Math.cos(m.faceAngle) * 54));
+            spawnExplosion(pNow.cannonMuzzle.x, pNow.cannonMuzzle.y, '#ff2038', 22);
+            triggerCameraShake(0.24, 5.5);
+          }
+        }
+        if (m.p1Timer <= 0) {
+          m.p1State = 'SMASH_RETURN';
+          m.p1Timer = 0.72;
+        }
+      } else if (m.p1State === 'SMASH_RETURN') {
+        boss.exemptFromRightThird = true;
+        targetThruster = 0.72;
+        m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, Math.PI, 8.5, dt);
+        const dxH = boss.homeX - boss.x, dyH = boss.homeY - boss.y;
+        const distH = Math.hypot(dxH, dyH);
+        const spd = Math.min(540, Math.max(220, distH * 3.0));
+        if (distH > 12) {
+          boss.x += (dxH / distH) * spd * dt;
+          boss.y += (dyH / distH) * spd * dt;
+        }
+        if ((distH <= 18 && boss.x >= CONFIG.ENEMY_MIN_X + 95) || m.p1Timer <= -0.9) {
+          boss.x = Math.max(CONFIG.ENEMY_MIN_X + 100, boss.homeX);
+          boss.exemptFromRightThird = false;
+          enforceRightThirdBound(boss);
+          m.p1Cds.smash = 6.2;
+          m.p1State = 'IDLE';
+          m.p1Timer = 0.55;
+        }
+      } else if (m.p1State === 'DASH_WARN') {
+        boss.exemptFromRightThird = true;
+        targetThruster = 1.15;
+        m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, m.dashDir < 0 ? Math.PI : 0, 16.0, dt);
+        const crouchX = Math.max(120, Math.min(CONFIG.CANVAS_WIDTH - 90, (m.dashOriginX ?? boss.homeX) - m.dashDir * 42));
+        boss.x = dampValue(boss.x, crouchX, 10.0, dt);
+        boss.y = dampValue(boss.y, m.dashY, 14.0, dt);
+        m.dashTelegraphY = m.dashY;
+        m.glint = { part: 'CANNON', progress: Math.max(0, Math.min(1, 1 - m.p1Timer / 0.56)) };
+        targetBodyTwist = 0;
+        targetLSh = -2.05; targetLEl = -1.35; targetLWr = -1.25;
+        targetRSh = -1.10; targetREl = -1.85; targetRWr = -1.95;
+        armRate = 14.0;
+        if (m.p1Timer <= 0) {
+          boss.y = m.dashY;
+          m.glint = null;
+          m.p1State = 'DASH_RUN';
+          m.dashElapsed = 0;
+          m.afterimageTimer = 0;
+          m.warpFlashTimer = 0.14;
+          m.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.38, maxRx: 78, maxRy: 145 });
+          addTier16MechSlashMark(m, 'SONIC_BOOST', boss.x, boss.y, m.dashDir < 0 ? Math.PI : 0, 1, 86, 0.24);
+          spawnExplosion(boss.x - m.dashDir * 28, boss.y, '#ff2038', 12);
+          triggerCameraShake(0.16, 3.8);
+        }
+      } else if (m.p1State === 'DASH_EDGE_WARN') {
+        boss.exemptFromRightThird = true;
+        targetThruster = 1.05;
+        m.faceAngle = m.dashDir < 0 ? Math.PI : 0;
+        m.dashElapsed = 0;
+        m.dashTelegraphY = m.dashY;
+        if (m.p1Timer <= 0) {
+          boss.x = m.dashDir > 0 ? -95 : CONFIG.CANVAS_WIDTH + 95;
+          boss.y = m.dashY;
+          m.p1State = 'DASH_RUN';
+          m.dashElapsed = 0;
+          m.afterimageTimer = 0;
+          m.warpRings.push({ x: Math.max(24, Math.min(CONFIG.CANVAS_WIDTH - 24, boss.x)), y: boss.y, age: 0, dur: 0.38, maxRx: 78, maxRy: 145 });
+          addTier16MechSlashMark(m, 'SONIC_BOOST', Math.max(24, Math.min(CONFIG.CANVAS_WIDTH - 24, boss.x)), boss.y, m.dashDir < 0 ? Math.PI : 0, 1, 86, 0.24);
+        }
+      } else if (m.p1State === 'DASH_RUN') {
+        boss.exemptFromRightThird = true;
+        targetThruster = 1.15;
+        m.dashElapsed = (m.dashElapsed || 0) + dt;
+        const ramp = Math.min(1, 0.35 + (m.dashElapsed / 0.08) * 0.65);
+        m.faceAngle = m.dashDir < 0 ? Math.PI : 0;
+        boss.x += m.dashDir * 1180 * ramp * dt;
+        boss.y = m.dashY;
+        targetBodyTwist = 0;
+        targetLSh = -2.35; targetLEl = -2.85; targetLWr = -3.00;
+        targetRSh = -0.68; targetREl = -0.22; targetRWr = -0.10;
+        armRate = 18.0;
+        twistRate = 14.0;
+        if (m.afterimageTimer <= 0 && boss.x >= -40 && boss.x <= CONFIG.CANVAS_WIDTH + 40) {
+          m.afterimageTimer = 0.032;
+          pushTier16MechAfterimage(boss, computeTier16MechPose(boss), 0.22);
+        }
+        if (!m.dashHitPlayer && state.player && state.player.hp > 0) {
+          if (Math.abs(py - boss.y) <= 30 + playerR && Math.abs(px - boss.x) <= 42 + playerR) {
+            m.dashHitPlayer = true;
+            damagePlayer(1, 'MECH BLITZ DASH', 0.8);
+            spawnExplosion(px, py, '#ff1e38', 18);
+            triggerCameraShake(0.20, 4.5);
+          }
+        }
+        const exited = m.dashDir < 0 ? boss.x < -105 : boss.x > CONFIG.CANVAS_WIDTH + 105;
+        if (exited) {
+          m.dashPassIdx += 1;
+          if (m.dashPassIdx < m.dashTotalPasses) {
+            m.dashDir = -m.dashDir;
+            boss.x = m.dashDir > 0 ? -95 : CONFIG.CANVAS_WIDTH + 95;
+            m.dashY = Math.round(Math.max(110, Math.min(CONFIG.CANVAS_HEIGHT - 110, py)));
+            boss.y = m.dashY;
+            m.dashHitPlayer = false;
+            m.p1State = 'DASH_EDGE_WARN';
+            m.p1Timer = 0.54;
+          } else {
+            boss.x = CONFIG.CANVAS_WIDTH + 90;
+            boss.y = boss.homeY;
+            m.faceAngle = Math.PI;
+            m.p1State = 'DASH_RETURN';
+            m.p1Timer = 0.8;
+          }
+        }
+      } else if (m.p1State === 'DASH_RETURN') {
+        boss.exemptFromRightThird = true;
+        targetThruster = 0.72;
+        m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, Math.PI, 8.5, dt);
+        const dxH = boss.homeX - boss.x, dyH = boss.homeY - boss.y;
+        const distH = Math.hypot(dxH, dyH);
+        const spd = Math.min(520, Math.max(200, distH * 2.8));
+        if (distH > 10) {
+          boss.x += (dxH / distH) * spd * dt;
+          boss.y += (dyH / distH) * spd * dt;
+        }
+        if (distH <= 16 && boss.x >= CONFIG.ENEMY_MIN_X + 95) {
+          boss.x = boss.homeX;
+          boss.y = boss.homeY;
+          boss.exemptFromRightThird = false;
+          enforceRightThirdBound(boss);
+          m.p1Cds.dash = 8.2;
+          m.p1State = 'IDLE';
+          m.p1Timer = 0.55;
+        }
+      }
+
+      m.thrusterPower = dampValue(m.thrusterPower || 0.25, targetThruster, 8.0, dt);
+      m.bodyTwist = dampValue(m.bodyTwist || 0, targetBodyTwist, twistRate, dt);
+      m.lSh = dampAngle(m.lSh, targetLSh, armRate, dt);
+      m.lEl = dampAngle(m.lEl, targetLEl, armRate + 1.5, dt);
+      m.lWr = dampAngle(m.lWr, targetLWr, armRate + 2.5, dt);
+      if (!lockRightArm) {
+        m.rSh = dampAngle(m.rSh, targetRSh, armRate, dt);
+        m.rEl = dampAngle(m.rEl, targetREl, armRate + 1.5, dt);
+        m.rWr = dampAngle(m.rWr, targetRWr, armRate + 2.5, dt);
+      }
+      boss.rotation = (m.faceAngle ?? Math.PI) + Math.PI / 2 + m.bodyTwist;
+      return;
+    }
+
+    // 3. Phase 2 (<=30% HP): Cooldown-Gated Berserk Melee + 3-Spin Combo + Sudden Ping-Pong Blitz Dashes
+    boss.exemptFromRightThird = true;
+    m.berserkTimer -= dt;
+    m.afterimageTimer -= dt;
+    if (!m.cds) m.cds = { punch: 0.35, spinCombo: 2.1, blitz: 0.75, claw: 1.35 };
+    for (const k of Object.keys(m.cds)) {
+      if (m.cds[k] > 0) m.cds[k] = Math.max(0, m.cds[k] - dt);
+    }
+
+    const dxP = px - boss.x;
+    const dyP = py - boss.y;
+    const distP = Math.max(1, Math.hypot(dxP, dyP));
+    const angToPlayer = Math.atan2(dyP, dxP);
+
+    let targetBodyTwist = 0;
+    let targetLSh = -0.85, targetLEl = -0.35, targetLWr = -0.15;
+    let targetRSh = -2.25, targetREl = -2.85, targetRWr = -3.05;
+    let armRate = 12.0;
+    let targetThruster = 0.6;
+    let lockLeftArm = false;
+    let lockRightArm = false;
+
+    const applyBoxerChamberTargets = () => {
+      targetBodyTwist = -0.58;
+      targetLSh = -2.35; targetLEl = -0.22; targetLWr = -0.10;
+      targetRSh = -2.45; targetREl = -2.95; targetRWr = -3.10;
+      armRate = 17.0;
+    };
+    const applySnapPunchPose = (u) => {
+      lockLeftArm = true;
+      if (u < 0.34) {
+        const pT = easeOutCubic(u / 0.34);
+        m.lSh = -2.35 + (0.06 - (-2.35)) * pT;
+        m.lEl = -0.22 + (0.02 - (-0.22)) * pT;
+        m.lWr = -0.10 + (0.00 - (-0.10)) * pT;
+        targetBodyTwist = -0.58 + (0.64 - (-0.58)) * pT;
+      } else if (u < 0.74) {
+        const hT = (u - 0.34) / 0.40;
+        m.lSh = 0.06 + 0.08 * hT;
+        m.lEl = 0.02 + 0.05 * hT;
+        m.lWr = 0.00 + 0.04 * hT;
+        targetBodyTwist = 0.64;
+      } else {
+        const rT = (u - 0.74) / 0.26;
+        m.lSh = 0.14 + (-1.05 - 0.14) * rT;
+        m.lEl = 0.07 + (-0.35 - 0.07) * rT;
+        m.lWr = 0.04 + (-0.20 - 0.04) * rT;
+        targetBodyTwist = 0.64 * (1 - rT);
+      }
+      targetRSh = -0.82; targetREl = -0.42; targetRWr = -0.25;
+      armRate = 20.0;
+    };
+    const applyHeavyClawRend = (w) => {
+      lockRightArm = true;
+      const shT = easeOutCubic(Math.min(1, w / 0.54));
+      const elT = easeOutCubic(Math.min(1, Math.max(0, (w - 0.05) / 0.51)));
+      const wrT = easeOutCubic(Math.min(1, Math.max(0, (w - 0.09) / 0.49)));
+      m.rSh = -0.78 + (-3.96 - (-0.78)) * shT;
+      m.rEl = -2.08 + (-4.25 - (-2.08)) * elT;
+      m.rWr = -2.42 + (-4.50 - (-2.42)) * wrT;
+      targetBodyTwist = 0.64 + (-0.72 - 0.64) * shT;
+      targetLSh = -1.78; targetLEl = -1.25; targetLWr = -1.05;
+    };
+
+    m.berserkTelegraph = null;
+    m.glint = null;
+    m.dashTelegraphY = null;
+
+    if (m.berserkState === 'ROAR') {
+      m.spinAngle = 0;
+      targetThruster = 0.95;
+      targetBodyTwist = Math.sin((boss.age || 0) * 32) * 0.12;
+      targetLSh = -1.55; targetLEl = -1.20; targetLWr = -0.90;
+      targetRSh = -1.55; targetREl = -1.25; targetRWr = -1.00;
+      if (Math.random() < 0.65) {
+        state.particles.push({
+          x: boss.x + (Math.random() - 0.5) * 42,
+          y: boss.y + (Math.random() - 0.5) * 42,
+          vx: (Math.random() - 0.5) * 160,
+          vy: (Math.random() - 0.5) * 160,
+          size: 3 + Math.random() * 3,
+          color: Math.random() < 0.5 ? '#ff1c30' : '#ff5868',
+          age: 0,
+          life: 0.28
+        });
+      }
+      if (m.berserkTimer <= 0) {
+        m.berserkState = 'STALK';
+        m.berserkTimer = 0.34;
+      }
+    } else if (m.berserkState === 'STALK') {
+      m.spinAngle = 0;
+      targetThruster = 0.72;
+      m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, angToPlayer, 9.5, dt);
+      const strafeAng = angToPlayer + Math.sin((boss.age || 0) * 4.2) * 0.42;
+      const desiredVx = Math.cos(strafeAng) * 455;
+      const desiredVy = Math.sin(strafeAng) * 455;
+      m.berserkVx = dampValue(m.berserkVx || 0, desiredVx, 8.5, dt);
+      m.berserkVy = dampValue(m.berserkVy || 0, desiredVy, 8.5, dt);
+      boss.x += m.berserkVx * dt;
+      boss.y += m.berserkVy * dt;
+      targetBodyTwist = Math.sin((boss.age || 0) * 5.2) * 0.14;
+      targetLSh = -1.12; targetLEl = -0.55; targetLWr = -0.35;
+      targetRSh = -2.02; targetREl = -2.55; targetRWr = -2.85;
+      if (m.berserkTimer <= 0) {
+        const slot = m.berserkCycle++;
+        m.berserkHitDone = false;
+        m.berserkSubStep = 0;
+        if (m.cds.blitz <= 0 && (distP > 340 || slot % 4 === 0)) {
+          m.cds.blitz = 3.8;
+          m.berserkState = 'BLITZ_WARN';
+          m.berserkTimer = 0.64;
+          m.dashOriginX = boss.x;
+          m.dashElapsed = 0;
+          m.dashDir = boss.x >= CONFIG.CANVAS_WIDTH * 0.5 ? -1 : 1;
+          m.dashPassIdx = 0;
+          m.dashTotalPasses = 2 + (slot % 2);
+          m.dashY = Math.round(Math.max(104, Math.min(CONFIG.CANVAS_HEIGHT - 104, py)));
+          m.dashHitPlayer = false;
+        } else if (m.cds.spinCombo <= 0 && (slot % 4 === 2 || (m.cds.punch > 0 && m.cds.claw > 0))) {
+          m.cds.spinCombo = 6.5;
+          m.berserkState = 'COMBO_PUNCH_WINDUP';
+          m.berserkTimer = 0.34;
+          m.p2WindupMax = 0.34;
+        } else if (m.cds.punch <= 0 && (slot % 2 === 1 || m.cds.claw > 0)) {
+          m.cds.punch = 2.1;
+          m.berserkState = 'P2_PUNCH_WINDUP';
+          m.berserkTimer = 0.26 + Math.random() * 0.16;
+          m.p2WindupMax = m.berserkTimer;
+        } else if (m.cds.claw <= 0) {
+          m.cds.claw = 3.2;
+          m.berserkState = 'CLAW_WINDUP';
+          m.berserkTimer = 0.34;
+        } else {
+          m.berserkTimer = 0.22;
+        }
+      }
+    } else if (m.berserkState === 'P2_PUNCH_WINDUP' || m.berserkState === 'COMBO_PUNCH_WINDUP') {
+      const isCombo = m.berserkState === 'COMBO_PUNCH_WINDUP';
+      targetThruster = 0.88;
+      m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, angToPlayer, 11.5, dt);
+      if (distP > 240) {
+        boss.x += (dxP / distP) * 290 * dt;
+        boss.y += (dyP / distP) * 290 * dt;
+      } else if (distP < 185) {
+        boss.x -= (dxP / distP) * 95 * dt;
+        boss.y -= (dyP / distP) * 95 * dt;
+      }
+      applyBoxerChamberTargets();
+      m.glint = { part: 'FIST', progress: Math.max(0, Math.min(1, 1 - m.berserkTimer / Math.max(0.1, m.p2WindupMax || (isCombo ? 0.34 : 0.32)))) };
+      if (m.berserkTimer <= 0) {
+        m.glint = null;
+        m.berserkState = isCombo ? 'COMBO_PUNCH_DASH' : 'P2_PUNCH_STRIKE';
+        m.berserkTimer = isCombo ? 0.30 : 0.28;
+        m.strikeElapsed = 0;
+        m.strikeDuration = m.berserkTimer;
+        m.strikeImpactDone = false;
+        m.berserkHitDone = false;
+        const spd = isCombo ? 680 : 760;
+        m.berserkDashVx = Math.cos(m.faceAngle) * spd;
+        m.berserkDashVy = Math.sin(m.faceAngle) * spd;
+      }
+    } else if (m.berserkState === 'P2_PUNCH_STRIKE' || m.berserkState === 'COMBO_PUNCH_DASH') {
+      const isCombo = m.berserkState === 'COMBO_PUNCH_DASH';
+      targetThruster = 1.05;
+      m.strikeElapsed = (m.strikeElapsed || 0) + dt;
+      const u = Math.min(1, m.strikeElapsed / Math.max(0.05, m.strikeDuration || (isCombo ? 0.30 : 0.28)));
+      const burst = u < 0.5 ? (1.15 - u * 0.6) : Math.max(0.10, (1 - u) * 0.7);
+      boss.x += m.berserkDashVx * burst * dt;
+      boss.y += m.berserkDashVy * burst * dt;
+      applySnapPunchPose(u);
+      const pNow = computeTier16MechPose(boss);
+      if (pNow && u < 0.72) {
+        pushMechTrailPoint(m.fistTrail, pNow.lFist.x, pNow.lFist.y, pNow.lElbow.x, pNow.lElbow.y, 0.16, 10);
+      }
+      if (!m.strikeImpactDone && u >= 0.22 && pNow) {
+        m.strikeImpactDone = true;
+        addTier16MechSlashMark(m, 'PUNCH', pNow.lFist.x, pNow.lFist.y, m.faceAngle, 1, 118, 0.26);
+        m.shockwaves.push({ x: pNow.lFist.x, y: pNow.lFist.y, age: 0, duration: 0.30, maxR: 110 });
+        spawnExplosion(pNow.lFist.x, pNow.lFist.y, '#ff3048', 6);
+        triggerCameraShake(0.16, 4.2);
+      }
+      if (m.afterimageTimer <= 0) {
+        m.afterimageTimer = 0.04;
+        pushTier16MechAfterimage(boss, pNow, 0.22);
+      }
+      if (!m.berserkHitDone && pNow && state.player) {
+        const hitArm = distSqPointToSegment(px, py, pNow.lElbow.x, pNow.lElbow.y, pNow.lFist.x, pNow.lFist.y) <= (38 + playerR) ** 2;
+        const bodyD = Math.hypot(px - boss.x, py - boss.y);
+        if (hitArm || bodyD <= 44 + playerR) {
+          m.berserkHitDone = true;
+          damagePlayer(2, 'MECH PUNCH', isCombo ? 0.35 : 0.55);
+          if (!isCombo) {
+            state.player.x = Math.max(60, Math.min(CONFIG.PLAYER_MAX_RIGHT_X - 24, state.player.x + Math.cos(m.faceAngle) * 52));
+            state.player.y = Math.max(55, Math.min(CONFIG.CANVAS_HEIGHT - 55, state.player.y + Math.sin(m.faceAngle) * 52));
+          }
+          spawnExplosion(pNow.lFist.x, pNow.lFist.y, '#ff1c30', 22);
+          triggerCameraShake(0.22, 5.2);
+        }
+      }
+      if (m.berserkTimer <= 0) {
+        if (isCombo) {
+          m.berserkState = 'COMBO_SPIN';
+          m.berserkTimer = 1.05;
+          m.berserkHitDone = false;
+          m.spinAngle = 0;
+        } else {
+          m.berserkState = 'P2_PUNCH_BACKSTEP';
+          m.berserkTimer = 0.26;
+          m.berserkDashVx = -Math.cos(m.faceAngle) * 560;
+          m.berserkDashVy = -Math.sin(m.faceAngle) * 560;
+        }
+      }
+    } else if (m.berserkState === 'P2_PUNCH_BACKSTEP') {
+      targetThruster = 0.92;
+      const damp = 0.35 + 0.65 * Math.max(0, m.berserkTimer / 0.26) ** 1.3;
+      boss.x += m.berserkDashVx * damp * dt;
+      boss.y += m.berserkDashVy * damp * dt;
+      targetBodyTwist = -0.10;
+      targetLSh = -1.05; targetLEl = -0.45; targetLWr = -0.25;
+      targetRSh = -2.05; targetREl = -2.55; targetRWr = -2.80;
+      armRate = 12.0;
+      if (Math.random() < 0.55) {
+        state.particles.push({
+          x: boss.x + Math.cos(m.faceAngle) * 26,
+          y: boss.y + Math.sin(m.faceAngle) * 26,
+          vx: Math.cos(m.faceAngle) * 140 + (Math.random() - 0.5) * 40,
+          vy: Math.sin(m.faceAngle) * 140 + (Math.random() - 0.5) * 40,
+          size: 2.5,
+          color: '#ff3448',
+          age: 0,
+          life: 0.20
+        });
+      }
+      if (m.afterimageTimer <= 0) {
+        m.afterimageTimer = 0.055;
+        pushTier16MechAfterimage(boss, computeTier16MechPose(boss), 0.18);
+      }
+      if (m.berserkTimer <= 0) {
+        m.berserkState = 'STALK';
+        m.berserkTimer = 0.26 + Math.random() * 0.20;
+      }
+    } else if (m.berserkState === 'COMBO_SPIN') {
+      targetThruster = 1.0;
+      const frac = Math.max(0, Math.min(1, 1 - m.berserkTimer / 1.05));
+      const sEase = frac < 0.5 ? 2 * frac * frac : 1 - ((-2 * frac + 2) ** 2) / 2;
+      m.spinAngle = sEase * Math.PI * 6; // Smooth ease-in-out exact 3 full 360° blade revolutions
+      m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, angToPlayer, 7.0, dt);
+      boss.x += (dxP / distP) * 430 * dt;
+      boss.y += (dyP / distP) * 430 * dt;
+      targetBodyTwist = 0;
+      // Wide outstretched spinning-blade arms (left flung left, right claw flung opposite right)
+      targetLSh = -Math.PI * 0.48;
+      targetLEl = -Math.PI * 0.34;
+      targetLWr = -Math.PI * 0.22;
+      targetRSh = -Math.PI * 0.52;
+      targetREl = -Math.PI * 0.66;
+      targetRWr = -Math.PI * 0.72;
+      armRate = 20.0;
+      if (m.afterimageTimer <= 0) {
+        m.afterimageTimer = 0.036;
+        pushTier16MechAfterimage(boss, computeTier16MechPose(boss), 0.20);
+      }
+      if (!m.berserkHitDone && state.player && Math.hypot(px - boss.x, py - boss.y) <= 72 + playerR) {
+        m.berserkHitDone = true;
+        damagePlayer(1, 'MECH CYCLONE SPIN', 0.2);
+        spawnExplosion(px, py, '#ff1c30', 18);
+      }
+      if (m.berserkTimer <= 0) {
+        m.spinAngle = 0;
+        m.faceAngle = angToPlayer;
+        m.berserkState = 'COMBO_CLAW_FINISH';
+        m.berserkTimer = 0.40;
+        m.strikeElapsed = 0;
+        m.strikeDuration = 0.40;
+        m.strikeImpactDone = false;
+        m.berserkHitDone = false;
+        m.berserkDashVx = Math.cos(angToPlayer) * 440;
+        m.berserkDashVy = Math.sin(angToPlayer) * 440;
+      }
+    } else if (m.berserkState === 'COMBO_CLAW_FINISH') {
+      targetThruster = 1.05;
+      lockRightArm = true;
+      m.strikeElapsed = (m.strikeElapsed || 0) + dt;
+      const u = Math.min(1, m.strikeElapsed / Math.max(0.05, m.strikeDuration || 0.40));
+      if (u < 0.20) {
+        const pBrake = Math.max(0.25, 1 - u * 2.5);
+        boss.x += m.berserkDashVx * pBrake * dt;
+        boss.y += m.berserkDashVy * pBrake * dt;
+        m.rSh = dampValue(m.rSh, -0.78, 28.0, dt);
+        m.rEl = dampValue(m.rEl, -2.08, 28.0, dt);
+        m.rWr = dampValue(m.rWr, -2.42, 28.0, dt);
+        targetBodyTwist = 0.64;
+        targetLSh = -0.45; targetLEl = 0.15; targetLWr = 0.10;
+        m.glint = { part: 'CLAW', progress: u / 0.20 };
+      } else {
+        const w = (u - 0.20) / 0.80;
+        const vScale = Math.max(0.08, (1 - w) ** 1.55);
+        boss.x += m.berserkDashVx * vScale * dt;
+        boss.y += m.berserkDashVy * vScale * dt;
+        applyHeavyClawRend(w);
+        const pNow = computeTier16MechPose(boss);
+        if (pNow && w < 0.72) {
+          pushMechTrailPoint(m.clawTrail, pNow.rClaw.x, pNow.rClaw.y, pNow.rElbow.x, pNow.rElbow.y, 0.16, 10);
+        }
+        if (!m.strikeImpactDone && w >= 0.04) {
+          m.strikeImpactDone = true;
+          addTier16MechSlashMark(m, 'CLAW', boss.x, boss.y, m.faceAngle, -1, 158, 0.38, {
+            followBoss: true, ox: 0, oy: 0, arcSpan: 2.35, isFinisher: true
+          });
+          m.shockwaves.push({ x: boss.x + Math.cos(m.faceAngle) * 58, y: boss.y + Math.sin(m.faceAngle) * 58, age: 0, duration: 0.34, maxR: 135 });
+          triggerCameraShake(0.18, 4.6);
+        }
+        if (m.afterimageTimer <= 0) {
+          m.afterimageTimer = 0.04;
+          pushTier16MechAfterimage(boss, pNow, 0.22);
+        }
+        if (!m.berserkHitDone && pNow && state.player) {
+          const hitSeg = distSqPointToSegment(px, py, pNow.rElbow.x, pNow.rElbow.y, pNow.rClaw.x, pNow.rClaw.y) <= (38 + playerR) ** 2;
+          if (hitSeg || Math.hypot(px - boss.x, py - boss.y) <= 48 + playerR) {
+            m.berserkHitDone = true;
+            damagePlayer(2, 'MECH CLAW FINISHER', 0.35);
+            spawnExplosion(pNow.rClaw.x, pNow.rClaw.y, '#ff1c30', 26);
+            triggerCameraShake(0.24, 5.8);
+          }
+        }
+      }
+      if (m.berserkTimer <= 0) {
+        m.berserkState = 'COMBO_RECOVER';
+        m.berserkTimer = 0.28;
+      }
+    } else if (m.berserkState === 'COMBO_RECOVER') {
+      targetThruster = 0.4;
+      targetBodyTwist = 0;
+      armRate = 10.0;
+      if (m.berserkTimer <= 0) {
+        m.berserkState = 'STALK';
+        m.berserkTimer = 0.36;
+      }
+    } else if (m.berserkState === 'BLITZ_WARN') {
+      targetThruster = 1.15;
+      m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, m.dashDir < 0 ? Math.PI : 0, 18.0, dt);
+      const crouchX = Math.max(95, Math.min(CONFIG.CANVAS_WIDTH - 95, (m.dashOriginX ?? boss.x) - m.dashDir * 46));
+      boss.x = dampValue(boss.x, crouchX, 11.0, dt);
+      boss.y = dampValue(boss.y, m.dashY, 16.0, dt);
+      m.dashTelegraphY = m.dashY;
+      m.glint = { part: 'CLAW', progress: Math.max(0, Math.min(1, 1 - m.berserkTimer / 0.64)) };
+      targetBodyTwist = 0;
+      targetLSh = -2.05; targetLEl = -1.25; targetLWr = -1.10;
+      targetRSh = -1.05; targetREl = -1.80; targetRWr = -2.00;
+      armRate = 16.0;
+      if (m.berserkTimer <= 0) {
+        boss.y = m.dashY;
+        m.glint = null;
+        m.berserkState = 'BLITZ_RUN';
+        m.dashElapsed = 0;
+        m.afterimageTimer = 0;
+        m.warpFlashTimer = 0.14;
+        m.warpRings.push({ x: boss.x, y: boss.y, age: 0, dur: 0.38, maxRx: 78, maxRy: 145 });
+        addTier16MechSlashMark(m, 'SONIC_BOOST', boss.x, boss.y, m.dashDir < 0 ? Math.PI : 0, 1, 86, 0.24);
+        spawnExplosion(boss.x - m.dashDir * 28, boss.y, '#ff2038', 12);
+        triggerCameraShake(0.16, 4.0);
+      }
+    } else if (m.berserkState === 'BLITZ_EDGE_WARN') {
+      targetThruster = 1.05;
+      m.faceAngle = m.dashDir < 0 ? Math.PI : 0;
+      m.dashElapsed = 0;
+      m.dashTelegraphY = m.dashY;
+      if (m.berserkTimer <= 0) {
+        boss.x = m.dashDir > 0 ? -95 : CONFIG.CANVAS_WIDTH + 95;
+        boss.y = m.dashY;
+        m.berserkState = 'BLITZ_RUN';
+        m.dashElapsed = 0;
+        m.afterimageTimer = 0;
+        m.warpRings.push({ x: Math.max(24, Math.min(CONFIG.CANVAS_WIDTH - 24, boss.x)), y: boss.y, age: 0, dur: 0.38, maxRx: 78, maxRy: 145 });
+        addTier16MechSlashMark(m, 'SONIC_BOOST', Math.max(24, Math.min(CONFIG.CANVAS_WIDTH - 24, boss.x)), boss.y, m.dashDir < 0 ? Math.PI : 0, 1, 86, 0.24);
+      }
+    } else if (m.berserkState === 'BLITZ_RUN') {
+      targetThruster = 1.20;
+      m.dashElapsed = (m.dashElapsed || 0) + dt;
+      const ramp = Math.min(1, 0.38 + (m.dashElapsed / 0.07) * 0.62);
+      m.faceAngle = m.dashDir < 0 ? Math.PI : 0;
+      boss.x += m.dashDir * 1220 * ramp * dt;
+      boss.y = m.dashY;
+      targetBodyTwist = 0;
+      targetLSh = -2.45; targetLEl = -2.92; targetLWr = -3.04;
+      targetRSh = -0.68; targetREl = -0.22; targetRWr = -0.10;
+      armRate = 22.0;
+      if (m.afterimageTimer <= 0 && boss.x >= -40 && boss.x <= CONFIG.CANVAS_WIDTH + 40) {
+        m.afterimageTimer = 0.025;
+        pushTier16MechAfterimage(boss, computeTier16MechPose(boss), 0.22);
+      }
+      let hitInBlitz = false;
+      if (!m.dashHitPlayer && state.player && state.player.hp > 0) {
+        if (Math.abs(py - boss.y) <= 30 + playerR && Math.abs(px - boss.x) <= 42 + playerR) {
+          m.dashHitPlayer = true;
+          damagePlayer(1, 'MECH BERSERK BLITZ', 0.9);
+          spawnExplosion(px, py, '#ff1c30', 20);
+          triggerCameraShake(0.22, 5.2);
+          m.berserkDashVx = m.dashDir * 720;
+          m.berserkDashVy = 0;
+          m.berserkState = 'BLITZ_REENTER';
+          m.berserkTimer = 0.45;
+          hitInBlitz = true;
+        }
+      }
+      const exited = m.dashDir < 0 ? boss.x < -105 : boss.x > CONFIG.CANVAS_WIDTH + 105;
+      if (!hitInBlitz && exited) {
+        m.dashPassIdx += 1;
+        if (m.dashPassIdx < m.dashTotalPasses) {
+          m.dashDir = -m.dashDir;
+          boss.x = m.dashDir > 0 ? -95 : CONFIG.CANVAS_WIDTH + 95;
+          m.dashY = Math.round(Math.max(104, Math.min(CONFIG.CANVAS_HEIGHT - 104, py)));
+          boss.y = m.dashY;
+          m.dashHitPlayer = false;
+          m.berserkState = 'BLITZ_EDGE_WARN';
+          m.berserkTimer = 0.62;
+        } else {
+          boss.x = m.dashDir > 0 ? CONFIG.CANVAS_WIDTH + 85 : -85;
+          boss.y = Math.round(Math.max(120, Math.min(CONFIG.CANVAS_HEIGHT - 120, py)));
+          m.berserkDashVx = 0;
+          m.berserkDashVy = 0;
+          m.berserkState = 'BLITZ_REENTER';
+          m.berserkTimer = 0.55;
+        }
+      }
+    } else if (m.berserkState === 'BLITZ_REENTER') {
+      targetThruster = 0.72;
+      if (Math.abs(m.berserkDashVx || 0) > 25) {
+        boss.x += m.berserkDashVx * dt;
+        m.berserkDashVx *= Math.exp(-8.5 * dt);
+        if (Math.random() < 0.5) {
+          state.particles.push({
+            x: boss.x + Math.sign(m.berserkDashVx) * 28,
+            y: boss.y + (Math.random() - 0.5) * 18,
+            vx: m.berserkDashVx * 0.25,
+            vy: (Math.random() - 0.5) * 60,
+            size: 2.5,
+            color: '#ff283c',
+            age: 0,
+            life: 0.18
+          });
+        }
+      } else {
+        const tgtX = Math.max(180, Math.min(CONFIG.CANVAS_WIDTH - 160, boss.x < CONFIG.CANVAS_WIDTH * 0.5 ? 240 : CONFIG.CANVAS_WIDTH - 220));
+        boss.x = dampValue(boss.x, tgtX, 8.5, dt);
+        if (Math.abs(boss.x - tgtX) < 35) {
+          m.berserkState = 'STALK';
+          m.berserkTimer = 0.30;
+        }
+      }
+      m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, angToPlayer, 11.0, dt);
+      if (m.berserkTimer <= 0) {
+        m.berserkState = 'STALK';
+        m.berserkTimer = 0.30;
+      }
+    } else if (m.berserkState === 'CLAW_WINDUP') {
+      targetThruster = 0.85;
+      m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, angToPlayer, 11.5, dt);
+      if (distP > 185) {
+        boss.x += (dxP / distP) * 520 * dt;
+        boss.y += (dyP / distP) * 520 * dt;
+      } else if (distP < 140) {
+        boss.x -= (dxP / distP) * 110 * dt;
+        boss.y -= (dyP / distP) * 110 * dt;
+      } else {
+        const settleX = px - Math.cos(angToPlayer) * 160;
+        const settleY = py - Math.sin(angToPlayer) * 160;
+        boss.x = dampValue(boss.x, settleX, 7.0, dt);
+        boss.y = dampValue(boss.y, settleY, 7.0, dt);
+      }
+      targetBodyTwist = 0.58;
+      targetRSh = -0.85; targetREl = -2.18; targetRWr = -2.52;
+      targetLSh = -0.45; targetLEl = 0.22; targetLWr = 0.18;
+      armRate = 17.0;
+      m.glint = { part: 'CLAW', progress: Math.max(0, Math.min(1, 1 - m.berserkTimer / 0.34)) };
+      if (m.berserkTimer <= 0) {
+        m.glint = null;
+        m.berserkState = 'CLAW_SLASH';
+        m.berserkSubStep = 0;
+        m.berserkTimer = 0.26;
+        m.strikeElapsed = 0;
+        m.strikeDuration = 0.26;
+        m.strikeImpactDone = false;
+        m.berserkHitDone = false;
+      }
+    } else if (m.berserkState === 'CLAW_SLASH') {
+      targetThruster = 1.05;
+      lockRightArm = true;
+      const sub = m.berserkSubStep || 0;
+      m.strikeElapsed = (m.strikeElapsed || 0) + dt;
+      const u = Math.min(1, m.strikeElapsed / Math.max(0.05, m.strikeDuration || (sub === 2 ? 0.30 : 0.26)));
+      m.faceAngle = dampAngle(m.faceAngle ?? Math.PI, angToPlayer, 7.5, dt);
+      const baseStepSpd = distP > 145 ? (sub === 2 ? 460 : 380) : (sub === 2 ? 180 : 120);
+      const vBrake = Math.max(0.08, (1 - u) ** 1.55);
+      boss.x += Math.cos(m.faceAngle) * baseStepSpd * vBrake * dt;
+      boss.y += Math.sin(m.faceAngle) * baseStepSpd * vBrake * dt;
+
+      if (sub === 0) {
+        const shT = easeOutCubic(Math.min(1, u / 0.52));
+        const elT = easeOutCubic(Math.min(1, Math.max(0, (u - 0.05) / 0.50)));
+        const wrT = easeOutCubic(Math.min(1, Math.max(0, (u - 0.09) / 0.48)));
+        m.rSh = -0.85 + (-3.78 - (-0.85)) * shT;
+        m.rEl = -2.18 + (-4.05 - (-2.18)) * elT;
+        m.rWr = -2.52 + (-4.28 - (-2.52)) * wrT;
+        targetBodyTwist = 0.58 + (-0.62 - 0.58) * shT;
+        targetLSh = -1.65; targetLEl = -1.15; targetLWr = -0.95;
+      } else if (sub === 1) {
+        const shT = easeOutCubic(Math.min(1, u / 0.55));
+        const elT = easeOutCubic(Math.min(1, Math.max(0, (u - 0.05) / 0.52)));
+        const wrT = easeOutCubic(Math.min(1, Math.max(0, (u - 0.09) / 0.50)));
+        m.rSh = -3.78 + (-0.95 - (-3.78)) * shT;
+        m.rEl = -4.05 + (-1.55 - (-4.05)) * elT;
+        m.rWr = -4.28 + (-1.75 - (-4.28)) * wrT;
+        targetBodyTwist = -0.62 + (0.58 - (-0.62)) * shT;
+        targetLSh = -0.45; targetLEl = 0.15; targetLWr = 0.10;
+      } else {
+        if (u < 0.16) {
+          m.rSh = dampValue(m.rSh, -0.78, 28.0, dt);
+          m.rEl = dampValue(m.rEl, -2.05, 28.0, dt);
+          m.rWr = dampValue(m.rWr, -2.40, 28.0, dt);
+          targetBodyTwist = 0.64;
+          targetLSh = -0.45; targetLEl = 0.15; targetLWr = 0.10;
+        } else {
+          const w = (u - 0.16) / 0.84;
+          applyHeavyClawRend(w);
+        }
+      }
+      armRate = 20.0;
+
+      const pNow = computeTier16MechPose(boss);
+      if (pNow && u < 0.72 && (sub !== 2 || u >= 0.16)) {
+        pushMechTrailPoint(m.clawTrail, pNow.rClaw.x, pNow.rClaw.y, pNow.rElbow.x, pNow.rElbow.y, 0.16, 10);
+      }
+      if (!m.strikeImpactDone && u >= (sub === 2 ? 0.18 : 0.06)) {
+        m.strikeImpactDone = true;
+        addTier16MechSlashMark(
+          m,
+          'CLAW',
+          boss.x,
+          boss.y,
+          m.faceAngle,
+          sub === 1 ? 1 : -1,
+          sub === 2 ? 148 : 132,
+          sub === 2 ? 0.34 : 0.28,
+          { followBoss: true, ox: 0, oy: 0, arcSpan: sub === 2 ? 2.25 : 1.95, isFinisher: sub === 2 }
+        );
+        m.shockwaves.push({
+          x: boss.x + Math.cos(m.faceAngle) * 52,
+          y: boss.y + Math.sin(m.faceAngle) * 52,
+          age: 0,
+          duration: 0.28,
+          maxR: sub === 2 ? 120 : 90
+        });
+        triggerCameraShake(0.14, 3.6);
+      }
+      if (m.afterimageTimer <= 0) {
+        m.afterimageTimer = 0.04;
+        pushTier16MechAfterimage(boss, pNow, 0.22);
+      }
+      if (!m.berserkHitDone && pNow && state.player) {
+        const hitSeg = distSqPointToSegment(px, py, pNow.rElbow.x, pNow.rElbow.y, pNow.rClaw.x, pNow.rClaw.y) <= (38 + playerR) ** 2;
+        const hitBody = Math.hypot(px - boss.x, py - boss.y) <= 44 + playerR;
+        if (hitSeg || hitBody) {
+          m.berserkHitDone = true;
+          damagePlayer(1, 'MECH CLAW', 0.25);
+          spawnExplosion(pNow.rClaw.x, pNow.rClaw.y, '#ff1c30', 18);
+          triggerCameraShake(0.18, 4.2);
+        }
+      }
+      if (m.berserkTimer <= 0) {
+        if (sub < 2) {
+          m.berserkSubStep = sub + 1;
+          m.strikeElapsed = 0;
+          m.strikeDuration = (sub + 1 === 2) ? 0.30 : 0.26;
+          m.berserkTimer = m.strikeDuration;
+          m.strikeImpactDone = false;
+          m.berserkHitDone = false;
+        } else {
+          m.berserkState = 'CLAW_RECOVER';
+          m.berserkTimer = 0.22;
+        }
+      }
+    } else if (m.berserkState === 'CLAW_RECOVER') {
+      targetThruster = 0.45;
+      targetBodyTwist = -0.10;
+      armRate = 10.5;
+      if (m.berserkTimer <= 0) {
+        m.berserkState = 'STALK';
+        m.berserkTimer = 0.34;
+      }
+    }
+
+    if (!['BLITZ_RUN', 'BLITZ_EDGE_WARN', 'BLITZ_REENTER'].includes(m.berserkState)) {
+      boss.x = Math.max(105, Math.min(CONFIG.CANVAS_WIDTH - 95, boss.x));
+      boss.y = Math.max(88, Math.min(CONFIG.CANVAS_HEIGHT - 88, boss.y));
+    }
+
+    for (const sm of m.slashMarks) {
+      if (sm.followBoss) {
+        sm.x = boss.x + (sm.ox || 0);
+        sm.y = boss.y + (sm.oy || 0);
+      }
+    }
+
+    const btRate = (m.berserkState === 'COMBO_SPIN' || lockLeftArm || lockRightArm) ? 18.0 : 10.5;
+    m.thrusterPower = dampValue(m.thrusterPower || 0.5, targetThruster, 9.0, dt);
+    m.bodyTwist = dampValue(m.bodyTwist || 0, targetBodyTwist, btRate, dt);
+    if (!lockLeftArm) {
+      m.lSh = dampAngle(m.lSh, targetLSh, armRate, dt);
+      m.lEl = dampAngle(m.lEl, targetLEl, armRate + 2.5, dt);
+      m.lWr = dampAngle(m.lWr, targetLWr, armRate + 3.5, dt);
+    }
+    if (!lockRightArm) {
+      m.rSh = dampAngle(m.rSh, targetRSh, armRate, dt);
+      m.rEl = dampAngle(m.rEl, targetREl, armRate + 2.5, dt);
+      m.rWr = dampAngle(m.rWr, targetRWr, armRate + 3.5, dt);
+    }
+    boss.rotation = (m.faceAngle ?? Math.PI) + (m.spinAngle || 0) + Math.PI / 2 + m.bodyTwist;
+  }
+
+  function drawTier16MechPoseSprites(x, y, poseData, flash) {
+    const sc = poseData.sc;
+    const drawLeftArm = () => {
+      drawPivotedSprite('bosses/Tier_16/Mech_LeftArm_Upper.png', poseData.ls.x, poseData.ls.y, [21, 14], TIER16_MECH_UPPER_L_PIVOT, sc, poseData.lShW, flash);
+      drawPivotedSprite('bosses/Tier_16/Mech_LeftArm_Forearm.png', poseData.lElbow.x, poseData.lElbow.y, [19, 11], TIER16_MECH_FORE_L_PIVOT, sc, poseData.lElW, flash);
+      drawPivotedSprite('bosses/Tier_16/Mech_LeftArm_Fist.png', poseData.lWrist.x, poseData.lWrist.y, [7, 11], TIER16_MECH_FIST_L_PIVOT, sc, poseData.lWrW, flash);
+    };
+    const drawRightArm = () => {
+      drawPivotedSprite('bosses/Tier_16/Mech_RightArm_Upper.png', poseData.rs.x, poseData.rs.y, [20, 14], TIER16_MECH_UPPER_R_PIVOT, sc, poseData.rShW, flash);
+      if (poseData.cannonAttached !== false) {
+        const rec = poseData.recoilPx || 0;
+        const rDrawX = poseData.rElbow.x - Math.cos(poseData.rElW) * rec * sc;
+        const rDrawY = poseData.rElbow.y - Math.sin(poseData.rElW) * rec * sc;
+        drawPivotedSprite('bosses/Tier_16/Mech_RightArm_Cannon.png', rDrawX, rDrawY, [29, 18], TIER16_MECH_CANNON_R_PIVOT, sc, poseData.rElW, flash);
+      } else {
+        drawPivotedSprite('bosses/Tier_16/Mech_RightArm_Forearm.png', poseData.rElbow.x, poseData.rElbow.y, [17, 8], TIER16_MECH_FORE_R_PIVOT, sc, poseData.rElW, flash);
+        drawPivotedSprite('bosses/Tier_16/Mech_RightArm_Claw.png', poseData.rWrist.x, poseData.rWrist.y, [9, 7], TIER16_MECH_CLAW_R_PIVOT, sc, poseData.rWrW, flash);
+      }
+    };
+    if ((poseData.bodyTwist || 0) >= 0) {
+      drawRightArm();
+      drawRotatedSprite('bosses/Tier_16/Mech_Torso.png', x, y, [32, 28], sc, poseData.torsoRot, flash);
+      drawLeftArm();
+    } else {
+      drawLeftArm();
+      drawRotatedSprite('bosses/Tier_16/Mech_Torso.png', x, y, [32, 28], sc, poseData.torsoRot, flash);
+      drawRightArm();
+    }
+  }
+
+  function renderTier16Mech(boss) {
+    const m = boss?.t16Mech;
+    const pose = computeTier16MechPose(boss);
+    if (!m || !pose) return;
+    const flash = boss.hitFlash > 0;
+    const sc = pose.sc;
+    const pulse = 0.5 + 0.5 * Math.sin((boss.age || 0) * 18);
+
+    // 0a. Honest Twin-Rail Blitz Sightline (exact 36px lethal lane) + Racing Chevrons + Entry Edge Beacon
+    if (m.dashTelegraphY !== null && m.dashTelegraphY !== undefined) {
+      const ly = Math.round(m.dashTelegraphY);
+      const railGap = 36;
+      const dirSign = m.dashDir > 0 ? 1 : -1;
+      const scroll = ((boss.age || 0) * 680 * dirSign) % 96;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(255, 24, 48, ${(0.07 + pulse * 0.05).toFixed(2)})`;
+      ctx.fillRect(0, ly - railGap, CONFIG.CANVAS_WIDTH, railGap * 2);
+      ctx.strokeStyle = `rgba(255, 36, 58, ${(0.65 + pulse * 0.30).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, ly - railGap); ctx.lineTo(CONFIG.CANVAS_WIDTH, ly - railGap);
+      ctx.moveTo(0, ly + railGap); ctx.lineTo(CONFIG.CANVAS_WIDTH, ly + railGap);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 210, 218, ${(0.45 + pulse * 0.35).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      for (let cx = -96 + ((scroll % 96 + 96) % 96); cx < CONFIG.CANVAS_WIDTH + 96; cx += 96) {
+        ctx.beginPath();
+        ctx.moveTo(Math.round(cx - dirSign * 10), ly - 9);
+        ctx.lineTo(Math.round(cx + dirSign * 8), ly);
+        ctx.lineTo(Math.round(cx - dirSign * 10), ly + 9);
+        ctx.stroke();
+      }
+      if (m.berserkState === 'BLITZ_EDGE_WARN' || m.p1State === 'DASH_EDGE_WARN') {
+        const edgeX = dirSign > 0 ? 22 : CONFIG.CANVAS_WIDTH - 22;
+        const pGrad = makeSafeRadialGradient(edgeX, ly, 4, edgeX, ly, 62, [
+          [0, 'rgba(255, 224, 232, 0.92)'],
+          [0.45, 'rgba(255, 28, 48, 0.68)'],
+          [1, 'rgba(255, 16, 32, 0)']
+        ]);
+        if (pGrad) {
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.arc(edgeX, ly, 62, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(255, 240, 244, 0.95)';
+        ctx.lineWidth = 3.2;
+        for (let k = 0; k < 3; k++) {
+          const ax = edgeX + dirSign * (8 + k * 14);
+          ctx.beginPath();
+          ctx.moveTo(ax - dirSign * 10, ly - 15);
+          ctx.lineTo(ax + dirSign * 9, ly);
+          ctx.lineTo(ax - dirSign * 10, ly + 15);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 0b. Full-Articulated Crimson Speed Afterimages (torso + both arms!)
+    if (m.afterimages && m.afterimages.length > 0) {
+      for (const ai of m.afterimages) {
+        const a = Math.max(0, 1 - ai.age / Math.max(0.01, ai.duration)) * 0.38;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.globalCompositeOperation = 'lighter';
+        if (ai.ls && ai.rs) {
+          drawTier16MechPoseSprites(ai.x, ai.y, ai, false);
+        } else {
+          drawRotatedSprite('bosses/Tier_16/Mech_Torso.png', ai.x, ai.y, [32, 28], sc, ai.rot, false);
+        }
+        ctx.restore();
+      }
+    }
+
+    const isOffscreenDash = m.p1State === 'DASH_EDGE_WARN' || m.berserkState === 'BLITZ_EDGE_WARN' ||
+      boss.x < -55 || boss.x > CONFIG.CANVAS_WIDTH + 55;
+    if (isOffscreenDash) {
+      if (m.detachedCannon) {
+        const dc = m.detachedCannon;
+        const alpha = Math.max(0, 1 - Math.max(0, dc.age - 1.1) / (dc.maxAge - 1.1));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        drawRotatedSprite('bosses/Tier_16/Mech_RightArm_CannonPod.png', dc.x, dc.y, [27, 18], sc, dc.rot, dc.age < 0.14);
+        ctx.restore();
+      }
+      return;
+    }
+
+    // 0c. Jetpack Thruster Plumes from Rear Red Exhaust Vent
+    const thPow = m.thrusterPower ?? 0.25;
+    if (thPow > 0.08 && pose.thruster && pose.thrusterDir) {
+      const th = pose.thruster;
+      const td = pose.thrusterDir;
+      const pxN = -td.y, pyN = td.x;
+      const flick = 0.85 + 0.3 * Math.sin((boss.age || 0) * 52);
+      const len = (10 + thPow * 30) * flick;
+      const halfW = 5 + thPow * 5.5;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const side of [-1, 1]) {
+        const ox = th.x + pxN * side * 9;
+        const oy = th.y + pyN * side * 9;
+        ctx.fillStyle = `rgba(255, 24, 44, ${(0.55 + thPow * 0.35).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(ox - pxN * halfW * 0.55, oy - pyN * halfW * 0.55);
+        ctx.lineTo(ox + td.x * len, oy + td.y * len);
+        ctx.lineTo(ox + pxN * halfW * 0.55, oy + pyN * halfW * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 224, 232, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(ox - pxN * halfW * 0.26, oy - pyN * halfW * 0.26);
+        ctx.lineTo(ox + td.x * len * 0.52, oy + td.y * len * 0.52);
+        ctx.lineTo(ox + pxN * halfW * 0.26, oy + pyN * halfW * 0.26);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    if (m.berserk) {
+      const grad = makeSafeRadialGradient(boss.x, boss.y, 12, boss.x, boss.y, 82, [
+        [0, `rgba(255, 28, 48, ${(0.28 + pulse * 0.14).toFixed(2)})`],
+        [1, 'rgba(220, 10, 24, 0)']
+      ]);
+      if (grad) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(boss.x, boss.y, 82, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Crimson Astro Warp Sonic Rings (entrance & blitz dashes)
+    if (m.warpRings && m.warpRings.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const wr of m.warpRings) {
+        const u = Math.min(1, wr.age / Math.max(0.01, wr.dur));
+        const a = 1 - u;
+        const rx = 14 + easeOutCubic(u) * (wr.maxRx || 78);
+        const ry = 28 + easeOutCubic(u) * (wr.maxRy || 145);
+        ctx.strokeStyle = `rgba(255, 24, 48, ${(a * 0.88).toFixed(2)})`;
+        ctx.lineWidth = Math.max(2, 6.5 * a);
+        ctx.beginPath();
+        ctx.ellipse(Math.round(wr.x), Math.round(wr.y), rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 224, 232, ${(a * 0.92).toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(wr.x), Math.round(wr.y), rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Draw articulated arms + torso with proper depth sorting
+    drawTier16MechPoseSprites(boss.x, boss.y, {
+      sc,
+      torsoRot: pose.torsoRot,
+      bodyTwist: m.bodyTwist || 0,
+      ls: pose.ls,
+      lElbow: pose.lElbow,
+      lWrist: pose.lWrist,
+      lShW: pose.lShW,
+      lElW: pose.lElW,
+      lWrW: pose.lWrW,
+      rs: pose.rs,
+      rElbow: pose.rElbow,
+      rWrist: pose.rWrist,
+      rShW: pose.rShW,
+      rElW: pose.rElW,
+      rWrW: pose.rWrW,
+      cannonAttached: m.cannonAttached !== false,
+      recoilPx: m.recoilPx || 0
+    }, flash);
+
+    if (m.berserk) {
+      const fAng = (m.faceAngle ?? Math.PI) + (m.bodyTwist || 0);
+      const vx = boss.x + Math.cos(fAng) * 14;
+      const vy = boss.y + Math.sin(fAng) * 14;
+      const vGrad = makeSafeRadialGradient(vx, vy, 1, vx, vy, 16, [
+        [0, `rgba(255, 224, 232, ${(0.72 + pulse * 0.25).toFixed(2)})`],
+        [0.45, `rgba(255, 28, 48, ${(0.62 + pulse * 0.24).toFixed(2)})`],
+        [1, 'rgba(255, 20, 40, 0)']
+      ]);
+      if (vGrad) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = vGrad;
+        ctx.beginPath();
+        ctx.arc(Math.round(vx), Math.round(vy), 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 3a. Live Aerodynamic Slipstream Speed Lines + Bow-Shock Warp Cone during Blitz/Dash Run
+    if (m.p1State === 'DASH_RUN' || m.berserkState === 'BLITZ_RUN') {
+      const ds = m.dashDir > 0 ? 1 : -1;
+      const trailLen = m.berserkState === 'BLITZ_RUN' ? 115 : 86;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(255, 36, 58, 0.75)';
+      ctx.lineWidth = 4.0;
+      ctx.beginPath();
+      ctx.arc(Math.round(boss.x - ds * 22), Math.round(boss.y), 68, ds > 0 ? -Math.PI * 0.42 : Math.PI * 0.58, ds > 0 ? Math.PI * 0.42 : Math.PI * 1.42);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 224, 232, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(Math.round(boss.x - ds * 28), Math.round(boss.y), 74, ds > 0 ? -Math.PI * 0.36 : Math.PI * 0.64, ds > 0 ? Math.PI * 0.36 : Math.PI * 1.36);
+      ctx.stroke();
+      for (const anchor of [pose.ls, pose.rs, pose.lElbow, pose.rElbow]) {
+        if (!anchor) continue;
+        ctx.strokeStyle = 'rgba(255, 28, 52, 0.55)';
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.moveTo(anchor.x, anchor.y);
+        ctx.lineTo(anchor.x - ds * trailLen, anchor.y);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 224, 232, 0.82)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(anchor.x, anchor.y);
+        ctx.lineTo(anchor.x - ds * (trailLen * 0.58), anchor.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 3b. Live Weapon-Tip Motion Ribbons bound to active claw & fist arcs
+    const drawWeaponRibbon = (pts) => {
+      if (!pts || pts.length < 2) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(255, 22, 46, 0.55)';
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const pt = pts[i];
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const pt = pts[i];
+        const t = i / Math.max(1, pts.length - 1);
+        const fade = Math.max(0, 1 - pt.age / Math.max(0.01, pt.maxAge));
+        const spineRatio = 0.55 + (1 - t * fade) * 0.42;
+        const ix = pt.ex + (pt.x - pt.ex) * spineRatio;
+        const iy = pt.ey + (pt.y - pt.ey) * spineRatio;
+        ctx.lineTo(ix, iy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 232, 238, 0.88)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const pt = pts[i];
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawWeaponRibbon(m.clawTrail);
+    drawWeaponRibbon(m.fistTrail);
+
+    // 3c. Diegetic 4-Point Crimson-White Weapon Glint Star (replaces debug pie-slice telegraph)
+    if (m.glint) {
+      const gp = m.glint.part === 'FIST' ? pose.lFist : (m.glint.part === 'CANNON' ? pose.cannonMuzzle : pose.rClaw);
+      if (gp) {
+        const pr = m.glint.progress || 0;
+        const armR = 14 + Math.sin(pr * Math.PI) * 18;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(255, 24, 48, ${(0.75 + pr * 0.25).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(gp.x, gp.y - armR); ctx.lineTo(gp.x + 3.5, gp.y);
+        ctx.lineTo(gp.x, gp.y + armR); ctx.lineTo(gp.x - 3.5, gp.y);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(gp.x - armR, gp.y); ctx.lineTo(gp.x, gp.y + 3.5);
+        ctx.lineTo(gp.x + armR, gp.y); ctx.lineTo(gp.x, gp.y - 3.5);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 232, 238, 0.95)';
+        ctx.beginPath();
+        ctx.arc(Math.round(gp.x), Math.round(gp.y), 4.5 + pr * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255, 48, 68, ${(0.85 - pr * 0.35).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(Math.round(gp.x), Math.round(gp.y), Math.max(4, 24 * (1 - pr)), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 4. Deployed Solid Crimson Energy Shield projected from vertical left forearm (never flashes white/dims!)
+    if (!m.berserk && m.shieldOpen && m.shieldExpand > 0.05) {
+      const sh = pose.shield;
+      const shPulse = 0.5 + 0.5 * Math.sin((boss.age || 0) * 14);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const tipTargets = [
+        { x: (sh.topX + sh.x) * 0.5, y: (sh.topY + sh.y) * 0.5 },
+        { x: sh.x, y: sh.y },
+        { x: (sh.botX + sh.x) * 0.5, y: (sh.botY + sh.y) * 0.5 }
+      ];
+      for (let i = 0; i < 3; i++) {
+        const tip = pose.lShieldEmitterTips[i];
+        const tgt = tipTargets[i];
+        ctx.strokeStyle = `rgba(255, 32, 52, ${(0.58 * m.shieldExpand).toFixed(2)})`;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(tip.x), Math.round(tip.y));
+        ctx.lineTo(Math.round(tgt.x), Math.round(tgt.y));
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 200, 208, ${(0.48 * m.shieldExpand).toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(tip.x), Math.round(tip.y));
+        ctx.lineTo(Math.round(tgt.x), Math.round(tgt.y));
+        ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(255, 36, 56, ${(0.34 + shPulse * 0.18).toFixed(2)})`;
+      ctx.lineWidth = 11 * m.shieldExpand;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(sh.topX), Math.round(sh.topY));
+      ctx.lineTo(Math.round(sh.botX), Math.round(sh.botY));
+      ctx.stroke();
+      ctx.restore();
+      drawRotatedSprite('bosses/Tier_16/Mech_Shield.png', sh.x, sh.y, [38, 4], sh.scale, sh.angle, false);
+
+      // Glowing Hexagonal Astro Energy Grid across solid shield
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(Math.round(sh.x), Math.round(sh.y));
+      ctx.rotate(sh.angle);
+      const hexSpan = 17.5 * sh.scale * 0.92;
+      ctx.strokeStyle = `rgba(255, 198, 210, ${(0.34 * m.shieldExpand).toFixed(2)})`;
+      ctx.lineWidth = 1.2;
+      for (let hx = -hexSpan; hx <= hexSpan; hx += 14) {
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const ha = (k / 6) * Math.PI * 2;
+          const pxh = hx + Math.cos(ha) * 6.2;
+          const pyh = Math.sin(ha) * 5.2;
+          if (k === 0) ctx.moveTo(pxh, pyh); else ctx.lineTo(pxh, pyh);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Localized shield block ripples & sparks ONLY (shield body stays completely solid)
+      if (m.shieldImpacts && m.shieldImpacts.length > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const imp of m.shieldImpacts) {
+          const u = Math.min(1, imp.age / Math.max(0.01, imp.duration));
+          const a = 1 - u;
+          const r = 6 + u * 22;
+          ctx.strokeStyle = `rgba(255, 224, 228, ${(a * 0.90).toFixed(2)})`;
+          ctx.lineWidth = 2.4 * a;
+          ctx.beginPath();
+          ctx.arc(Math.round(imp.x), Math.round(imp.y), r, Math.PI * 0.55, Math.PI * 1.45);
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 32, 52, ${(a * 0.85).toFixed(2)})`;
+          ctx.lineWidth = 3.2 * a;
+          ctx.beginPath();
+          ctx.arc(Math.round(imp.x), Math.round(imp.y), r * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 5. Right-Arm 3-Prong Cannon Pure-Red Plasma Charge VFX
+    if (m.cannonAttached !== false && m.cannonState === 'CHARGE') {
+      const p = Math.min(1, m.cannonChargeElapsed / Math.max(0.01, m.cannonChargeDuration));
+      const muz = pose.cannonMuzzle;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      if (pose.rProngTips && pose.rProngTips.length === 3) {
+        for (const tip of pose.rProngTips) {
+          ctx.strokeStyle = `rgba(255, 28, 48, ${(0.52 + p * 0.42).toFixed(2)})`;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(Math.round(tip.x), Math.round(tip.y));
+          ctx.lineTo(Math.round(muz.x), Math.round(muz.y));
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 214, 220, ${(0.45 + p * 0.45).toFixed(2)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(Math.round(tip.x), Math.round(tip.y));
+          ctx.lineTo(Math.round(muz.x), Math.round(muz.y));
+          ctx.stroke();
+        }
+      }
+      const orbR = 9 + p * 17;
+      const gCharge = makeSafeRadialGradient(Math.round(muz.x), Math.round(muz.y), 2, Math.round(muz.x), Math.round(muz.y), orbR, [
+        [0, `rgba(255, 232, 236, ${(0.65 + p * 0.35).toFixed(2)})`],
+        [0.45, `rgba(255, 32, 48, ${(0.55 + p * 0.40).toFixed(2)})`],
+        [1, 'rgba(180, 0, 20, 0)']
+      ]);
+      if (gCharge) {
+        ctx.fillStyle = gCharge;
+        ctx.beginPath();
+        ctx.arc(Math.round(muz.x), Math.round(muz.y), orbR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const ringR = Math.max(6, 26 - p * 16);
+      ctx.strokeStyle = `rgba(255, 46, 64, ${(0.45 + p * 0.45).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(Math.round(muz.x), Math.round(muz.y), ringR, (boss.age || 0) * 14, (boss.age || 0) * 14 + Math.PI * 1.4);
+      ctx.stroke();
+
+      // Jagged crimson EMP static filaments between 3 prongs & muzzle
+      if (pose.rProngTips && pose.rProngTips.length === 3) {
+        for (let pi = 0; pi < 3; pi++) {
+          const tip = pose.rProngTips[pi];
+          ctx.strokeStyle = `rgba(255, 224, 232, ${(0.55 + p * 0.40).toFixed(2)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(tip.x, tip.y);
+          const mx = (tip.x + muz.x) * 0.5 + Math.sin((boss.age || 0) * 58 + pi * 2.1) * 4.5;
+          const my = (tip.y + muz.y) * 0.5 + Math.cos((boss.age || 0) * 58 + pi * 2.1) * 4.5;
+          ctx.lineTo(mx, my);
+          ctx.lineTo(muz.x, muz.y);
+          ctx.stroke();
+        }
+      }
+      if (p > 0.55) {
+        const gSpan = 16 + p * 22;
+        ctx.fillStyle = 'rgba(255, 240, 244, 0.90)';
+        ctx.beginPath();
+        ctx.ellipse(Math.round(muz.x), Math.round(muz.y), gSpan, 2.0, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(Math.round(muz.x), Math.round(muz.y), 2.0, gSpan, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 5b. Dual Tapered Cyclone Blade Smears during 3-Spin Combo
+    if (m.berserk && m.berserkState === 'COMBO_SPIN') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const armOffset of [0, Math.PI]) {
+        const baseA = (m.spinAngle || 0) + armOffset;
+        ctx.fillStyle = 'rgba(255, 24, 44, 0.42)';
+        ctx.beginPath();
+        for (let s = 0; s <= 14; s++) {
+          const t = s / 14;
+          const a = baseA - t * 2.1;
+          const x = boss.x + Math.cos(a) * 106;
+          const y = boss.y + Math.sin(a) * 106;
+          if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let s = 14; s >= 0; s--) {
+          const t = s / 14;
+          const a = baseA - t * 2.1;
+          const rIn = 106 - Math.sin(t * Math.PI) * 26;
+          ctx.lineTo(boss.x + Math.cos(a) * rIn, boss.y + Math.sin(a) * rIn);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 224, 232, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(Math.round(boss.x), Math.round(boss.y), 106, baseA - 1.5, baseA);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 6. Detached Cannon Pod tumbling debris (<=30% transition)
+    if (m.detachedCannon) {
+      const dc = m.detachedCannon;
+      const alpha = Math.max(0, 1 - Math.max(0, dc.age - 1.1) / (dc.maxAge - 1.1));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      drawRotatedSprite('bosses/Tier_16/Mech_RightArm_CannonPod.png', dc.x, dc.y, [27, 18], sc, dc.rot, dc.age < 0.14);
+      ctx.restore();
+    }
+
+    // 7. Launch Sonic Boost, Punch Impact Cones & Progressive Tapered 3-Claw Razor Arcs
+    if (m.slashMarks && m.slashMarks.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const sm of m.slashMarks) {
+        const u = Math.min(1, sm.age / Math.max(0.01, sm.duration));
+        const alpha = 1 - u;
+        if (sm.kind === 'SONIC_BOOST') {
+          ctx.save();
+          ctx.translate(sm.x, sm.y);
+          ctx.rotate(sm.angle);
+          ctx.strokeStyle = `rgba(255, 28, 48, ${(alpha * 0.90).toFixed(2)})`;
+          ctx.lineWidth = Math.max(1.5, 5.5 * alpha);
+          ctx.beginPath();
+          ctx.ellipse(-18 - u * 24, 0, 10 + u * 16, 36 + u * sm.radius * 0.45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 224, 232, ${(alpha * 0.85).toFixed(2)})`;
+          ctx.lineWidth = 2.0;
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(14 + u * 24, side * 12);
+            ctx.lineTo(-18 - u * 12, side * (36 + u * 26));
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (sm.kind === 'PUNCH') {
+          const push = u * 28;
+          const ix = sm.x + Math.cos(sm.angle) * push;
+          const iy = sm.y + Math.sin(sm.angle) * push;
+          ctx.save();
+          ctx.translate(ix, iy);
+          ctx.rotate(sm.angle);
+          ctx.strokeStyle = `rgba(255, 28, 48, ${(alpha * 0.92).toFixed(2)})`;
+          ctx.lineWidth = Math.max(2, 7.5 * (1 - u * 0.65));
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 12 + u * 24, 34 + u * sm.radius * 0.34, 0, -Math.PI * 0.65, Math.PI * 0.65);
+          ctx.stroke();
+          ctx.fillStyle = `rgba(255, 224, 232, ${(alpha * 0.78).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(28 + u * 22, 0);
+          ctx.lineTo(-8, -24 - u * 12);
+          ctx.lineTo(4, 0);
+          ctx.lineTo(-8, 24 + u * 12);
+          ctx.closePath();
+          ctx.fill();
+          if (u < 0.45) {
+            const starA = (1 - u / 0.45);
+            const sr = 14 + u * 26;
+            ctx.fillStyle = `rgba(255, 240, 244, ${(starA * 0.95).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.moveTo(0, -sr); ctx.lineTo(3.2, 0); ctx.lineTo(0, sr); ctx.lineTo(-3.2, 0); ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-sr, 0); ctx.lineTo(0, 3.2); ctx.lineTo(sr, 0); ctx.lineTo(0, -3.2); ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          const span = sm.arcSpan || 2.0;
+          const dir = sm.sweepDir >= 0 ? 1 : -1;
+          const startA = sm.angle - dir * (span * 0.5);
+          const endA = sm.angle + dir * (span * 0.5);
+          const headT = Math.min(1, u / 0.42);
+          const tailT = Math.max(0, (u - 0.24) / 0.76);
+          if (headT > tailT + 0.02) {
+            for (const band of [-1, 0, 1]) {
+              const rOuter = sm.radius + band * 11;
+              const maxW = (band === 0 ? 10 : 6.5) * (1 - u * 0.4);
+              const stagger = band * 0.04;
+              const t0 = Math.max(0, Math.min(1, tailT + stagger));
+              const t1 = Math.max(t0 + 0.02, Math.min(1, headT + stagger));
+              ctx.fillStyle = `rgba(255, 20, 42, ${(alpha * (band === 0 ? 0.92 : 0.76)).toFixed(2)})`;
+              ctx.beginPath();
+              for (let s = 0; s <= 12; s++) {
+                const lf = s / 12;
+                const t = t0 + (t1 - t0) * lf;
+                const a = startA + (endA - startA) * t;
+                const pxS = sm.x + Math.cos(a) * rOuter;
+                const pyS = sm.y + Math.sin(a) * rOuter;
+                if (s === 0) ctx.moveTo(pxS, pyS); else ctx.lineTo(pxS, pyS);
+              }
+              for (let s = 12; s >= 0; s--) {
+                const lf = s / 12;
+                const t = t0 + (t1 - t0) * lf;
+                const a = startA + (endA - startA) * t;
+                const rIn = rOuter - Math.sin(lf * Math.PI) * maxW;
+                ctx.lineTo(sm.x + Math.cos(a) * rIn, sm.y + Math.sin(a) * rIn);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = `rgba(255, 224, 232, ${(alpha * 0.88).toFixed(2)})`;
+              ctx.lineWidth = band === 0 ? 2.0 : 1.3;
+              ctx.beginPath();
+              for (let s = 0; s <= 12; s++) {
+                const lf = s / 12;
+                const t = t0 + (t1 - t0) * lf;
+                const a = startA + (endA - startA) * t;
+                const pxS = sm.x + Math.cos(a) * rOuter;
+                const pyS = sm.y + Math.sin(a) * rOuter;
+                if (s === 0) ctx.moveTo(pxS, pyS); else ctx.lineTo(pxS, pyS);
+              }
+              ctx.stroke();
+              if (band === 0 && u < 0.65) {
+                const tipA = startA + (endA - startA) * t1;
+                const gx = sm.x + Math.cos(tipA) * rOuter;
+                const gy = sm.y + Math.sin(tipA) * rOuter;
+                ctx.fillStyle = `rgba(255, 240, 244, ${(alpha * 0.95).toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(gx, gy, 4.2 * (1 - u * 0.6), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            if (sm.isFinisher && u < 0.65) {
+              const cxR = sm.x + Math.cos(sm.angle) * (sm.radius * 0.92);
+              const cyR = sm.y + Math.sin(sm.angle) * (sm.radius * 0.92);
+              const perpA = sm.angle + Math.PI * 0.5;
+              const finL = 34 * (1 - u);
+              ctx.strokeStyle = `rgba(255, 236, 240, ${(alpha * 0.95).toFixed(2)})`;
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(cxR - Math.cos(perpA) * finL, cyR - Math.sin(perpA) * finL);
+              ctx.lineTo(cxR + Math.cos(perpA) * finL, cyR + Math.sin(perpA) * finL);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // 8. Heavy Melee & EMP Launch Shockwave Rings + Crimson Warp Flash
+    if (m.shockwaves && m.shockwaves.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const sw of m.shockwaves) {
+        const u = Math.min(1, sw.age / Math.max(0.01, sw.duration));
+        const a = 1 - u;
+        const r = 10 + easeOutCubic(u) * (sw.maxR || 100);
+        ctx.strokeStyle = `rgba(255, 28, 48, ${(a * 0.88).toFixed(2)})`;
+        ctx.lineWidth = Math.max(2, (sw.emp ? 6.5 : 4.8) * a);
+        ctx.beginPath();
+        ctx.arc(Math.round(sw.x), Math.round(sw.y), r, 0, Math.PI * 2);
+        ctx.stroke();
+        if (sw.emp) {
+          ctx.strokeStyle = `rgba(255, 228, 236, ${(a * 0.82).toFixed(2)})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(Math.round(sw.x), Math.round(sw.y), r * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    if ((m.warpFlashTimer || 0) > 0) {
+      const wf = Math.min(1, m.warpFlashTimer / 0.22);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(255, 36, 56, ${(wf * 0.20).toFixed(2)})`;
+      ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+      ctx.restore();
+    }
+  }
+
+  function checkTier16MechShieldBlock(boss, x1, y1, x2, y2, radius = 4) {
+    const m = boss?.t16Mech;
+    if (!boss || boss.tier !== 16 || boss.t16Stage !== 'MECH' || m?.berserk || !m?.shieldOpen || m.shieldExpand <= 0.45) return false;
+    const pose = computeTier16MechPose(boss);
+    if (!pose) return false;
+    const sh = pose.shield;
+    const samples = [0.25, 0.5, 0.75, 1.0];
+    const hitR = 10 + radius;
+    for (const t of samples) {
+      const sx = x1 + (x2 - x1) * t;
+      const sy = y1 + (y2 - y1) * t;
+      if (distSqPointToSegment(sx, sy, sh.topX, sh.topY, sh.botX, sh.botY) <= hitR * hitR) {
+        return true;
+      }
+    }
+    if (distSqPointToSegment(sh.topX, sh.topY, x1, y1, x2, y2) <= hitR * hitR ||
+        distSqPointToSegment(sh.botX, sh.botY, x1, y1, x2, y2) <= hitR * hitR) {
+      return true;
+    }
+    return false;
+  }
+
+  function checkTier16MechBodyHit(boss, pb) {
+    if (!boss || boss.x < -45 || boss.x > CONFIG.CANVAS_WIDTH + 45) return false;
+    const bounds = getRotatedBounds(boss.x, boss.y, boss.spec, false, boss.scale);
+    if (checkCircleHitsBounds(pb.x, pb.y, pb.radius, bounds)) return true;
+    const pose = computeTier16MechPose(boss);
+    if (!pose) return false;
+    const armSegs = [
+      [pose.ls, pose.lElbow, 20],
+      [pose.lElbow, pose.lFist, 18],
+      [pose.rs, pose.rElbow, 20],
+      [pose.rElbow, pose.rClaw, 18]
+    ];
+    for (const [a, b, r] of armSegs) {
+      if (distSqPointToSegment(pb.x, pb.y, a.x, a.y, b.x, b.y) <= (r + pb.radius) ** 2) return true;
+    }
+    return false;
+  }
+
+  function transitionTier16TrioToCarrier(boss, immediate = false) {
+    if (!boss) return;
+    state.lasers = state.lasers.filter(l => !l.followT16MemberId);
+    state.enemyBullets = [];
+    state.phase = 'BOSS';
+    state.tierWaveElapsed = state.waveDuration;
+    boss.t16Trio = [];
+    boss.t16Stage = 'CARRIER';
+    boss.exemptFromRightThird = false;
+    boss.path = 'bosses/Tier_16/Boss.png';
+    boss.spec = SPRITE_SPECS['bosses/Tier_16/Boss.png'];
+    boss.scale = 2.75;
+    boss.rotation = -Math.PI / 2;
+    boss.maxHp = BOSS_HP_TABLE[16];
+    boss.hp = boss.maxHp;
+    boss.homeX = CONFIG.ENEMY_MIN_X + 250;
+    boss.homeY = Math.round(CONFIG.CANVAS_HEIGHT / 2);
+    boss.x = immediate ? boss.homeX : CONFIG.CANVAS_WIDTH + 240;
+    boss.y = boss.homeY;
+    boss.prevX = boss.x;
+    boss.prevY = boss.y;
+    boss.entering = !immediate;
+    boss.phaseX = 0;
+    boss.phaseY = 0;
+    boss.t16CarrierCycle = 0;
+    boss.t16PatternIdx = 0;
+    boss.t16EntranceAge = 0;
+    boss.t16SternThrust = immediate ? 0.35 : 1.25;
+    boss.t16RetroThrust = 0;
+    boss.t16BayFlashTimer = 0;
+    boss.t16WarpArriveAge = 99;
+    boss.t16WarpFlashTimer = 0;
+    boss.t16ReturnStartX = boss.homeX;
+    boss.t16ReturnStartY = boss.homeY;
+    boss.t16ReturnElapsed = 0;
+    boss.t16ReturnDur = 1.50;
+    boss.t16AdvanceElapsed = 0;
+    boss.t16AdvanceRumbleTimer = 0;
+    boss.t16BeamRumbleTimer = 0;
+    boss.t16AttackCooldown = 0.75;
+    boss.t16CarrierQueue = [];
+    boss.t16ActiveBeamIds = [];
+    boss.t16TurretAngles = [Math.PI, Math.PI, Math.PI];
+    boss.t16HeadAngle = Math.PI;
+    boss.t16HeadState = null;
+    boss.t16HeadRailgun = null;
+    boss.t16HeadRailgunShotsLeft = 0;
+    boss.t16HeadRailgunCooldown = 0;
+    boss.t16CarrierMode = 'COMBAT';
+    boss.t16CarrierModeTimer = 0;
+    boss.t16HatchOpen = 0;
+    boss.t16HatchTarget = 0;
+    boss.t16HatchHoldTimer = 0;
+    boss.t16MiniLaunchCooldown = 7.8;
+    boss.t16HatchLaunchQueue = [];
+    boss.t16AdvanceWaveKills = 0;
+    boss.t16AdvanceKillTarget = 5;
+    boss.t16SquadronSpawned = false;
+    boss.t16OffscreenElapsed = 0;
+    boss.t16WarpX = boss.homeX;
+    boss.t16WarpY = boss.homeY;
+    boss.t16WarpTelegraphDur = 1.20;
+    boss.t16WarpShockwave = null;
+    boss.t16WarpHitDone = false;
+    boss.t16AdvanceHitCooldown = 0;
+    state.escorts = state.escorts.filter(e => e.kind !== 'TIER16_CARRIER_DRONE');
+    if (!immediate) {
+      triggerCameraShake(0.28, 5);
+      state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
+      state.floatingTexts.push({
+        text: '저거너트 격파! 아스트로 대형 캐리어(670) 출격!',
+        x: CONFIG.CANVAS_WIDTH / 2,
+        y: 195,
+        color: '#ffaa44',
+        timer: 2.3
+      });
+    }
+    updateHudBadges();
+  }
+
+  function damageTier16TrioMember(boss, member, dmg) {
+    if (!boss || !member || member.hp <= 0) return false;
+    member.hp = Math.max(0, member.hp - dmg);
+    member.hitFlash = 0.08;
+    boss.hitFlash = 0.06;
+    if (member.hp <= 0) {
+      state.lasers = state.lasers.filter(l => l.followT16MemberId !== member.id);
+      state.score += 600;
+      spawnExplosion(member.x, member.y, '#ff9838', 24);
+      triggerCameraShake(0.16, 3.2);
+    }
+    boss.hp = boss.t16Trio.reduce((sum, m) => sum + Math.max(0, m.hp), 0);
+    if (boss.hp <= 0) {
+      transitionTier16TrioToDetainer(boss, false);
+    }
+    return true;
+  }
+
+  const TIER16_BOSS_TURRET_MOUNTS = [
+    { x: 14.0, y: 21.0 },
+    { x: 32.0, y: 22.0 },
+    { x: 51.0, y: 21.0 }
+  ];
+  const TIER16_BOSS_POD_SIZE = [11, 20];
+  const TIER16_BOSS_POD_PIVOT = { x: 5.5, y: 13.0 };
+  const TIER16_BOSS_POD_TIP_DIST = 11.5;
+  const TIER16_BOSS_HEAD_MOUNT = { x: 32.0, y: 39.0 };
+  const TIER16_BOSS_HEAD_SIZE = [27, 20];
+  const TIER16_BOSS_HEAD_PIVOT = { x: 13.0, y: 11.0 };
+  const TIER16_BOSS_HEAD_BARRELS = [{ x: -8.0, y: -9.0 }, { x: 8.0, y: -9.0 }];
+
+  function tier16BossLocalToWorld(boss, nx, ny) {
+    const spec = boss?.spec || SPRITE_SPECS['bosses/Tier_16/Boss.png'];
+    const rot = boss.rotation ?? -Math.PI / 2;
+    const sc = boss.scale || 2.75;
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    const lx = (nx - spec.size[0] / 2) * sc;
+    const ly = (ny - spec.size[1] / 2) * sc;
+    return {
+      x: boss.x + lx * cos - ly * sin,
+      y: boss.y + lx * sin + ly * cos
+    };
+  }
+
+  function getTier16BossTurretTip(boss, idx) {
+    const mount = TIER16_BOSS_TURRET_MOUNTS[idx] || TIER16_BOSS_TURRET_MOUNTS[0];
+    const pivot = tier16BossLocalToWorld(boss, mount.x, mount.y);
+    const ang = boss?.t16TurretAngles?.[idx] ?? Math.PI;
+    const sc = boss.scale || 2.75;
+    return {
+      x: pivot.x + Math.cos(ang) * TIER16_BOSS_POD_TIP_DIST * sc,
+      y: pivot.y + Math.sin(ang) * TIER16_BOSS_POD_TIP_DIST * sc,
+      pivotX: pivot.x,
+      pivotY: pivot.y,
+      angle: ang
+    };
+  }
+
+  function getTier16BossHeadMuzzles(boss) {
+    const pivot = tier16BossLocalToWorld(boss, TIER16_BOSS_HEAD_MOUNT.x, TIER16_BOSS_HEAD_MOUNT.y);
+    const ang = boss?.t16HeadAngle ?? Math.PI;
+    const rot = ang + Math.PI / 2;
+    const sc = boss.scale || 2.75;
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    const muzzles = TIER16_BOSS_HEAD_BARRELS.map((b) => ({
+      x: pivot.x + (b.x * cos - b.y * sin) * sc,
+      y: pivot.y + (b.x * sin + b.y * cos) * sc
+    }));
+    return { pivotX: pivot.x, pivotY: pivot.y, angle: ang, muzzles };
+  }
+
+  function spawnTier16CarrierSpotlightBeam(boss, muzzleIdx, baseOffset, sweepDir, s1, s2, s3, sweepSpeed = 0.24, maxAngle = 0.68) {
+    const tip = getTier16BossTurretTip(boss, muzzleIdx);
+    const startAngle = Math.PI + baseOffset;
+    const beam = spawnLaserBeam({
+      kind: 'TIER16_SPOTLIGHT',
+      color: 'Orange',
+      scale: 2.85,
+      widthMultiplier: 1.78,
+      stage1Time: s1,
+      stage2Time: s2,
+      stage3Time: s3,
+      ox: tip.x,
+      oy: tip.y,
+      angle: boss.t16TurretAngles?.[muzzleIdx] ?? startAngle,
+      followBossMuzzleIndex: muzzleIdx,
+      damage: 2,
+      shakeOnStage3: muzzleIdx === 1,
+      updateFn: (b, stepDt) => {
+        if (b._t16Offset === undefined) {
+          b._t16Offset = Math.atan2(Math.sin(b.angle - Math.PI), Math.cos(b.angle - Math.PI));
+        }
+        if (b._t16Dir === undefined) b._t16Dir = sweepDir || 1;
+        if (b.stage === 3 && !b._t16Ignited) {
+          b._t16Ignited = true;
+          triggerCameraShake(0.22, 4.8);
+        }
+        // Early charge: slew independent turret crisply onto steep diagonal startOffset before firing
+        if (b.elapsed < s1 * 0.55) {
+          b.angle = rotateTowardAngle(b.angle, startAngle, 2.6 * stepDt);
+          b._t16Offset = Math.atan2(Math.sin(b.angle - Math.PI), Math.cos(b.angle - Math.PI));
+          return;
+        }
+        b._t16Offset += b._t16Dir * sweepSpeed * stepDt;
+        const limit = maxAngle ?? 0.68;
+        if (b._t16Offset > limit) { b._t16Offset = limit; b._t16Dir = -1; }
+        else if (b._t16Offset < -limit) { b._t16Offset = -limit; b._t16Dir = 1; }
+        b.angle = Math.PI + b._t16Offset;
+      }
+    });
+    boss.t16ActiveBeamIds.push(beam.id);
+    return beam;
+  }
+
+  function spawnTier16CarrierUpperBeam(boss, muzzleIdx, baseOffset, s1, s2, s3) {
+    const head = getTier16BossHeadMuzzles(boss);
+    const m = head.muzzles[muzzleIdx === 4 ? 1 : 0] || head.muzzles[0];
+    const beam = spawnLaserBeam({
+      kind: 'TIER16_UPPER_LASER',
+      color: 'Orange',
+      scale: 0.92,
+      widthMultiplier: 0.72,
+      smallLaser: true,
+      stage1Time: s1,
+      stage2Time: s2,
+      stage3Time: s3,
+      ox: m.x,
+      oy: m.y,
+      angle: boss.t16HeadAngle ?? (Math.PI + baseOffset),
+      followBossMuzzleIndex: muzzleIdx,
+      damage: 1,
+      updateFn: (b) => {
+        if (state.boss === boss) b.angle = boss.t16HeadAngle ?? Math.PI;
+      }
+    });
+    boss.t16ActiveBeamIds.push(beam.id);
+    return beam;
+  }
+
+  function fireTier16CarrierHeadRailgun(boss, chargeDur = 0.62, lockDur = 0.44, fireDur = 0.34) {
+    if (!boss || boss.tier !== 16 || boss.t16Stage !== 'CARRIER') return null;
+    const head = getTier16BossHeadMuzzles(boss);
+    const p = state.player;
+    const midX = (head.muzzles[0].x + head.muzzles[1].x) * 0.5;
+    const midY = (head.muzzles[0].y + head.muzzles[1].y) * 0.5;
+    const rawAng = p ? Math.atan2(p.y - midY, p.x - midX) : Math.PI;
+    const rel = Math.max(-0.82, Math.min(0.82, Math.atan2(Math.sin(rawAng - Math.PI), Math.cos(rawAng - Math.PI))));
+    const angle = Math.PI + rel;
+    boss.t16HeadRailgun = {
+      phase: 'CHARGE',
+      timer: 0,
+      chargeDuration: chargeDur,
+      lockDuration: lockDur,
+      fireDuration: fireDur,
+      angle,
+      length: Math.max(1450, computeRayDistanceToScreenEdge(midX, midY, angle) + 80),
+      headDist: 0,
+      hitPlayer: false,
+      age: 0
+    };
+    return boss.t16HeadRailgun;
+  }
+
+  function startTier16CarrierHeadSweep(boss, dir = 1, s1 = 0.62, s2 = 0.44, s3 = 0.34, shots = 2) {
+    boss.t16HeadState = null;
+    boss.t16HeadRailgunShotsLeft = Math.max(0, shots - 1);
+    boss.t16HeadRailgunCooldown = 0.42;
+    return fireTier16CarrierHeadRailgun(boss, s1, Math.max(0.36, s2), Math.min(0.42, Math.max(0.28, s3)));
+  }
+
+  function renderTier16CarrierHeadRailgun(boss) {
+    const rg = boss?.t16HeadRailgun;
+    if (!rg) return;
+    const head = getTier16BossHeadMuzzles(boss);
+    const m0 = head.muzzles[0];
+    const m1 = head.muzzles[1];
+    const midX = (m0.x + m1.x) * 0.5;
+    const midY = (m0.y + m1.y) * 0.5;
+    const cos = Math.cos(rg.angle);
+    const sin = Math.sin(rg.angle);
+    const len = rg.length || 1450;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    if (rg.phase === 'CHARGE') {
+      const prog = Math.min(1, rg.timer / Math.max(0.01, rg.chargeDuration));
+      ctx.strokeStyle = `rgba(255, 168, 48, ${(0.28 + prog * 0.48).toFixed(2)})`;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([8, 8]);
+      for (const muz of [m0, m1]) {
+        ctx.beginPath();
+        ctx.moveTo(muz.x, muz.y);
+        ctx.lineTo(muz.x + cos * len, muz.y + sin * len);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for (const [idx, muz] of [m0, m1].entries()) {
+        renderTier16ChargeRing(muz.x, muz.y, (boss.age || 0) * 18 + idx * 1.5, 0.9 + prog * 0.7, 0.85);
+      }
+    } else if (rg.phase === 'LOCK_DANGER') {
+      const prog = Math.min(1, rg.timer / Math.max(0.01, rg.lockDuration));
+      const blink = Math.floor(rg.age * 24) % 2 === 0;
+      const halfW = 22;
+      ctx.save();
+      ctx.translate(Math.round(midX), Math.round(midY));
+      ctx.rotate(rg.angle);
+      ctx.fillStyle = blink ? 'rgba(255, 132, 24, 0.24)' : 'rgba(255, 198, 72, 0.16)';
+      ctx.fillRect(0, -halfW, len, halfW * 2);
+      const railOff = halfW * (1 - prog * 0.72);
+      ctx.strokeStyle = blink ? '#ffffff' : '#ff9830';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -railOff); ctx.lineTo(len, -railOff);
+      ctx.moveTo(0, railOff); ctx.lineTo(len, railOff);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd27a';
+      ctx.lineWidth = 2.0;
+      const step = 64;
+      const chevOff = (rg.age * 540) % step;
+      for (let x = chevOff; x < Math.min(len, 1180); x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x - 10, -10);
+        ctx.lineTo(x + 6, 0);
+        ctx.lineTo(x - 10, 10);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const bx = midX + cos * 250;
+      const by = midY + sin * 250;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = blink ? '#ff6d18' : '#ffb838';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx, by - 18);
+      ctx.lineTo(bx + 15, by + 8);
+      ctx.lineTo(bx - 15, by + 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('!', bx, by + 3);
+      ctx.fillText('! RAILGUN !', bx, by - 23);
+
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [idx, muz] of [m0, m1].entries()) {
+        renderTier16ChargeRing(muz.x, muz.y, (boss.age || 0) * 22 + idx, 1.55, 0.95);
+      }
+    } else if (rg.phase === 'FIRE') {
+      const fade = Math.max(0.15, 1 - Math.min(1, rg.timer / Math.max(0.01, rg.fireDuration)));
+      const bLen = rg.headDist || len;
+      for (const muz of [m0, m1]) {
+        const ex = muz.x + cos * bLen;
+        const ey = muz.y + sin * bLen;
+        ctx.strokeStyle = `rgba(255, 138, 24, ${(fade * 0.55).toFixed(2)})`;
+        ctx.lineWidth = Math.max(6, 18 * fade);
+        ctx.beginPath();
+        ctx.moveTo(muz.x, muz.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 188, 64, ${(fade * 0.85).toFixed(2)})`;
+        ctx.lineWidth = Math.max(3.5, 9 * fade);
+        ctx.beginPath();
+        ctx.moveTo(muz.x, muz.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 252, 232, ${(fade * 0.96).toFixed(2)})`;
+        ctx.lineWidth = Math.max(1.8, 4.2 * fade);
+        ctx.beginPath();
+        ctx.moveTo(muz.x, muz.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(muz.x, muz.y);
+        ctx.rotate(rg.angle);
+        ctx.strokeStyle = `rgba(255, 240, 195, ${(fade * 0.82).toFixed(2)})`;
+        ctx.lineWidth = 1.8;
+        const ringOff = (rg.age * 1650) % 95;
+        for (let rx = ringOff; rx < bLen; rx += 95) {
+          ctx.beginPath();
+          ctx.ellipse(Math.round(rx), 0, 5, 12 * fade + 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+        drawCarrierStrobeStar(muz.x, muz.y, 26 * fade + 10, fade, '255, 200, 90');
+      }
+    }
+    ctx.restore();
+  }
+
+  function startTier16CarrierSpotlightPattern(boss) {
+    boss.t16CarrierCycle++;
+    const patIdx = boss.t16PatternIdx || 0;
+    boss.t16PatternIdx = patIdx + 1;
+    const dir = patIdx % 2 === 0 ? 1 : -1;
+    const mode = patIdx % 3;
+    boss.t16CarrierQueue = [];
+    if (mode === 0) {
+      // Wide X-Scissor Crush: flanking spotlight beams crank to steep diagonals and scissor across the arena
+      spawnTier16CarrierSpotlightBeam(boss, 0, -0.56 * dir, dir, 1.10, 0.42, 4.2, 0.26, 0.72);
+      spawnTier16CarrierSpotlightBeam(boss, 1, 0.24 * dir, -dir, 1.10, 0.42, 4.2, 0.21, 0.64);
+      spawnTier16CarrierSpotlightBeam(boss, 2, 0.56 * dir, -dir, 1.10, 0.42, 4.2, 0.26, 0.72);
+      boss.t16CarrierQueue.push(
+        { delay: 0.45, isHeadSweep: true, sweepDir: dir, s1: 0.60, s2: 0.24, s3: 3.7 }
+      );
+    } else if (mode === 1) {
+      // Staggered Diagonal Fan Barrage: upper head locks wide sweep while 3 flanks fire heavy diagonal cannons
+      boss.t16CarrierQueue.push(
+        { delay: 0.0, isHeadSweep: true, sweepDir: -dir, s1: 0.60, s2: 0.24, s3: 3.4 }
+      );
+      const order = dir > 0 ? [0, 1, 2] : [2, 1, 0];
+      const baseOffs = [-0.62, 0.34, 0.62];
+      const speeds = [0.28, 0.24, 0.28];
+      order.forEach((mIdx, k) => {
+        boss.t16CarrierQueue.push({
+          delay: 0.85 + k * 0.50,
+          muzzleIdx: mIdx,
+          baseOffset: baseOffs[mIdx] * dir,
+          sweepDir: (k % 2 === 0 ? dir : -dir),
+          s1: 1.0,
+          s2: 0.36,
+          s3: 3.6,
+          sweepSpeed: speeds[mIdx],
+          maxAngle: 0.74
+        });
+      });
+    } else {
+      // Player-Tracking Diagonal Pincer: center tracks player vector, flanks clamp wide diagonally inward
+      let aimOff = 0;
+      if (state.player) {
+        const rawAng = Math.atan2(state.player.y - boss.y, state.player.x - boss.x);
+        aimOff = Math.max(-0.36, Math.min(0.36, Math.atan2(Math.sin(rawAng - Math.PI), Math.cos(rawAng - Math.PI))));
+      }
+      spawnTier16CarrierSpotlightBeam(boss, 0, Math.max(-0.70, aimOff - 0.46), 1, 1.05, 0.38, 4.0, 0.27, 0.74);
+      spawnTier16CarrierSpotlightBeam(boss, 1, aimOff, -dir, 1.05, 0.38, 4.0, 0.22, 0.66);
+      spawnTier16CarrierSpotlightBeam(boss, 2, Math.min(0.70, aimOff + 0.46), -1, 1.05, 0.38, 4.0, 0.27, 0.74);
+      boss.t16CarrierQueue.push(
+        { delay: 0.35, isHeadSweep: true, sweepDir: -dir, s1: 0.55, s2: 0.22, s3: 3.6 }
+      );
+    }
+  }
+
+  function getTier16CarrierBayWorldPos(boss, baySide) {
+    return tier16BossLocalToWorld(boss, baySide < 0 ? 10.0 : 55.0, 23.0);
+  }
+
+  function spawnTier16CarrierDrone(boss, baySide, launchIdx = 0, options = {}) {
+    if (!boss) return null;
+    const droneRole = options.role || 'FLYBY';
+    if (droneRole === 'FLYBY' &&
+        state.escorts.filter(e => e.kind === 'TIER16_CARRIER_DRONE' && (e.droneRole || 'FLYBY') === 'FLYBY').length >= 8) {
+      return null;
+    }
+    const bay = getTier16CarrierBayWorldPos(boss, baySide);
+    const hp = CONFIG.TIER16_CARRIER_DRONE_HP || 150;
+    const drone = {
+      id: `t16-drone-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'TIER16_CARRIER_DRONE',
+      droneRole,
+      idx: launchIdx,
+      path: 'enemies/Tier_16/Carrier_Drone.png',
+      spec: SPRITE_SPECS['enemies/Tier_16/Carrier_Drone.png'],
+      scale: 0.65,
+      baseScale: 1.65,
+      x: bay.x,
+      y: bay.y,
+      prevX: bay.x,
+      prevY: bay.y,
+      vx: -620,
+      vy: (baySide < 0 ? 1 : -1) * 75,
+      hp,
+      maxHp: hp,
+      invulnerable: false,
+      entering: false,
+      exitedOffscreen: false,
+      age: 0,
+      hitFlash: 0,
+      shieldFlash: 0,
+      recoilX: 0,
+      launchTimer: 0.20,
+      launchDur: 0.20,
+      baySide,
+      rotation: -Math.PI / 2,
+      aimAngle: Math.PI,
+      fireCooldown: 0.22,
+      burstLeft: 0,
+      burstTimer: 0,
+      burstPair: 0,
+      homeX: 540,
+      homeY: bay.y
+    };
+    state.escorts.push(drone);
+    if (droneRole === 'FLYBY') {
+      boss.t16BayFlashTimer = 0.24;
+    }
+    spawnExplosion(bay.x, bay.y, '#ff9c38', 7);
+    return drone;
+  }
+
+  function spawnTier16CarrierSquadron(boss, count = 5) {
+    if (!boss) return [];
+    const laneYs = [130, 245, 360, 475, 590];
+    const hp = CONFIG.TIER16_CARRIER_DRONE_HP || 150;
+    const spawned = [];
+    for (let i = 0; i < count; i++) {
+      const laneY = laneYs[i % laneYs.length];
+      const homeX = CONFIG.ENEMY_MIN_X + 85 + (i % 2) * 95;
+      const startX = CONFIG.CANVAS_WIDTH + 60 + i * 38;
+      const drone = {
+        id: `t16-squad-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+        kind: 'TIER16_CARRIER_DRONE',
+        droneRole: 'SQUADRON',
+        idx: i,
+        path: 'enemies/Tier_16/Carrier_Drone.png',
+        spec: SPRITE_SPECS['enemies/Tier_16/Carrier_Drone.png'],
+        scale: 1.65,
+        baseScale: 1.65,
+        x: startX,
+        y: laneY,
+        prevX: startX,
+        prevY: laneY,
+        vx: -520,
+        vy: 0,
+        hp,
+        maxHp: hp,
+        invulnerable: false,
+        entering: true,
+        exitedOffscreen: false,
+        age: 0,
+        hitFlash: 0,
+        shieldFlash: 0,
+        recoilX: 0,
+        launchTimer: 0,
+        launchDur: 0,
+        baySide: i % 2 === 0 ? -1 : 1,
+        rotation: -Math.PI / 2,
+        aimAngle: Math.PI,
+        fireCooldown: 0.75 + i * 0.22,
+        burstLeft: 0,
+        burstTimer: 0,
+        burstPair: 0,
+        homeX,
+        homeY: laneY,
+        retargetTimer: 0.45 + Math.random() * 0.45
+      };
+      state.escorts.push(drone);
+      spawned.push(drone);
+    }
+    return spawned;
+  }
+
+  function fireTier16CarrierDroneTwinShot(esc) {
+    const muz = esc.spec?.muzzles || [];
+    const pairIdxs = esc.burstPair === 0 ? [0, 3] : [1, 2];
+    const rot = esc.rotation ?? -Math.PI / 2;
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    const halfW = (esc.spec?.size?.[0] || 31) * 0.5;
+    const halfH = (esc.spec?.size?.[1] || 32) * 0.5;
+    for (const mIdx of pairIdxs) {
+      const mp = muz[mIdx];
+      if (!mp) continue;
+      const lx = (mp.x - halfW) * esc.scale;
+      const ly = (mp.y - halfH) * esc.scale;
+      const mx = esc.x + lx * cos - ly * sin;
+      const my = esc.y + lx * sin + ly * cos;
+      spawnTier16CannonBolt(mx, my, Math.PI, 540, 1.05, 1, 4.0, { kind: '376' });
+    }
+    esc.burstPair ^= 1;
+  }
+
+  function updateTier16CarrierDrone(esc, dt) {
+    esc.prevX = esc.x;
+    esc.prevY = esc.y;
+    esc.age += dt;
+    if (esc.hitFlash > 0) esc.hitFlash = Math.max(0, esc.hitFlash - dt);
+
+    esc.aimAngle = Math.PI;
+    esc.rotation = -Math.PI / 2;
+    const role = esc.droneRole || 'FLYBY';
+
+    if (role === 'FLYBY') {
+      if (esc.launchTimer > 0) {
+        esc.launchTimer = Math.max(0, esc.launchTimer - dt);
+        const u = 1 - esc.launchTimer / Math.max(0.01, esc.launchDur || 0.20);
+        esc.scale = 0.65 + ((esc.baseScale || 1.65) - 0.65) * easeOutCubic(u);
+        esc.vy = dampValue(esc.vy || 0, 0, 4.5, dt);
+        esc.x += esc.vx * dt;
+        esc.y = Math.max(64, Math.min(CONFIG.CANVAS_HEIGHT - 64, esc.y + esc.vy * dt));
+        if (Math.random() < 0.6) {
+          state.particles.push({
+            x: esc.x + 12,
+            y: esc.y + (Math.random() - 0.5) * 10,
+            vx: 85 + Math.random() * 45,
+            vy: (Math.random() - 0.5) * 35,
+            size: 2.4,
+            color: '#ff9c38',
+            age: 0,
+            life: 0.22
+          });
+        }
+        return;
+      }
+
+      esc.scale = esc.baseScale || 1.65;
+      esc.vx = -620;
+      esc.vy = dampValue(esc.vy || 0, 0, 8.0, dt);
+      esc.x += esc.vx * dt;
+      esc.y = Math.max(64, Math.min(CONFIG.CANVAS_HEIGHT - 64, esc.y + esc.vy * dt));
+      if (esc.x < -75) {
+        esc.exitedOffscreen = true;
+      }
+      return;
+    }
+
+    // SQUADRON role: enters swiftly from right edge, then weaves briskly through right-third waypoints firing 0.20s twin straight bursts
+    esc.scale = esc.baseScale || 1.65;
+    if (esc.entering) {
+      esc.x -= 520 * dt;
+      if (esc.x <= esc.homeX) {
+        esc.x = esc.homeX;
+        esc.entering = false;
+        esc.vx = 0;
+        esc.vy = 0;
+        esc.retargetTimer = 0.25 + Math.random() * 0.35;
+      }
+      return;
+    }
+
+    esc.retargetTimer = (esc.retargetTimer ?? 0) - dt;
+    if (esc.retargetTimer <= 0 || Math.hypot(esc.homeX - esc.x, esc.homeY - esc.y) < 36) {
+      const minX = CONFIG.ENEMY_MIN_X + 35;
+      const maxX = CONFIG.CANVAS_WIDTH - 58;
+      esc.homeX = minX + Math.random() * Math.max(40, maxX - minX);
+      esc.homeY = 72 + Math.random() * (CONFIG.CANVAS_HEIGHT - 144);
+      esc.retargetTimer = 0.55 + Math.random() * 0.45;
+    }
+
+    const dxT = esc.homeX - esc.x;
+    const dyT = esc.homeY - esc.y;
+    const distT = Math.hypot(dxT, dyT) || 1;
+    let desVx = (dxT / distT) * Math.min(480, distT * 5.2);
+    let desVy = (dyT / distT) * Math.min(480, distT * 5.2);
+
+    const minSep = 96;
+    for (const peer of state.escorts) {
+      if (!peer || peer === esc || peer.kind !== 'TIER16_CARRIER_DRONE' || peer.hp <= 0) continue;
+      const sx = esc.x - peer.x;
+      const sy = esc.y - peer.y;
+      const sDist = Math.hypot(sx, sy);
+      if (sDist < minSep) {
+        const nx = sDist > 1 ? sx / sDist : 0;
+        const ny = sDist > 1 ? sy / sDist : (esc.id < peer.id ? -1 : 1);
+        const push = ((minSep - sDist) / minSep) * 340;
+        desVx += nx * push;
+        desVy += ny * push;
+      }
+    }
+
+    esc.vx = dampValue(esc.vx || 0, desVx, 8.5, dt);
+    esc.vy = dampValue(esc.vy || 0, desVy, 8.5, dt);
+    esc.x = Math.max(CONFIG.ENEMY_MIN_X + 20, Math.min(CONFIG.CANVAS_WIDTH - 48, esc.x + esc.vx * dt));
+    esc.y = Math.max(72, Math.min(CONFIG.CANVAS_HEIGHT - 72, esc.y + esc.vy * dt));
+    enforceRightThirdBound(esc);
+    esc.rotation = -Math.PI / 2 + Math.max(-0.22, Math.min(0.22, (esc.vy || 0) * 0.00045));
+
+    if (esc.burstLeft <= 0) {
+      esc.fireCooldown -= dt;
+      if (esc.fireCooldown <= 0) {
+        esc.burstLeft = 3;
+        esc.burstTimer = 0;
+      }
+    }
+    if (esc.burstLeft > 0) {
+      esc.burstTimer -= dt;
+      if (esc.burstTimer <= 0) {
+        fireTier16CarrierDroneTwinShot(esc);
+        esc.burstLeft -= 1;
+        if (esc.burstLeft > 0) esc.burstTimer = 0.20;
+        else esc.fireCooldown = 1.15 + Math.random() * 0.35;
+      }
+    }
+  }
+
+  function onTier16CarrierDroneDestroyed(esc) {
+    state.score += 200;
+    spawnExplosion(esc.x, esc.y, '#ff9838', 16);
+    if (state.boss?.tier === 16 && state.boss.t16Stage === 'CARRIER') {
+      state.boss.t16AdvanceWaveKills = (state.boss.t16AdvanceWaveKills || 0) + 1;
+    }
+  }
+
+  function queueTier16CarrierHatchLaunch(boss, count = 2, spacing = 0.28, initialDelay = 0.36) {
+    if (!boss || boss.t16Stage !== 'CARRIER') return;
+    boss.t16HatchTarget = 1;
+    boss.t16HatchHoldTimer = Math.max(boss.t16HatchHoldTimer || 0, initialDelay + count * spacing + 0.35);
+    if (!boss.t16HatchLaunchQueue) boss.t16HatchLaunchQueue = [];
+    for (let i = 0; i < count; i++) {
+      boss.t16HatchLaunchQueue.push({
+        delay: initialDelay + i * spacing,
+        baySide: i % 2 === 0 ? -1 : 1,
+        launchIdx: i
+      });
+    }
+  }
+
+  function startTier16CarrierAssault(boss) {
+    if (!boss || boss.tier !== 16 || boss.t16Stage !== 'CARRIER') return false;
+    const beamSet = new Set(boss.t16ActiveBeamIds || []);
+    if (beamSet.size > 0) {
+      state.lasers = state.lasers.filter(l => !beamSet.has(l.id));
+    }
+    boss.t16ActiveBeamIds = [];
+    boss.t16CarrierQueue = [];
+    boss.t16HeadState = null;
+    boss.t16HeadRailgun = null;
+    boss.t16HeadRailgunShotsLeft = 0;
+    boss.t16CarrierMode = 'HATCH_LAUNCH';
+    boss.t16CarrierModeTimer = 0.78;
+    boss.t16AdvanceWaveKills = 0;
+    boss.t16AdvanceKillTarget = 5;
+    boss.t16SquadronSpawned = false;
+    boss.t16OffscreenElapsed = 0;
+    boss.t16AdvanceElapsed = 0;
+    boss.t16AdvanceRumbleTimer = 0;
+    boss.t16WarpShockwave = null;
+    boss.t16WarpHitDone = false;
+    queueTier16CarrierHatchLaunch(boss, 6, 0.48, 0.35);
+
+    boss.t16CarrierQueue.push(
+      { delay: 0.12, muzzleIdx: 0, baseOffset: -0.58, sweepDir: 1, s1: 0.80, s2: 0.28, s3: 9.5, sweepSpeed: 0.22, maxAngle: 0.70 },
+      { delay: 0.12, muzzleIdx: 1, baseOffset: 0.28, sweepDir: -1, s1: 0.80, s2: 0.28, s3: 9.5, sweepSpeed: 0.18, maxAngle: 0.58 },
+      { delay: 0.12, muzzleIdx: 2, baseOffset: 0.58, sweepDir: -1, s1: 0.80, s2: 0.28, s3: 9.5, sweepSpeed: 0.22, maxAngle: 0.70 },
+      { delay: 0.90, isHeadSweep: true, sweepDir: 1, s1: 0.58, s2: 0.42, s3: 0.34, shots: 3 }
+    );
+    state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
+    state.floatingTexts.push({
+      text: '격납고 해치 개방! 요격기 사출 · 레이저 전진 개시!',
+      x: CONFIG.CANVAS_WIDTH / 2,
+      y: 195,
+      color: '#ffaa44',
+      timer: 2.3
+    });
+    return true;
+  }
+
+  function updateTier16Boss(boss, dt) {
+    if (boss.t16Stage === 'TRIO') {
+      const trio = boss.t16Trio || [];
+      let anyEntering = false;
+      const minX = TIER16_ROAM_MIN_X();
+      const maxX = TIER16_ROAM_MAX_X();
+      for (const m of trio) {
+        if (m.hp <= 0) continue;
+        m.prevX = m.x;
+        m.prevY = m.y;
+        m.age += dt;
+        if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+        if (m.entering) {
+          m.x -= 280 * dt;
+          if (m.x <= m.homeX) {
+            m.x = m.homeX;
+            m.entering = false;
+            pickTier16TrioWaypoint(m, trio);
+          } else {
+            anyEntering = true;
+          }
+        } else if (!isTier16UnitDashing(m)) {
+          m.moveRetargetTimer = (m.moveRetargetTimer ?? 0) - dt;
+          const distToTarget = Math.hypot((m.moveTargetX ?? m.homeX) - m.x, (m.moveTargetY ?? m.homeY) - m.y);
+          if (m.moveRetargetTimer <= 0 || distToTarget < 28) {
+            pickTier16TrioWaypoint(m, trio);
+          }
+
+          const u = m.t16;
+          let speedMult = 1.0;
+          if (u?.variant === '509' && u.mode === 'CANNON_OPEN_HOLD' && u.timer < 0.35) {
+            speedMult = 0.55;
+          } else if (u?.activeBeamIds?.length > 0) {
+            speedMult = 0.62;
+          }
+          const maxSpd = (m.moveSpeed || 220) * speedMult;
+          const dx = (m.moveTargetX ?? m.homeX) - m.x;
+          const dy = (m.moveTargetY ?? m.homeY) - m.y;
+          const len = Math.hypot(dx, dy) || 1;
+          let desiredVx = (dx / len) * Math.min(maxSpd, len * 3.0);
+          let desiredVy = (dy / len) * Math.min(maxSpd, len * 3.0);
+
+          const evade = computeTier16LowGradeEvasion(m, trio, dt);
+          if (evade.active) {
+            desiredVx = desiredVx * 0.4 + evade.vx;
+            desiredVy = evade.vy;
+            m.moveTargetY = evade.targetY;
+          }
+
+          // Pairwise separation push so roaming Vanguard bosses never overlap wingtips
+          const minSep = 175;
+          for (const peer of trio) {
+            if (!peer || peer === m || peer.hp <= 0 || isTier16UnitDashing(peer)) continue;
+            const sx = m.x - peer.x;
+            const sy = m.y - peer.y;
+            const sDist = Math.hypot(sx, sy);
+            if (sDist < minSep) {
+              const nx = sDist > 1 ? sx / sDist : 0;
+              const ny = sDist > 1 ? sy / sDist : (m.id < peer.id ? -1 : 1);
+              const push = ((minSep - sDist) / minSep) * 340;
+              desiredVx += nx * push;
+              desiredVy += ny * push * (evade.active ? 0.25 : 1.0);
+            }
+          }
+
+          const spring = Math.min(1, dt * (evade.active ? evade.spring : 4.5));
+          m.vx = (m.vx || 0) + (desiredVx - (m.vx || 0)) * spring;
+          m.vy = (m.vy || 0) + (desiredVy - (m.vy || 0)) * spring;
+          m.x = Math.max(minX, Math.min(maxX, m.x + m.vx * dt));
+          m.y = Math.max(TIER16_ROAM_MIN_Y, Math.min(TIER16_ROAM_MAX_Y, m.y + m.vy * dt));
+        }
+        if (!isTier16UnitDashing(m)) {
+          enforceRightThirdBound(m);
+        }
+        updateTier16Unit(m, dt);
+      }
+      boss.entering = anyEntering;
+      boss.hp = trio.reduce((sum, m) => sum + Math.max(0, m.hp), 0);
+      if (boss.hp <= 0) {
+        transitionTier16TrioToDetainer(boss, false);
+      }
+      return;
+    }
+
+    if (boss.t16Stage === 'DETAINER') {
+      updateTier16Detainer(boss, dt);
+      return;
+    }
+
+    if (boss.t16Stage === 'MECH') {
+      updateTier16Mech(boss, dt);
+      return;
+    }
+
+    // Main Boss (670)
+    if (boss.entering) {
+      boss.t16EntranceAge = (boss.t16EntranceAge || 0) + dt;
+      const rem = Math.max(0, boss.x - boss.homeX);
+      const spd = Math.max(46, Math.min(370, rem * 1.55));
+      boss.x -= spd * dt;
+      const targetStern = rem > 175 ? 1.25 : 0.32;
+      const targetRetro = rem <= 175 ? Math.min(1.08, (175 - rem) / 105) : 0;
+      boss.t16SternThrust = dampValue(boss.t16SternThrust ?? 1.2, targetStern, 7.0, dt);
+      boss.t16RetroThrust = dampValue(boss.t16RetroThrust ?? 0, targetRetro, 9.0, dt);
+      boss.t16AdvanceRumbleTimer = (boss.t16AdvanceRumbleTimer || 0) - dt;
+      if (boss.t16AdvanceRumbleTimer <= 0) {
+        triggerCameraShake(0.06, 1.5);
+        boss.t16AdvanceRumbleTimer = 0.16;
+      }
+      if (targetRetro > 0.25 && Math.random() < 0.72) {
+        const prowPt = tier16BossLocalToWorld(boss, Math.random() < 0.5 ? 20.5 : 44.5, 19.5);
+        state.particles.push({
+          x: prowPt.x - 10,
+          y: prowPt.y + (Math.random() - 0.5) * 6,
+          vx: -(220 + Math.random() * 140),
+          vy: (Math.random() - 0.5) * 48,
+          size: 2.3,
+          color: Math.random() < 0.55 ? '#9ff6ff' : '#ffaa44',
+          age: 0,
+          life: 0.20
+        });
+      }
+      if (rem > 140 && Math.random() < 0.65) {
+        const sternVent = Math.random() < 0.5 ? [32.5, 84.0] : (Math.random() < 0.5 ? [13.5, 70.0] : [51.5, 70.0]);
+        const sPt = tier16BossLocalToWorld(boss, sternVent[0], sternVent[1]);
+        state.particles.push({
+          x: sPt.x + 8,
+          y: sPt.y + (Math.random() - 0.5) * 8,
+          vx: 180 + Math.random() * 130,
+          vy: (Math.random() - 0.5) * 38,
+          size: 2.6,
+          color: Math.random() < 0.5 ? '#ffaa38' : '#fff0b8',
+          age: 0,
+          life: 0.24
+        });
+      }
+      if (boss.x <= boss.homeX + 1.5) {
+        boss.x = boss.homeX;
+        boss.entering = false;
+        boss.phaseX = 0;
+        boss.phaseY = 0;
+        boss.t16AdvanceRumbleTimer = 0;
+        boss.t16RetroThrust = 0;
+        boss.t16SternThrust = 0.38;
+      }
+      enforceRightThirdBound(boss);
+      return;
+    }
+
+    boss.rotation = -Math.PI / 2;
+    if (boss.t16AdvanceHitCooldown > 0) boss.t16AdvanceHitCooldown = Math.max(0, boss.t16AdvanceHitCooldown - dt);
+    if ((boss.t16BayFlashTimer || 0) > 0) boss.t16BayFlashTimer = Math.max(0, boss.t16BayFlashTimer - dt);
+    if ((boss.t16WarpFlashTimer || 0) > 0) boss.t16WarpFlashTimer = Math.max(0, boss.t16WarpFlashTimer - dt);
+
+    if (state.lasers.some(l => l.kind === 'TIER16_SPOTLIGHT' && l.stage === 3)) {
+      boss.t16BeamRumbleTimer = (boss.t16BeamRumbleTimer || 0) - dt;
+      if (boss.t16BeamRumbleTimer <= 0) {
+        triggerCameraShake(0.06, 1.25);
+        boss.t16BeamRumbleTimer = 0.18;
+      }
+    } else {
+      boss.t16BeamRumbleTimer = 0;
+    }
+
+    if (boss.t16WarpShockwave) {
+      boss.t16WarpShockwave.age += dt;
+      if (boss.t16WarpShockwave.age >= boss.t16WarpShockwave.duration) {
+        boss.t16WarpShockwave = null;
+      }
+    }
+
+    if (boss.t16HatchLaunchQueue && boss.t16HatchLaunchQueue.length > 0) {
+      for (let i = boss.t16HatchLaunchQueue.length - 1; i >= 0; i--) {
+        const item = boss.t16HatchLaunchQueue[i];
+        item.delay -= dt;
+        if (item.delay <= 0) {
+          spawnTier16CarrierDrone(boss, item.baySide, item.launchIdx);
+          boss.t16HatchLaunchQueue.splice(i, 1);
+        }
+      }
+    }
+
+    if (boss.t16HatchHoldTimer > 0) {
+      boss.t16HatchHoldTimer = Math.max(0, boss.t16HatchHoldTimer - dt);
+    } else if ((!boss.t16HatchLaunchQueue || boss.t16HatchLaunchQueue.length === 0) && boss.t16CarrierMode !== 'HATCH_LAUNCH') {
+      boss.t16HatchTarget = 0;
+    }
+    boss.t16HatchOpen = dampValue(boss.t16HatchOpen || 0, boss.t16HatchTarget || 0, 7.5, dt);
+
+    let desStern = 0.38;
+    let desRetro = 0;
+    const mode = boss.t16CarrierMode || 'COMBAT';
+    if (mode === 'COMBAT') {
+      boss.exemptFromRightThird = false;
+      boss.phaseX = (boss.phaseX || 0) + dt * 0.72;
+      boss.phaseY = (boss.phaseY || 0) + dt * 0.65;
+      boss.x = boss.homeX + Math.sin(boss.phaseX) * 28;
+      boss.y = boss.homeY + Math.sin(boss.phaseY) * 105;
+      enforceRightThirdBound(boss);
+
+      boss.t16MiniLaunchCooldown = (boss.t16MiniLaunchCooldown ?? 7.8) - dt;
+      if (boss.t16MiniLaunchCooldown <= 0) {
+        const liveFlyby = state.escorts.filter(e => e.kind === 'TIER16_CARRIER_DRONE' && (e.droneRole || 'FLYBY') === 'FLYBY').length;
+        if (liveFlyby < 4) {
+          queueTier16CarrierHatchLaunch(boss, 2, 0.30, 0.34);
+          boss.t16MiniLaunchCooldown = 7.8;
+        } else {
+          boss.t16MiniLaunchCooldown = 2.8;
+        }
+      }
+    } else if (mode === 'HATCH_LAUNCH') {
+      desStern = 1.05;
+      desRetro = 0;
+      boss.t16AdvanceElapsed = (boss.t16AdvanceElapsed || 0) + dt;
+      boss.exemptFromRightThird = false;
+      boss.t16HatchTarget = 1;
+      boss.x = dampValue(boss.x, boss.homeX, 5.5, dt);
+      boss.y = dampValue(boss.y, boss.homeY, 4.5, dt);
+      boss.t16CarrierModeTimer -= dt;
+      if (boss.t16CarrierModeTimer <= 0) {
+        boss.t16CarrierMode = 'ADVANCE';
+        boss.exemptFromRightThird = true;
+      }
+    } else if (mode === 'ADVANCE') {
+      desStern = 1.45;
+      desRetro = 0;
+      boss.t16AdvanceElapsed = (boss.t16AdvanceElapsed || 0) + dt;
+      boss.exemptFromRightThird = true;
+      boss.x -= 138 * dt;
+      boss.y = dampValue(boss.y, boss.homeY + Math.sin((boss.age || 0) * 0.8) * 42, 1.8, dt);
+
+      boss.t16AdvanceRumbleTimer = (boss.t16AdvanceRumbleTimer || 0) - dt;
+      if (boss.t16AdvanceRumbleTimer <= 0) {
+        triggerCameraShake(0.08, 2.0);
+        boss.t16AdvanceRumbleTimer = 0.20;
+      }
+      if (Math.random() < 0.82) {
+        const sternPick = Math.random();
+        const [vxLocal, vyLocal] = sternPick < 0.45 ? [32.5, 84.0] : (sternPick < 0.72 ? [13.5, 70.0] : [51.5, 70.0]);
+        const sPt = tier16BossLocalToWorld(boss, vxLocal, vyLocal);
+        state.particles.push({
+          x: sPt.x + 12,
+          y: sPt.y + (Math.random() - 0.5) * 10,
+          vx: 260 + Math.random() * 190,
+          vy: (Math.random() - 0.5) * 42,
+          size: 2.8,
+          color: Math.random() < 0.55 ? '#ffaa38' : '#fff4c8',
+          age: 0,
+          life: 0.26
+        });
+      }
+      if (Math.random() < 0.42) {
+        const prowPt = tier16BossLocalToWorld(boss, Math.random() < 0.5 ? 10.0 : 55.0, 22.0);
+        state.particles.push({
+          x: prowPt.x - 6,
+          y: prowPt.y + (Math.random() - 0.5) * 16,
+          vx: -(120 + Math.random() * 90),
+          vy: (Math.random() - 0.5) * 60,
+          size: 2.0,
+          color: '#fff2b2',
+          age: 0,
+          life: 0.16
+        });
+      }
+
+      if (state.player && state.player.hp > 0 && boss.t16AdvanceHitCooldown <= 0) {
+        const hullBounds = getRotatedBounds(boss.x, boss.y, boss.spec, false, boss.scale);
+        const pRad = state.player.hitboxRadius || CONFIG.PLAYER_BASE_HITBOX_RADIUS;
+        if (checkCircleHitsBounds(state.player.x, state.player.y, pRad, hullBounds)) {
+          boss.t16AdvanceHitCooldown = 0.8;
+          damagePlayer(2, 'CARRIER HULL ADVANCE', 0.4);
+          spawnExplosion(state.player.x, state.player.y, '#ff9838', 12);
+        }
+      }
+      if (boss.x < -190) {
+        const beamSet = new Set(boss.t16ActiveBeamIds || []);
+        if (beamSet.size > 0) {
+          state.lasers = state.lasers.filter(l => !beamSet.has(l.id));
+        }
+        boss.t16ActiveBeamIds = [];
+        boss.t16CarrierQueue = [];
+        boss.t16HeadState = null;
+        boss.t16HeadRailgun = null;
+        boss.t16HeadRailgunShotsLeft = 0;
+        boss.t16HatchLaunchQueue = [];
+        boss.t16HatchTarget = 0;
+        boss.t16HatchHoldTimer = 0;
+        boss.t16CarrierMode = 'OFFSCREEN_WAIT';
+        boss.t16OffscreenElapsed = 0;
+        boss.t16SquadronSpawned = true;
+        spawnTier16CarrierSquadron(boss, 5);
+        state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
+        state.floatingTexts.push({
+          text: '요격기 편대 출현! 모두 격파하라!',
+          x: CONFIG.CANVAS_WIDTH / 2,
+          y: 195,
+          color: '#ffaa44',
+          timer: 2.1
+        });
+      }
+    } else if (mode === 'OFFSCREEN_WAIT') {
+      desStern = 0.20;
+      desRetro = 0;
+      boss.exemptFromRightThird = true;
+      boss.x = -260;
+      boss.t16OffscreenElapsed = (boss.t16OffscreenElapsed || 0) + dt;
+      const aliveSquadron = state.escorts.filter(e => e.kind === 'TIER16_CARRIER_DRONE' && e.droneRole === 'SQUADRON' && e.hp > 0).length;
+      if (boss.t16SquadronSpawned && aliveSquadron === 0) {
+        boss.t16WarpX = Math.max(210, Math.min(CONFIG.CANVAS_WIDTH - 190, state.player ? state.player.x : 320));
+        boss.t16WarpY = Math.max(135, Math.min(CONFIG.CANVAS_HEIGHT - 135, state.player ? state.player.y : CONFIG.CANVAS_HEIGHT / 2));
+        boss.t16WarpTelegraphDur = 1.20;
+        boss.t16CarrierMode = 'WARP_TELEGRAPH';
+        boss.t16CarrierModeTimer = 1.20;
+        boss.t16WarpHitDone = false;
+        state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
+        state.floatingTexts.push({
+          text: '공간 왜곡 감지! 대형 캐리어 충격파 워프!',
+          x: CONFIG.CANVAS_WIDTH / 2,
+          y: 195,
+          color: '#7ef6ff',
+          timer: 1.9
+        });
+      }
+    } else if (mode === 'WARP_TELEGRAPH') {
+      desStern = 0.25;
+      desRetro = 0;
+      boss.exemptFromRightThird = true;
+      boss.x = -260;
+      boss.t16CarrierModeTimer -= dt;
+      const pTele = 1 - Math.max(0, boss.t16CarrierModeTimer) / Math.max(0.01, boss.t16WarpTelegraphDur || 1.20);
+      const spawnChance = 0.55 + pTele * 0.45;
+      if (Math.random() < spawnChance) {
+        const burstCount = pTele > 0.65 ? 2 : 1;
+        for (let b = 0; b < burstCount; b++) {
+          const ang = Math.random() * Math.PI * 2;
+          const distR = (75 + Math.random() * 145) * (1.05 - pTele * 0.35);
+          const sx = boss.t16WarpX + Math.cos(ang) * distR;
+          const sy = boss.t16WarpY + Math.sin(ang) * distR;
+          state.particles.push({
+            x: sx,
+            y: sy,
+            vx: (boss.t16WarpX - sx) * (3.2 + pTele * 2.4),
+            vy: (boss.t16WarpY - sy) * (3.2 + pTele * 2.4),
+            size: 2.5 + pTele * 0.9,
+            color: Math.random() < 0.55 ? '#9ff6ff' : (Math.random() < 0.5 ? '#ffffff' : '#ffb84d'),
+            age: 0,
+            life: 0.26
+          });
+        }
+      }
+      if (boss.t16CarrierModeTimer <= 0) {
+        boss.x = boss.t16WarpX;
+        boss.y = boss.t16WarpY;
+        boss.prevX = boss.x;
+        boss.prevY = boss.y;
+        boss.t16WarpArriveAge = 0;
+        boss.t16WarpFlashTimer = 0.24;
+        boss.t16WarpShockwave = { x: boss.x, y: boss.y, age: 0, duration: 0.84, maxRadius: 270 };
+        for (let k = 0; k < 26; k++) {
+          const ang = (k / 26) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
+          const spdOut = 280 + Math.random() * 260;
+          state.particles.push({
+            x: boss.x + Math.cos(ang) * 18,
+            y: boss.y + Math.sin(ang) * 18,
+            vx: Math.cos(ang) * spdOut,
+            vy: Math.sin(ang) * spdOut,
+            size: 2.8,
+            color: k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? '#7ef6ff' : '#ffbf5e'),
+            age: 0,
+            life: 0.34
+          });
+        }
+        triggerCameraShake(0.45, 9.5);
+        boss.t16CarrierMode = 'WARP_ARRIVE';
+        boss.t16CarrierModeTimer = 0.72;
+      }
+    } else if (mode === 'WARP_ARRIVE') {
+      desStern = 0.65;
+      desRetro = 0.25;
+      boss.t16WarpArriveAge = (boss.t16WarpArriveAge || 0) + dt;
+      boss.exemptFromRightThird = true;
+      if (boss.t16WarpShockwave && boss.t16WarpShockwave.age <= 0.28 && !boss.t16WarpHitDone && state.player && state.player.hp > 0) {
+        const pRad = state.player.hitboxRadius || CONFIG.PLAYER_BASE_HITBOX_RADIUS;
+        const dxW = state.player.x - boss.x;
+        const dyW = state.player.y - boss.y;
+        const distW = Math.hypot(dxW, dyW);
+        if (distW <= 225 + pRad) {
+          boss.t16WarpHitDone = true;
+          damagePlayer(2, 'CARRIER WARP SHOCKWAVE', 0.45);
+          const nx = distW > 1 ? dxW / distW : -1;
+          const ny = distW > 1 ? dyW / distW : 0;
+          state.player.x = Math.max(40, Math.min(CONFIG.PLAYER_MAX_RIGHT_X - 24, state.player.x + nx * 85));
+          state.player.y = Math.max(48, Math.min(CONFIG.CANVAS_HEIGHT - 48, state.player.y + ny * 85));
+        }
+      }
+      boss.t16CarrierModeTimer -= dt;
+      if (boss.t16CarrierModeTimer <= 0) {
+        boss.t16ReturnStartX = boss.x;
+        boss.t16ReturnStartY = boss.y;
+        boss.t16ReturnElapsed = 0;
+        boss.t16ReturnDur = 1.50;
+        boss.t16CarrierMode = 'WARP_RETURN';
+        boss.t16CarrierModeTimer = 1.55;
+        startTier16CarrierHeadSweep(boss, 1, 0.50, 0.40, 0.32, 1);
+      }
+    } else if (mode === 'WARP_RETURN') {
+      boss.exemptFromRightThird = true;
+      boss.t16ReturnElapsed = (boss.t16ReturnElapsed || 0) + dt;
+      const u = Math.max(0, Math.min(1, boss.t16ReturnElapsed / Math.max(0.1, boss.t16ReturnDur || 1.50)));
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const sx = boss.t16ReturnStartX ?? boss.x;
+      const sy = boss.t16ReturnStartY ?? boss.y;
+      const arcDir = sy <= boss.homeY ? -1 : 1;
+      boss.x = sx + (boss.homeX - sx) * e;
+      boss.y = sy + (boss.homeY - sy) * e + Math.sin(u * Math.PI) * 26 * arcDir;
+
+      desRetro = u < 0.78 ? (0.55 + Math.sin(Math.min(1, u / 0.78) * Math.PI) * 0.90) : 0;
+      desStern = u >= 0.70 ? 1.05 : 0.25;
+      if (desRetro > 0.35 && Math.random() < 0.78) {
+        const prowPt = tier16BossLocalToWorld(boss, Math.random() < 0.5 ? 20.5 : 44.5, 19.5);
+        state.particles.push({
+          x: prowPt.x - 10,
+          y: prowPt.y + (Math.random() - 0.5) * 7,
+          vx: -(260 + Math.random() * 160),
+          vy: (Math.random() - 0.5) * 44,
+          size: 2.4,
+          color: Math.random() < 0.55 ? '#9ff6ff' : '#ffaa44',
+          age: 0,
+          life: 0.22
+        });
+      }
+      if (u >= 0.72 && Math.random() < 0.65) {
+        const sternVent = Math.random() < 0.5 ? [32.5, 84.0] : (Math.random() < 0.5 ? [13.5, 70.0] : [51.5, 70.0]);
+        const sPt = tier16BossLocalToWorld(boss, sternVent[0], sternVent[1]);
+        state.particles.push({
+          x: sPt.x + 10,
+          y: sPt.y + (Math.random() - 0.5) * 8,
+          vx: 190 + Math.random() * 120,
+          vy: (Math.random() - 0.5) * 34,
+          size: 2.5,
+          color: '#ffaa38',
+          age: 0,
+          life: 0.20
+        });
+      }
+      boss.t16CarrierModeTimer -= dt;
+      if (u >= 1) {
+        boss.x = boss.homeX;
+        boss.y = boss.homeY;
+        boss.exemptFromRightThird = false;
+        enforceRightThirdBound(boss);
+        boss.t16CarrierMode = 'COMBAT';
+        boss.t16AttackCooldown = 0.85;
+      }
+    }
+    boss.t16SternThrust = dampValue(boss.t16SternThrust ?? 0.35, desStern, 8.0, dt);
+    boss.t16RetroThrust = dampValue(boss.t16RetroThrust ?? 0, desRetro, 8.0, dt);
+
+    boss.t16ActiveBeamIds = (boss.t16ActiveBeamIds || []).filter(id => state.lasers.some(l => l.id === id));
+
+    if (boss.t16CarrierQueue && boss.t16CarrierQueue.length > 0) {
+      for (let i = boss.t16CarrierQueue.length - 1; i >= 0; i--) {
+        const q = boss.t16CarrierQueue[i];
+        q.delay -= dt;
+        if (q.delay <= 0) {
+          if (q.isHeadSweep) {
+            startTier16CarrierHeadSweep(boss, q.sweepDir, q.s1, q.s2, q.s3, q.shots ?? 2);
+          } else if (q.isUpper) {
+            spawnTier16CarrierUpperBeam(boss, q.muzzleIdx, q.baseOffset, q.s1, q.s2, q.s3);
+          } else {
+            spawnTier16CarrierSpotlightBeam(boss, q.muzzleIdx, q.baseOffset, q.sweepDir, q.s1, q.s2, q.s3, q.sweepSpeed, q.maxAngle ?? 0.68);
+          }
+          boss.t16CarrierQueue.splice(i, 1);
+        }
+      }
+    }
+
+    // Sync each of the 3 articulated front laser turrets independently to its live beam (or ease back neutral)
+    if (!boss.t16TurretAngles) boss.t16TurretAngles = [Math.PI, Math.PI, Math.PI];
+    for (let i = 0; i < 3; i++) {
+      const liveBeam = state.lasers.find(l => l.kind === 'TIER16_SPOTLIGHT' && l.followBossMuzzleIndex === i);
+      if (liveBeam) {
+        boss.t16TurretAngles[i] = liveBeam.angle;
+      } else {
+        boss.t16TurretAngles[i] = rotateTowardAngle(boss.t16TurretAngles[i], Math.PI, 1.4 * dt);
+      }
+    }
+
+    // Upper rotating twin-barrel Astro Railgun control ("상단 쌍포 레일건")
+    if (boss.t16HeadRailgun) {
+      const rg = boss.t16HeadRailgun;
+      const head = getTier16BossHeadMuzzles(boss);
+      const midX = (head.muzzles[0].x + head.muzzles[1].x) * 0.5;
+      const midY = (head.muzzles[0].y + head.muzzles[1].y) * 0.5;
+      rg.age += dt;
+      rg.timer += dt;
+      if (rg.phase === 'CHARGE') {
+        if (state.player) {
+          const rawAng = Math.atan2(state.player.y - midY, state.player.x - midX);
+          const clampedRel = Math.max(-0.82, Math.min(0.82, Math.atan2(Math.sin(rawAng - Math.PI), Math.cos(rawAng - Math.PI))));
+          rg.angle = rotateTowardAngle(rg.angle, Math.PI + clampedRel, 2.8 * dt);
+        }
+        boss.t16HeadAngle = rg.angle;
+        rg.length = Math.max(1450, computeRayDistanceToScreenEdge(midX, midY, rg.angle) + 80);
+        if (rg.timer >= rg.chargeDuration) {
+          rg.phase = 'LOCK_DANGER';
+          rg.timer = 0;
+        }
+      } else if (rg.phase === 'LOCK_DANGER') {
+        boss.t16HeadAngle = rg.angle;
+        if (rg.timer >= rg.lockDuration) {
+          rg.phase = 'FIRE';
+          rg.timer = 0;
+          rg.headDist = 110;
+          triggerCameraShake(0.24, 5.8);
+          for (const muz of head.muzzles) {
+            spawnExplosion(muz.x, muz.y, '#ffb038', 12);
+          }
+        }
+      } else if (rg.phase === 'FIRE') {
+        boss.t16HeadAngle = rg.angle;
+        rg.headDist = Math.min(rg.length, rg.headDist + 5000 * dt);
+        if (!rg.hitPlayer && state.player && state.player.hp > 0) {
+          const cos = Math.cos(rg.angle), sin = Math.sin(rg.angle);
+          const hitR = 14 + (state.player.hitboxRadius || CONFIG.PLAYER_BASE_HITBOX_RADIUS);
+          for (const muz of [head.muzzles[0], head.muzzles[1], { x: midX, y: midY }]) {
+            const hx = muz.x + cos * rg.headDist;
+            const hy = muz.y + sin * rg.headDist;
+            if (distSqPointToSegment(state.player.x, state.player.y, muz.x, muz.y, hx, hy) <= hitR * hitR) {
+              rg.hitPlayer = true;
+              damagePlayer(2, 'CARRIER TWIN RAILGUN');
+              spawnExplosion(state.player.x, state.player.y, '#ffb038', 18);
+              break;
+            }
+          }
+        }
+        if (rg.timer >= rg.fireDuration) {
+          boss.t16HeadRailgun = null;
+        }
+      }
+    } else if ((boss.t16HeadRailgunShotsLeft || 0) > 0 &&
+               (boss.t16CarrierMode || 'COMBAT') !== 'OFFSCREEN_WAIT' &&
+               (boss.t16CarrierMode || 'COMBAT') !== 'WARP_TELEGRAPH') {
+      boss.t16HeadRailgunCooldown = (boss.t16HeadRailgunCooldown || 0) - dt;
+      if (boss.t16HeadRailgunCooldown <= 0) {
+        boss.t16HeadRailgunShotsLeft -= 1;
+        boss.t16HeadRailgunCooldown = 0.42;
+        fireTier16CarrierHeadRailgun(boss, 0.55, 0.42, 0.34);
+      }
+    } else {
+      boss.t16HeadAngle = rotateTowardAngle(boss.t16HeadAngle ?? Math.PI, Math.PI, 1.5 * dt);
+    }
+
+    if ((boss.t16CarrierMode || 'COMBAT') === 'COMBAT' &&
+        boss.t16ActiveBeamIds.length === 0 && (!boss.t16CarrierQueue || boss.t16CarrierQueue.length === 0) &&
+        !boss.t16HeadRailgun && (boss.t16HeadRailgunShotsLeft || 0) <= 0) {
+      boss.t16AttackCooldown = (boss.t16AttackCooldown ?? 0.9) - dt;
+      if (boss.t16AttackCooldown <= 0) {
+        if ((boss.t16CarrierCycle || 0) > 0 && boss.t16CarrierCycle % 2 === 0) {
+          boss.t16CarrierCycle += 1;
+          startTier16CarrierAssault(boss);
+        } else {
+          startTier16CarrierSpotlightPattern(boss);
+          boss.t16AttackCooldown = 1.05;
+        }
+      }
+    }
+  }
+
+  function drawCarrierStrobeStar(cx, cy, radius, alpha, outerRgb = '255, 210, 110', coreColor = '#ffffff') {
+    if (alpha <= 0.02 || radius <= 1) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const x = Math.round(cx);
+    const y = Math.round(cy);
+    const bloom = makeSafeRadialGradient(x, y, 0, x, y, radius * 0.9, [
+      [0, `rgba(255, 255, 255, ${Math.min(1, alpha * 0.95).toFixed(2)})`],
+      [0.35, `rgba(${outerRgb}, ${(alpha * 0.58).toFixed(2)})`],
+      [1, `rgba(${outerRgb}, 0)`]
+    ]);
+    if (bloom) {
+      ctx.fillStyle = bloom;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = `rgba(${outerRgb}, ${(alpha * 0.85).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius, Math.max(1.5, radius * 0.11), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, y, Math.max(1.5, radius * 0.11), radius, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = coreColor;
+    ctx.globalAlpha = Math.min(1, alpha * 0.96);
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 0.72, Math.max(1.0, radius * 0.055), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, y, Math.max(1.0, radius * 0.055), radius * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderTier16Boss(boss) {
+    if (!boss || boss.tier !== 16) return;
+    if (boss.t16Stage === 'TRIO') {
+      for (const m of boss.t16Trio || []) {
+        if (m.hp <= 0) continue;
+        if (['RAM_WARN', 'DASH_WARN', 'DASH_EDGE_WARN'].includes(m.t16?.mode)) {
+          renderTier16DashTelegraph(m);
+        }
+      }
+      for (const m of boss.t16Trio || []) {
+        if (m.hp <= 0 || isTier16UnitOffscreen(m)) continue;
+        drawTier16UnitSprite(m);
+        renderTier16UnitFx(m);
+        if (state.debugShowHitboxes) {
+          drawDebugEntityBoundsAndMuzzles(m, false);
+        }
+      }
+      return;
+    }
+    if (boss.t16Stage === 'DETAINER') {
+      renderTier16Detainer(boss);
+      if (state.debugShowHitboxes) {
+        drawDebugEntityBoundsAndMuzzles(boss, false);
+      }
+      return;
+    }
+    if (boss.t16Stage === 'MECH') {
+      renderTier16Mech(boss);
+      if (state.debugShowHitboxes) {
+        drawDebugEntityBoundsAndMuzzles(boss, false);
+      }
+      return;
+    }
+
+    // Main Carrier Hull (670)
+    const cMode = boss.t16CarrierMode || 'COMBAT';
+    if (cMode === 'OFFSCREEN_WAIT') {
+      return;
+    }
+    const hullRot = boss.rotation ?? -Math.PI / 2;
+    const flash = boss.hitFlash > 0;
+    const sc = boss.scale || 2.75;
+
+    if (cMode === 'WARP_TELEGRAPH') {
+      const wx = boss.t16WarpX ?? boss.homeX;
+      const wy = boss.t16WarpY ?? boss.homeY;
+      const p = Math.max(0, Math.min(1, 1 - (boss.t16CarrierModeTimer || 0) / Math.max(0.01, boss.t16WarpTelegraphDur || 1.20)));
+      const riftW = 48 + easeOutCubic(p) * 320;
+      const riftH = 3 + p * 15;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = `rgba(126, 246, 255, ${(0.28 + p * 0.45).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(Math.round(wx), Math.round(wy), 225, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (const [baseR, spd, col, lw] of [
+        [235, 1.0, '126, 246, 255', 3.0],
+        [170, 0.85, '255, 178, 72', 2.4],
+        [108, 0.72, '235, 252, 255', 2.2]
+      ]) {
+        const rr = Math.max(10, baseR * (1 - p * spd));
+        ctx.strokeStyle = `rgba(${col}, ${(0.42 + p * 0.56).toFixed(2)})`;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.arc(Math.round(wx), Math.round(wy), rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 10 snapping radial spatial fracture shear lines
+      for (let k = 0; k < 10; k++) {
+        const ang = (k / 10) * Math.PI * 2 + p * 1.15;
+        const rOut = 230 * (1 - p * 0.52);
+        const rIn = Math.max(8, 36 * (1 - p * 0.78));
+        ctx.strokeStyle = k % 2 === 0
+          ? `rgba(225, 252, 255, ${(0.38 + p * 0.58).toFixed(2)})`
+          : `rgba(255, 195, 100, ${(0.30 + p * 0.52).toFixed(2)})`;
+        ctx.lineWidth = k % 2 === 0 ? 1.8 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(wx + Math.cos(ang) * rOut, wy + Math.sin(ang) * rOut);
+        ctx.lineTo(wx + Math.cos(ang) * rIn, wy + Math.sin(ang) * rIn);
+        ctx.stroke();
+      }
+
+      // Razor-bright horizontal spatial rift tear opening across warp locus
+      const riftHalo = makeSafeLinearGradient(wx - riftW * 0.65, wy, wx + riftW * 0.65, wy, [
+        [0, 'rgba(126, 246, 255, 0)'],
+        [0.25, `rgba(126, 246, 255, ${(0.48 + p * 0.42).toFixed(2)})`],
+        [0.50, `rgba(255, 255, 255, ${(0.72 + p * 0.28).toFixed(2)})`],
+        [0.75, `rgba(126, 246, 255, ${(0.48 + p * 0.42).toFixed(2)})`],
+        [1, 'rgba(126, 246, 255, 0)']
+      ]);
+      if (riftHalo) {
+        ctx.fillStyle = riftHalo;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(wx), Math.round(wy), riftW * 0.62, riftH * 1.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = `rgba(255, 255, 255, ${(0.65 + p * 0.35).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(Math.round(wx), Math.round(wy), riftW * 0.48, Math.max(1.5, riftH * 0.34), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (p > 0.50) {
+        const rp = (p - 0.50) / 0.50;
+        const rx = 2.8 - 1.8 * easeOutCubic(rp);
+        const ry = 0.22 + 0.78 * easeOutCubic(rp);
+        const strobeFlash = Math.sin(rp * 44) > 0.35;
+        ctx.save();
+        ctx.translate(Math.round(wx), Math.round(wy));
+        ctx.scale(rx, ry);
+        ctx.globalAlpha = 0.22 + rp * 0.62;
+        drawRotatedSprite(boss.path, 0, 0, boss.spec.size, boss.scale, hullRot, strobeFlash);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(155, 248, 255, ${(0.28 + rp * 0.45).toFixed(2)})`;
+        for (let sy = -42; sy <= 42; sy += 11) {
+          const barW = 148 * (0.55 + rp * 0.45);
+          ctx.fillRect(Math.round(-barW * 0.5), Math.round(sy + ((boss.age * 52) % 9)), Math.round(barW), 2);
+        }
+        ctx.restore();
+      }
+      drawCarrierStrobeStar(wx, wy, 20 + p * 36, 0.55 + p * 0.45, '126, 246, 255');
+      return;
+    }
+
+    // Right-edge dreadnought arrival flare while boss enters from offscreen right
+    if (boss.entering && (boss.t16EntranceAge || 0) < 0.85) {
+      const eAlpha = Math.max(0, 1 - (boss.t16EntranceAge || 0) / 0.85) * 0.48;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const edgeGrad = makeSafeRadialGradient(
+        CONFIG.CANVAS_WIDTH, boss.y, 8,
+        CONFIG.CANVAS_WIDTH, boss.y, 240,
+        [
+          [0, `rgba(255, 238, 185, ${eAlpha.toFixed(2)})`],
+          [0.45, `rgba(255, 162, 52, ${(eAlpha * 0.55).toFixed(2)})`],
+          [1, 'rgba(255, 110, 20, 0)']
+        ]
+      );
+      if (edgeGrad) {
+        ctx.fillStyle = edgeGrad;
+        ctx.fillRect(CONFIG.CANVAS_WIDTH - 240, Math.round(boss.y - 240), 240, 480);
+      }
+      ctx.restore();
+    }
+
+    // Oppressive atmospheric screen framing & bow-wave compression during HATCH_LAUNCH / ADVANCE
+    const isAdvancing = cMode === 'HATCH_LAUNCH' || cMode === 'ADVANCE';
+    if (isAdvancing) {
+      const advPulse = 0.5 + 0.5 * Math.sin((boss.age || 0) * 14);
+      const borderAlpha = 0.16 + advPulse * 0.10;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const topBar = makeSafeLinearGradient(0, 0, 0, 68, [
+        [0, `rgba(255, 118, 28, ${borderAlpha.toFixed(2)})`],
+        [1, 'rgba(255, 118, 28, 0)']
+      ]);
+      if (topBar) {
+        ctx.fillStyle = topBar;
+        ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, 68);
+      }
+      const botBar = makeSafeLinearGradient(0, CONFIG.CANVAS_HEIGHT - 68, 0, CONFIG.CANVAS_HEIGHT, [
+        [0, 'rgba(255, 118, 28, 0)'],
+        [1, `rgba(255, 118, 28, ${borderAlpha.toFixed(2)})`]
+      ]);
+      if (botBar) {
+        ctx.fillStyle = botBar;
+        ctx.fillRect(0, CONFIG.CANVAS_HEIGHT - 68, CONFIG.CANVAS_WIDTH, 68);
+      }
+
+      // High-velocity horizontal slipstream streaks conveying massive forward mass
+      for (let k = 0; k < 6; k++) {
+        const ySlip = 96 + ((k * 104 + Math.sin((boss.age || 0) * 1.4 + k) * 18) % (CONFIG.CANVAS_HEIGHT - 192));
+        const xSlip = ((CONFIG.CANVAS_WIDTH - (((boss.age || 0) * (620 + k * 55) + k * 230) % (CONFIG.CANVAS_WIDTH + 220))));
+        ctx.fillStyle = k % 2 === 0 ? 'rgba(255, 200, 110, 0.22)' : 'rgba(255, 245, 210, 0.18)';
+        ctx.fillRect(Math.round(xSlip), Math.round(ySlip), 120 + (k % 3) * 45, 2);
+      }
+
+      // Layered bow-wave shock arcs hugging the advancing front prow
+      if (cMode === 'ADVANCE') {
+        const bowX = boss.x - 116;
+        const bowY = boss.y;
+        ctx.strokeStyle = `rgba(255, 204, 118, ${(0.36 + advPulse * 0.24).toFixed(2)})`;
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.arc(Math.round(bowX + 95), Math.round(bowY), 118, Math.PI * 0.64, Math.PI * 1.36);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 248, 220, ${(0.28 + advPulse * 0.22).toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(Math.round(bowX + 104), Math.round(bowY), 132, Math.PI * 0.70, Math.PI * 1.30);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const warpArriveAge = boss.t16WarpArriveAge ?? 99;
+    const isMaterializing = cMode === 'WARP_ARRIVE' && warpArriveAge < 0.24;
+    const hullFlash = flash || (cMode === 'WARP_ARRIVE' && warpArriveAge < 0.11);
+
+    ctx.save();
+    if (isMaterializing) {
+      const wu = Math.max(0, Math.min(1, warpArriveAge / 0.24));
+      const wsx = 1 + 0.90 * (1 - easeOutCubic(wu));
+      const wsy = 1 - 0.34 * (1 - easeOutCubic(wu));
+      ctx.translate(Math.round(boss.x), Math.round(boss.y));
+      ctx.scale(wsx, wsy);
+      ctx.translate(-Math.round(boss.x), -Math.round(boss.y));
+    }
+
+    // Stern Main-Engine Exhaust Plumes (+y in hull local = world +X rear)
+    const sternThrust = boss.t16SternThrust ?? 0.38;
+    if (sternThrust > 0.08) {
+      const flicker = 0.88 + 0.12 * Math.sin((boss.age || 0) * 238);
+      ctx.save();
+      ctx.translate(Math.round(boss.x), Math.round(boss.y));
+      ctx.rotate(hullRot);
+      ctx.scale(sc, sc);
+      ctx.globalCompositeOperation = 'lighter';
+      const thrusters = [
+        { x: -19.0, y: 22.0, w: 4.8, baseLen: 22 },
+        { x: 0.0, y: 36.0, w: 7.2, baseLen: 34 },
+        { x: 19.0, y: 22.0, w: 4.8, baseLen: 22 }
+      ];
+      for (const th of thrusters) {
+        const len = th.baseLen * sternThrust * flicker;
+        const pGrad = makeSafeLinearGradient(th.x, th.y, th.x, th.y + len, [
+          [0, 'rgba(255, 245, 200, 0.92)'],
+          [0.32, 'rgba(255, 165, 48, 0.72)'],
+          [1, 'rgba(255, 92, 16, 0)']
+        ]);
+        if (pGrad) {
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.moveTo(th.x - th.w * 0.5, th.y);
+          ctx.lineTo(th.x + th.w * 0.5, th.y);
+          ctx.lineTo(th.x + th.w * 0.14, th.y + len);
+          ctx.lineTo(th.x - th.w * 0.14, th.y + len);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255, 252, 235, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(th.x - th.w * 0.25, th.y);
+        ctx.lineTo(th.x + th.w * 0.25, th.y);
+        ctx.lineTo(th.x, th.y + len * 0.52);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Twin Forward Prow Retro-Thruster Reverse-Burn Jets (-y in hull local = world -X forward)
+    const retroThrust = boss.t16RetroThrust ?? 0;
+    if (retroThrust > 0.06) {
+      const rFlicker = 0.86 + 0.14 * Math.cos((boss.age || 0) * 210);
+      ctx.save();
+      ctx.translate(Math.round(boss.x), Math.round(boss.y));
+      ctx.rotate(hullRot);
+      ctx.scale(sc, sc);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const rxPos of [-12.0, 12.0]) {
+        const ryPos = -28.5;
+        const rLen = (14 + 26 * retroThrust) * rFlicker;
+        const rGrad = makeSafeLinearGradient(rxPos, ryPos, rxPos, ryPos - rLen, [
+          [0, 'rgba(235, 252, 255, 0.96)'],
+          [0.35, 'rgba(126, 246, 255, 0.72)'],
+          [0.68, 'rgba(255, 168, 52, 0.45)'],
+          [1, 'rgba(255, 120, 24, 0)']
+        ]);
+        if (rGrad) {
+          ctx.fillStyle = rGrad;
+          ctx.beginPath();
+          ctx.moveTo(rxPos - 2.6, ryPos);
+          ctx.lineTo(rxPos + 2.6, ryPos);
+          ctx.lineTo(rxPos + 0.7, ryPos - rLen);
+          ctx.lineTo(rxPos - 0.7, ryPos - rLen);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.beginPath();
+        ctx.arc(rxPos, ryPos, 2.4 + retroThrust * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const hasModular = assets.images.has('bosses/Tier_16/Boss_Body_Front.png') &&
+      assets.images.has('bosses/Tier_16/Boss_Laser_Pod.png') &&
+      assets.images.has('bosses/Tier_16/Boss_Upper_Head.png');
+
+    if (hasModular) {
+      for (let i = 0; i < 3; i++) {
+        const tip = getTier16BossTurretTip(boss, i);
+        drawPivotedSprite(
+          'bosses/Tier_16/Boss_Laser_Pod.png',
+          tip.pivotX,
+          tip.pivotY,
+          TIER16_BOSS_POD_SIZE,
+          TIER16_BOSS_POD_PIVOT,
+          boss.scale,
+          (boss.t16TurretAngles?.[i] ?? Math.PI) + Math.PI / 2,
+          hullFlash
+        );
+      }
+      drawRotatedSprite('bosses/Tier_16/Boss_Body_Front.png', boss.x, boss.y, boss.spec.size, boss.scale, hullRot, hullFlash);
+
+      const hatchOpen = Math.max(0, Math.min(1, boss.t16HatchOpen || 0));
+      if (hatchOpen > 0.02) {
+        ctx.save();
+        ctx.translate(Math.round(boss.x), Math.round(boss.y));
+        ctx.rotate(hullRot);
+        ctx.scale(sc, sc);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const bayX of [-22.5, 22.5]) {
+          const gBay = makeSafeLinearGradient(bayX, -25, bayX, -25 - 14 * hatchOpen, [
+            [0, `rgba(255, 162, 46, ${(0.55 * hatchOpen).toFixed(2)})`],
+            [1, 'rgba(255, 118, 22, 0)']
+          ]);
+          if (gBay) {
+            ctx.fillStyle = gBay;
+            ctx.beginPath();
+            ctx.moveTo(bayX - 4.5, -25);
+            ctx.lineTo(bayX - 7.5, -25 - 14 * hatchOpen);
+            ctx.lineTo(bayX + 7.5, -25 - 14 * hatchOpen);
+            ctx.lineTo(bayX + 4.5, -25);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Hydraulic hinge struts supporting forward-opening hatch plate
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = '#6c8299';
+          ctx.lineWidth = 1.0;
+          for (const ox of [-3.2, 3.2]) {
+            ctx.beginPath();
+            ctx.moveTo(bayX + ox, -23.5);
+            ctx.lineTo(bayX + ox, -23.5 - hatchOpen * 7.2);
+            ctx.stroke();
+          }
+          ctx.globalCompositeOperation = 'lighter';
+        }
+        ctx.restore();
+      }
+
+      // Draw emerging mini-drones underneath the open armored hatch plates
+      for (const esc of state.escorts) {
+        if (esc.kind === 'TIER16_CARRIER_DRONE' && esc.launchTimer > 0) {
+          drawRotatedSprite(esc.path, esc.x, esc.y, esc.spec.size, esc.scale, esc.rotation ?? -Math.PI / 2, esc.hitFlash > 0);
+        }
+      }
+
+      const hatchLeftImg = assets.images.get('bosses/Tier_16/Boss_Hatch_Left.png');
+      const hatchRightImg = assets.images.get('bosses/Tier_16/Boss_Hatch_Right.png');
+      if (hatchLeftImg && hatchRightImg) {
+        const slideY = hatchOpen * 7.2;
+        const liftScaleY = 1 - hatchOpen * 0.18;
+        ctx.save();
+        ctx.translate(Math.round(boss.x), Math.round(boss.y));
+        ctx.rotate(hullRot);
+        ctx.imageSmoothingEnabled = false;
+        const drawHatch = (img, lxCenter) => {
+          ctx.save();
+          ctx.translate(lxCenter * sc, (-24.5 - slideY) * sc);
+          ctx.scale(sc, sc * liftScaleY);
+          ctx.drawImage(img, -6, -3.5, 12, 7);
+          ctx.restore();
+        };
+        drawHatch(hatchLeftImg, 10.0 - 32.5);
+        drawHatch(hatchRightImg, 55.0 - 32.5);
+        ctx.restore();
+      }
+
+      const head = getTier16BossHeadMuzzles(boss);
+      drawPivotedSprite(
+        'bosses/Tier_16/Boss_Upper_Head.png',
+        head.pivotX,
+        head.pivotY,
+        TIER16_BOSS_HEAD_SIZE,
+        TIER16_BOSS_HEAD_PIVOT,
+        boss.scale,
+        (boss.t16HeadAngle ?? Math.PI) + Math.PI / 2,
+        hullFlash
+      );
+    } else {
+      drawRotatedSprite(boss.path, boss.x, boss.y, boss.spec.size, boss.scale, hullRot, hullFlash);
+    }
+
+    // Navigation beacons + blinding rhythmic strobe glints ("섬광 빤짝빤짝")
+    const ageNow = boss.age || 0;
+    const rapidStrobe = boss.entering || isAdvancing;
+    const beaconMounts = [[7.0, 29.0], [58.0, 29.0], [32.5, 18.0]];
+    beaconMounts.forEach(([nx, ny], idx) => {
+      const bPt = tier16BossLocalToWorld(boss, nx, ny);
+      const wave = rapidStrobe
+        ? Math.max(0, Math.sin(ageNow * 24 + idx * 2.1))
+        : 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(ageNow * 5 + idx * 2.1));
+      if (rapidStrobe && wave > 0.35) {
+        drawCarrierStrobeStar(bPt.x, bPt.y, 18 + wave * 24, wave * 0.95, '255, 215, 120');
+      } else {
+        drawCarrierStrobeStar(bPt.x, bPt.y, 10 + wave * 10, wave * 0.65, '255, 180, 90');
+      }
+    });
+
+    if (isAdvancing) {
+      for (let i = 0; i < 3; i++) {
+        const pulseStrobe = Math.pow(Math.max(0, Math.sin(ageNow * 22 + i * 2.094)), 3);
+        if (pulseStrobe > 0.18) {
+          const tip = getTier16BossTurretTip(boss, i);
+          drawCarrierStrobeStar(tip.x, tip.y, 24 + pulseStrobe * 28, pulseStrobe * 0.95, '255, 224, 130');
+        }
+      }
+      if ((boss.t16BayFlashTimer || 0) > 0) {
+        const bf = Math.min(1, boss.t16BayFlashTimer / 0.24);
+        for (const side of [-1, 1]) {
+          const bayPt = getTier16CarrierBayWorldPos(boss, side);
+          drawCarrierStrobeStar(bayPt.x, bayPt.y, 28 + bf * 26, bf * 0.92, '255, 195, 95');
+        }
+      }
+    }
+    ctx.restore();
+
+    // Render upper twin-barrel Astro railgun & remaining head lasers ON TOP of hull
+    renderTier16CarrierHeadRailgun(boss);
+    for (const beam of state.lasers) {
+      if (beam.kind === 'TIER16_UPPER_LASER') renderLaserBeam(beam);
+    }
+
+    const headMuzzles = getTier16BossHeadMuzzles(boss).muzzles;
+    for (const beam of state.lasers) {
+      if ((beam.kind !== 'TIER16_SPOTLIGHT' && beam.kind !== 'TIER16_UPPER_LASER') || beam.followBossMuzzleIndex === null) continue;
+      const lm = beam.kind === 'TIER16_SPOTLIGHT'
+        ? getTier16BossTurretTip(boss, beam.followBossMuzzleIndex)
+        : headMuzzles[beam.followBossMuzzleIndex === 4 ? 1 : 0];
+      if (!lm) continue;
+      const chargeAlpha = beam.stage < 3 ? 0.95 : 0.45;
+      const ringScale = beam.kind === 'TIER16_SPOTLIGHT'
+        ? (beam.stage < 3 ? 1.75 : 1.25)
+        : (beam.stage < 3 ? 0.85 : 0.60);
+      renderTier16ChargeRing(lm.x, lm.y, (boss.age || 0) * 16 + beam.followBossMuzzleIndex * 2, ringScale, chargeAlpha);
+    }
+
+    // Brief crisp warp arrival screen flash + collapsing horizontal spatial rift bar
+    if ((boss.t16WarpFlashTimer || 0) > 0) {
+      const wf = Math.min(1, boss.t16WarpFlashTimer / 0.24);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(215, 250, 255, ${(wf * 0.34).toFixed(2)})`;
+      ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+      ctx.fillStyle = `rgba(255, 255, 255, ${(wf * 0.75).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(Math.round(boss.x), Math.round(boss.y), 240 + (1 - wf) * 200, Math.max(2, wf * 14), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Colossal Spatial Warp Arrival Shockwave (thick hollow refractive shock-front + radial fracture rays)
+    if (boss.t16WarpShockwave) {
+      const sw = boss.t16WarpShockwave;
+      const u = Math.max(0, Math.min(1, sw.age / Math.max(0.01, sw.duration)));
+      const r = 28 + easeOutCubic(u) * sw.maxRadius;
+      const alpha = 1 - u;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const innerR = Math.max(6, r * 0.56);
+      const bandGrad = makeSafeRadialGradient(sw.x, sw.y, innerR, sw.x, sw.y, r, [
+        [0, 'rgba(126, 246, 255, 0)'],
+        [0.45, `rgba(126, 246, 255, ${(alpha * 0.42).toFixed(2)})`],
+        [0.82, `rgba(255, 224, 155, ${(alpha * 0.52).toFixed(2)})`],
+        [1, 'rgba(255, 190, 90, 0)']
+      ]);
+      if (bandGrad) {
+        ctx.fillStyle = bandGrad;
+        ctx.beginPath();
+        ctx.arc(Math.round(sw.x), Math.round(sw.y), r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = `rgba(255, 226, 152, ${(alpha * 0.94).toFixed(2)})`;
+      ctx.lineWidth = Math.max(2.2, 10 * alpha);
+      ctx.beginPath();
+      ctx.arc(Math.round(sw.x), Math.round(sw.y), r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(165, 248, 255, ${(alpha * 0.88).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.5, 5.5 * alpha);
+      ctx.beginPath();
+      ctx.arc(Math.round(sw.x), Math.round(sw.y), r * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.75).toFixed(2)})`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(Math.round(sw.x), Math.round(sw.y), r * 0.46, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let k = 0; k < 12; k++) {
+        const ang = (k / 12) * Math.PI * 2 + u * 0.18;
+        ctx.strokeStyle = `rgba(210, 252, 255, ${(alpha * 0.85).toFixed(2)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sw.x + Math.cos(ang) * (r * 0.56), sw.y + Math.sin(ang) * (r * 0.56));
+        ctx.lineTo(sw.x + Math.cos(ang) * (r * 1.08), sw.y + Math.sin(ang) * (r * 1.08));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  // ============================================================================
   // 12. CONTINUOUS COLLISION DETECTION HELPERS
   // ============================================================================
   function distSqPointToSegment(px, py, ax, ay, bx, by) {
@@ -14460,22 +21636,29 @@
 
     // 3. Wave Timer & Phase Progression
     if (state.phase === 'WAVE' && !chronoStopped) {
-      state.tierWaveElapsed += dt;
-      if (state.tierWaveElapsed >= state.waveDuration) {
-        state.tierWaveElapsed = state.waveDuration;
-        state.cumulativeWaveTime = (getStageNumber(state.currentTier) - 1) * CONFIG.WAVE_DURATION + CONFIG.WAVE_DURATION;
-        startTierBoss(state.currentTier);
-      } else {
+      if (state.currentTier === 16 && state.boss?.tier === 16 && state.boss.t16Stage === 'TRIO') {
+        // Stage 16 Wave IS the Trio Vanguard Boss fight; stays in WAVE until all 3 are defeated
+        state.tierWaveElapsed = Math.min(state.waveDuration - 0.01, state.tierWaveElapsed + dt);
         const progressRatio = state.tierWaveElapsed / state.waveDuration;
-        state.cumulativeWaveTime = (getStageNumber(state.currentTier) - 1) * CONFIG.WAVE_DURATION + progressRatio * CONFIG.WAVE_DURATION;
+        state.cumulativeWaveTime = (getStageNumber(16) - 1) * CONFIG.WAVE_DURATION + progressRatio * CONFIG.WAVE_DURATION;
+      } else {
+        state.tierWaveElapsed += dt;
+        if (state.tierWaveElapsed >= state.waveDuration) {
+          state.tierWaveElapsed = state.waveDuration;
+          state.cumulativeWaveTime = (getStageNumber(state.currentTier) - 1) * CONFIG.WAVE_DURATION + CONFIG.WAVE_DURATION;
+          startTierBoss(state.currentTier);
+        } else {
+          const progressRatio = state.tierWaveElapsed / state.waveDuration;
+          state.cumulativeWaveTime = (getStageNumber(state.currentTier) - 1) * CONFIG.WAVE_DURATION + progressRatio * CONFIG.WAVE_DURATION;
 
-        state.enemySpawnTimer -= dt;
-        const maxConcurrent = (state.currentTier === 13 || state.currentTier === 14) ? 8 : 2 * (3 + Math.floor(state.currentTier / 3)); // Tier 13/14 balanced cap: 8, other tiers: 6..10
-        if (state.currentTier!==11 && state.enemySpawnTimer <= 0 && state.enemies.filter((e) => !e.retreating).length < maxConcurrent) {
-          spawnWaveEnemy(state.currentTier);
-          state.enemySpawnTimer = (state.currentTier === 13 || state.currentTier === 14)
-            ? 0.95 * (0.85 + Math.random() * 0.35)
-            : 0.5 * (1.65 - state.currentTier * 0.06) * (0.85 + Math.random() * 0.35);
+          state.enemySpawnTimer -= dt;
+          const maxConcurrent = (state.currentTier === 13 || state.currentTier === 14) ? 8 : 2 * (3 + Math.floor(state.currentTier / 3)); // Tier 13/14: 8, others: 6..10
+          if (state.currentTier !== 11 && state.currentTier !== 16 && state.enemySpawnTimer <= 0 && state.enemies.filter((e) => !e.retreating).length < maxConcurrent) {
+            spawnWaveEnemy(state.currentTier);
+            state.enemySpawnTimer = (state.currentTier === 13 || state.currentTier === 14)
+              ? 0.95 * (0.85 + Math.random() * 0.35)
+              : 0.5 * (1.65 - state.currentTier * 0.06) * (0.85 + Math.random() * 0.35);
+          }
         }
       }
     }
@@ -14613,7 +21796,9 @@
 
       if (e.castAnimTimer > 0) e.castAnimTimer = Math.max(0, e.castAnimTimer - dt);
 
-      if (!e.miniRailgun) {
+      if (e.tier === 16) {
+        updateTier16Unit(e, dt);
+      } else if (!e.miniRailgun) {
         e.fireCooldown -= dt;
         if (!e.entering && e.fireCooldown <= 0) {
           fireEnemyPattern(e);
@@ -14643,6 +21828,9 @@
     for (let i = state.lasers.length - 1; i >= 0; i--) {
       const beam = state.lasers[i];
       if (beam.followEnemyId && !state.enemies.some(e => e.id === beam.followEnemyId && e.hp > 0 && !e.retreating)) {
+        state.lasers.splice(i, 1); continue;
+      }
+      if (beam.followT16MemberId && !state.boss?.t16Trio?.some(m => m.id === beam.followT16MemberId && m.hp > 0)) {
         state.lasers.splice(i, 1); continue;
       }
       beam.elapsed += dt;
@@ -14709,7 +21897,7 @@
       }
     };
     for (const e of state.enemies) {
-      if (e.miniRailgun || ['FLYBY', 'DASH', 'SUICIDE_APPROACH'].includes(e.specialState)) continue;
+      if (e.tier === 16 || e.miniRailgun || ['FLYBY', 'DASH', 'SUICIDE_APPROACH'].includes(e.specialState)) continue;
       if (e.rotation !== undefined && !state.lasers.some(b => b.followEnemyId === e.id)) {
         easeLeftFacing(e, 7);
       }
@@ -14969,8 +22157,23 @@
           }
         }
         const zMult = (eb.rewinding ? 1.0 : getChronoZoneBulletSpeedMult(eb.x, eb.y)) * getTier14ArenaWarpEnemyBulletMult();
-        eb.x += eb.vx * zMult * dt;
-        eb.y += eb.vy * zMult * dt;
+        const stepDx = eb.vx * zMult * dt;
+        const stepDy = eb.vy * zMult * dt;
+        eb.x += stepDx;
+        eb.y += stepDy;
+        eb.travelDist = (eb.travelDist || 0) + Math.hypot(stepDx, stepDy);
+        if (eb.explosiveShell) {
+          eb.trailTimer = (eb.trailTimer || 0) - dt;
+          if (eb.trailTimer <= 0) {
+            eb.trailTimer = eb.isLegendaryNuke ? 0.055 : 0.045;
+            spawnExplosion(
+              eb.x - Math.cos(eb.angle || Math.PI) * 10,
+              eb.y - Math.sin(eb.angle || Math.PI) * 10,
+              eb.isLegendaryNuke ? '#ff1c30' : '#ff7a22',
+              2
+            );
+          }
+        }
       }
 
       if (p && p.hp > 0 && eb.gravityPullRadius > 0 && eb.gravityPullStrength > 0) {
@@ -14984,7 +22187,14 @@
       }
 
       if (p && checkBulletHitsPlayer(eb, p)) {
-        damagePlayer(CONFIG.ENEMY_BULLET_DAMAGE, 'BULLET', eb.stunDuration || 0, eb.electrocutionColor || null, eb.acidExposureAmount || 0);
+        damagePlayer(eb.damage ?? CONFIG.ENEMY_BULLET_DAMAGE, 'BULLET', eb.stunDuration || 0, eb.electrocutionColor || null, eb.acidExposureAmount || 0);
+        if (eb.explosiveShell) detonateTier16Shell(eb, true);
+        state.enemyBullets.splice(i, 1);
+        continue;
+      }
+
+      if (eb.explosiveShell && (eb.travelDist >= (eb.detonateDist || 560) || eb.x <= (eb.isLegendaryNuke ? 120 : 48))) {
+        detonateTier16Shell(eb, false);
         state.enemyBullets.splice(i, 1);
         continue;
       }
@@ -15062,6 +22272,11 @@
         state.boss = null;
         triggerGameClear();
       }
+      return;
+    }
+
+    if (boss.kind === 'TIER_BOSS' && boss.tier === 16) {
+      updateTier16Boss(boss, dt);
       return;
     }
 
@@ -15664,6 +22879,10 @@
     const activeEscortLasers = state.lasers.filter((l) => l.followEscortId !== null).length;
 
     for (const esc of state.escorts) {
+      if (esc.kind === 'TIER16_CARRIER_DRONE') {
+        updateTier16CarrierDrone(esc, dt);
+        continue;
+      }
       if (esc.kind === 'FINAL_ESCORT') {
         esc.invulnerable = bossAlive;
       }
@@ -15747,6 +22966,9 @@
         }
       }
     }
+    if (state.escorts.some(e => e.exitedOffscreen)) {
+      state.escorts = state.escorts.filter(e => !e.exitedOffscreen);
+    }
   }
 
   function checkBulletHitsRaider(pb, enemy, bounds) {
@@ -15777,6 +22999,16 @@
     if (['OFFSCREEN','P2_WARN','P2_WAIT'].includes(boss.dashState)) return false;
     if (boss.tier===8 && (boss.phase2Active || (boss.tier8P3 && !boss.tier8P3Complete))) return false;
     if (boss.tier===7 && boss.phase2Triggered && !state.lasers.some(l=>l.id===boss.p2ActiveBeamId && l.stage===3)) return false;
+    if (boss.tier === 16 && boss.t16Stage === 'TRIO') {
+      return (boss.t16Trio || []).some(m => m.hp > 0 && !m.entering && !isTier16UnitOffscreen(m));
+    }
+    if (boss.tier === 16 && boss.t16Stage === 'DETAINER' && boss.t16Detainer?.warpHidden) {
+      return false;
+    }
+    if (boss.tier === 16 && boss.t16Stage === 'CARRIER' &&
+        (boss.t16CarrierMode === 'OFFSCREEN_WAIT' || boss.t16CarrierMode === 'WARP_TELEGRAPH')) {
+      return false;
+    }
     return true;
   }
 
@@ -15842,18 +23074,49 @@
       if(getErrorHandTargets(hand).some(t=>t.x+t.radius>=m.x && Math.abs(t.y-m.y)<=t.radius+16))window.ErrorPhase3.hit(boss.errorP3,hand,damage);
     }
     const chainHits=boss?.kind==='CHAIN_BOSS'?(boss.phase2Triggered?[boss.segments[0]]:boss.segments).map(part=>part.x+22>=m.x && part.x-22<=CONFIG.CANVAS_WIDTH && Math.abs(part.y-m.y)<=38):null;
-    if(canDamageBossWithPlayerAttack(boss) && (chainHits ? chainHits.some(Boolean) : hits(boss))) {
+    if (canDamageBossWithPlayerAttack(boss) && boss.tier === 16 && boss.t16Stage === 'TRIO') {
+      for (const m of [...(boss.t16Trio || [])]) {
+        if (m.hp > 0 && !m.entering && !isTier16UnitOffscreen(m) && hits(m)) {
+          damageTier16TrioMember(boss, m, damage);
+          if (boss.t16Stage !== 'TRIO') break;
+        }
+      }
+    } else if (canDamageBossWithPlayerAttack(boss) && boss.tier === 16 && boss.t16Stage === 'DETAINER') {
+      tryStartTier16DetainerLaserAbsorb(boss, m);
+      const laserCatch = checkTier16DetainerLaserCatch(boss, m.x, m.y);
+      if (laserCatch) {
+        recordTier16DetainerLaserAbsorb(boss, laserCatch.armKey, laserCatch.pos.x, laserCatch.pos.y, damage);
+      } else {
+        const catchHit = checkTier16DetainerCatch(boss, m.x, m.y, CONFIG.CANVAS_WIDTH, m.y, 16);
+        if (catchHit) {
+          recordTier16DetainerAbsorb(boss, catchHit.armKey, catchHit.pos.x, catchHit.pos.y, damage);
+        } else if (checkTier16DetainerBodyHit(boss, { x: boss.x, y: m.y, prevX: m.x, prevY: m.y, radius: 16 }) || hits(boss)) {
+          boss.hp = Math.max(0, boss.hp - damage);
+          if (boss.hp < 1e-7) boss.hp = 0;
+          boss.hitFlash = 0.06;
+          if (boss.hp <= 0) { handleBossDefeated(); return; }
+        }
+      }
+    } else if (canDamageBossWithPlayerAttack(boss) && boss.tier === 16 && boss.t16Stage === 'MECH' &&
+               checkTier16MechShieldBlock(boss, m.x, m.y, CONFIG.CANVAS_WIDTH, m.y, 16)) {
+      const shPose = computeTier16MechPose(boss);
+      recordTier16MechShieldImpact(boss, shPose ? shPose.shield.x : boss.x - 65, m.y);
+    } else if(canDamageBossWithPlayerAttack(boss) && (chainHits ? chainHits.some(Boolean) : hits(boss))) {
       const multiplier=chainHits?(chainHits[0]?1.5:0.5):1;
       boss.hp=Math.max(0,boss.hp-damage*multiplier);if(boss.hp<1e-7) boss.hp=0;boss.hitFlash=0.06;
       if(boss.hp<=0) {handleBossDefeated();return;}
       if(checkAndTriggerBossPhase2(boss)) return;
     }
     for(const escort of [...state.escorts]) {
-      if(escort.invulnerable || escort.hp<=0 || !hits(escort)) continue;
+      if(escort.invulnerable || escort.hp<=0 || (escort.kind === 'TIER16_CARRIER_DRONE' && escort.x > CONFIG.CANVAS_WIDTH + 10) || !hits(escort)) continue;
       escort.hp-=damage;escort.hitFlash=0.06;
       if(escort.hp<=1e-7) {
-        state.score+=250;spawnExplosion(escort.x,escort.y,'#4adeff',14);
-        if(escort.respawnRemaining>0 && state.boss?.tier===4) state.boss.t4EscortRespawnTimers.push({idx:escort.idx,timer:9});
+        if (escort.kind === 'TIER16_CARRIER_DRONE') {
+          onTier16CarrierDroneDestroyed(escort);
+        } else {
+          state.score+=250;spawnExplosion(escort.x,escort.y,'#4adeff',14);
+          if(escort.respawnRemaining>0 && state.boss?.tier===4) state.boss.t4EscortRespawnTimers.push({idx:escort.idx,timer:9});
+        }
         state.escorts=state.escorts.filter(e=>e!==escort);
       }
     }
@@ -15939,8 +23202,46 @@
       if(consumed)continue;
       // 1. Check hit against active Boss
       if (canDamageBossWithPlayerAttack(state.boss)) {
+        if (state.boss.tier === 16 && state.boss.t16Stage === 'TRIO') {
+          for (const member of [...(state.boss.t16Trio || [])]) {
+            if (member.hp <= 0 || member.entering || isTier16UnitOffscreen(member)) continue;
+            const mBounds = getRotatedBounds(member.x, member.y, member.spec, false, member.scale);
+            if (!pb.hitTargets?.has(member) && checkCircleHitsBounds(pb.x, pb.y, pb.radius, mBounds)) {
+              pb.hitTargets?.add(member);
+              damageTier16TrioMember(state.boss, member, pb.damage);
+              state.score += 25;
+              spawnExplosion(pb.x, pb.y, '#50e5ff', 3);
+              if (!pb.piercing) { state.playerBullets.splice(i, 1); consumed = true; break; }
+            }
+          }
+        } else if (state.boss.tier === 16 && state.boss.t16Stage === 'DETAINER') {
+          const catchHit = checkTier16DetainerCatch(state.boss, pb.prevX ?? pb.x, pb.prevY ?? pb.y, pb.x, pb.y, pb.radius);
+          if (catchHit) {
+            recordTier16DetainerAbsorb(state.boss, catchHit.armKey, pb.x, pb.y, pb.damage);
+            state.playerBullets.splice(i, 1);
+            consumed = true;
+          } else {
+            const hitBoss = checkTier16DetainerBodyHit(state.boss, pb);
+            if (!pb.hitTargets?.has(state.boss) && hitBoss) {
+              pb.hitTargets?.add(state.boss);
+              state.boss.hp = Math.max(0, state.boss.hp - pb.damage);
+              state.boss.hitFlash = 0.08;
+              state.score += 25;
+              spawnExplosion(pb.x, pb.y, '#ff9830', 3);
+              if (!pb.piercing) { state.playerBullets.splice(i, 1); consumed = true; }
+              if (state.boss.hp <= 0) handleBossDefeated();
+            }
+          }
+        } else if (state.boss.tier === 16 && state.boss.t16Stage === 'MECH' &&
+                   checkTier16MechShieldBlock(state.boss, pb.prevX ?? pb.x, pb.prevY ?? pb.y, pb.x, pb.y, pb.radius)) {
+          recordTier16MechShieldImpact(state.boss, pb.x, pb.y);
+          state.playerBullets.splice(i, 1);
+          consumed = true;
+        } else {
         let hitBoss,damageMultiplier=1;
-        if(state.boss.kind==='CHAIN_BOSS') {
+        if (state.boss.tier === 16 && state.boss.t16Stage === 'MECH') {
+          hitBoss = checkTier16MechBodyHit(state.boss, pb);
+        } else if(state.boss.kind==='CHAIN_BOSS') {
           const targets=state.boss.phase2Triggered?[state.boss.segments[0]]:state.boss.segments;
           const hits=targets.map(part=>distSqPointToSegment(part.x,part.y,pb.prevX ?? pb.x,pb.prevY ?? pb.y,pb.x,pb.y)<(22+pb.radius)**2);
           hitBoss=hits.some(Boolean);damageMultiplier=hits[0]?1.5:0.5;
@@ -15973,6 +23274,7 @@
             checkAndTriggerBossPhase2(state.boss);
           }
         }
+        }
       }
       if (consumed) continue;
 
@@ -15980,6 +23282,7 @@
       if (state.escorts.length > 0) {
         for (let k = state.escorts.length - 1; k >= 0; k--) {
           const esc = state.escorts[k];
+          if (esc.kind === 'TIER16_CARRIER_DRONE' && esc.x > CONFIG.CANVAS_WIDTH + 10) continue;
           const eBounds = getRotatedBounds(esc.x, esc.y, esc.spec, false, esc.scale);
           if (!pb.hitTargets?.has(esc) && checkCircleHitsBounds(pb.x, pb.y, pb.radius, eBounds)) {
             pb.hitTargets?.add(esc);
@@ -15996,10 +23299,14 @@
               esc.hitFlash = 0.08;
               spawnExplosion(pb.x, pb.y, '#50e5ff', 4);
               if (esc.hp <= 0) {
-                state.score += 250;
-                spawnExplosion(esc.x, esc.y, '#4adeff', 14);
-                if (esc.respawnRemaining > 0 && state.boss && state.boss.tier === 4) {
-                  state.boss.t4EscortRespawnTimers.push({ idx: esc.idx, timer: 9.0 });
+                if (esc.kind === 'TIER16_CARRIER_DRONE') {
+                  onTier16CarrierDroneDestroyed(esc);
+                } else {
+                  state.score += 250;
+                  spawnExplosion(esc.x, esc.y, '#4adeff', 14);
+                  if (esc.respawnRemaining > 0 && state.boss && state.boss.tier === 4) {
+                    state.boss.t4EscortRespawnTimers.push({ idx: esc.idx, timer: 9.0 });
+                  }
                 }
                 state.escorts.splice(k, 1);
               }
@@ -16071,6 +23378,33 @@
       }
       boss.tier14P3Complete = true;
       boss.tier14P3 = null;
+    }
+    if (boss.tier === 16 && boss.t16Stage === 'TRIO') {
+      transitionTier16TrioToDetainer(boss, false);
+      return;
+    }
+    if (boss.tier === 16 && boss.t16Stage === 'DETAINER') {
+      state.lasers = state.lasers.filter(l => l.kind !== 'TIER16_DETAINER_BEAM');
+      spawnExplosion(boss.x, boss.y, '#ff9830', 34);
+      transitionTier16TrioToMech(boss, false);
+      return;
+    }
+    if (boss.tier === 16 && boss.t16Stage === 'MECH') {
+      spawnExplosion(boss.x, boss.y, '#ff5522', 36);
+      transitionTier16TrioToCarrier(boss, false);
+      return;
+    }
+    if (boss.tier === 16) {
+      boss.t16CarrierQueue = [];
+      boss.t16HatchLaunchQueue = [];
+      boss.t16WarpShockwave = null;
+      boss.t16HeadRailgun = null;
+      boss.t16HeadRailgunShotsLeft = 0;
+      for (const esc of state.escorts) {
+        if (esc.kind === 'TIER16_CARRIER_DRONE') spawnExplosion(esc.x, esc.y, '#ff9838', 12);
+      }
+      state.escorts = state.escorts.filter(e => e.kind !== 'TIER16_CARRIER_DRONE');
+      spawnExplosion(boss.x, boss.y, '#ffaa44', 32);
     }
     if(boss.tier===14) {
       for (const sw of boss.chronosSwords || []) {
@@ -16263,9 +23597,24 @@
 
     // Pick nearest live enemy/boss target ahead of player for light aim assist
     let aimTarget = null;
-    if (state.boss && state.boss.hp > 0 && !state.boss.dyingTimer && !state.boss.entering &&
-        !(state.boss.tier === 8 && state.boss.phase2Active) && !(state.boss.tier === 7 && state.boss.phase2Triggered)) {
-      aimTarget = { x: state.boss.x, y: state.boss.y };
+    if (canDamageBossWithPlayerAttack(state.boss)) {
+      if (state.boss.tier === 16 && state.boss.t16Stage === 'TRIO') {
+        let bestD = Infinity;
+        for (const m of state.boss.t16Trio || []) {
+          if (m.hp <= 0 || m.entering || isTier16UnitOffscreen(m)) continue;
+          const d = Math.hypot(m.x - p.x, m.y - p.y);
+          if (d < bestD) { bestD = d; aimTarget = { x: m.x, y: m.y }; }
+        }
+      } else {
+        aimTarget = { x: state.boss.x, y: state.boss.y };
+      }
+    } else if (state.escorts.some(e => !e.invulnerable && e.hp > 0)) {
+      let bestDist = Infinity;
+      for (const esc of state.escorts) {
+        if (esc.invulnerable || esc.hp <= 0) continue;
+        const d = Math.hypot(esc.x - p.x, esc.y - p.y);
+        if (d < bestDist) { bestDist = d; aimTarget = { x: esc.x, y: esc.y }; }
+      }
     } else if (state.enemies.length > 0) {
       let bestDist = Infinity;
       for (const e of state.enemies) {
@@ -17236,7 +24585,7 @@
 
     // 6. Render Active 3-Stage Lasers (Origin + Tiled Body + Unstretched Rounded Tip)
     for (const beam of state.lasers) {
-      if(!['CHAIN_HEAD','CHAIN_CURRENT'].includes(beam.kind))renderLaserBeam(beam);
+      if(!['CHAIN_HEAD','CHAIN_CURRENT','TIER16_UPPER_LASER'].includes(beam.kind))renderLaserBeam(beam);
     }
     if (state.acidJets.length > 0) renderAcidJets();
     if (state.acidGasPuffs.length > 0) renderAcidGasPuffs();
@@ -17244,6 +24593,11 @@
     if(state.player?.skills.laser.remaining>0) {
       const m=getPlayerSkillLaserOrigin();
       const laser=state.player.skills.laser;
+      let playerLaserLen = CONFIG.CANVAS_WIDTH - m.x;
+      if (state.boss?.tier === 16 && state.boss.t16Stage === 'DETAINER') {
+        const lc = checkTier16DetainerLaserCatch(state.boss, m.x, m.y);
+        if (lc) playerLaserLen = Math.max(24, lc.pos.x - m.x);
+      }
       renderLaserBeam({
         kind:'PLAYER_SKILL',
         stage:3,
@@ -17253,7 +24607,7 @@
         ox:m.x,
         oy:m.y,
         angle:0,
-        length:CONFIG.CANVAS_WIDTH-m.x,
+        length:playerLaserLen,
         elapsed:laser.elapsed,
         stageTimer:laser.remaining,
         stage1Time:0,
@@ -17349,6 +24703,8 @@
       const enemyFlash = e.hitFlash > 0 || suicideStrobe || (e.specialState === 'SUICIDE_ARM' && Math.floor(e.specialTimer * 16) % 2 === 0);
       if (e.tier === 14) {
         renderChronosClockworkShip(e, rotation, enemyFlash);
+      } else if (e.tier === 16) {
+        drawTier16UnitSprite(e);
       } else {
         drawRotatedSprite(e.path, drawX, drawY, e.spec.size, e.scale, rotation, enemyFlash, null, e.phaseOffset || 0);
       }
@@ -17374,12 +24730,13 @@
       if (e.miniRailgun) renderEnemyMiniRailgun(e);
       if (e.tier === 13) renderTier13MinionAttackFx(e);
       if (e.tier === 14) renderTier14MinionAttackFx(e);
+      if (e.tier === 16) renderTier16UnitFx(e);
       if(e.glitch)renderErrorEnemyArtifacts(e,rotation);
       if (e.isTier8Phase2Raider && e.isWeakRaider) {
         ctx.save(); ctx.fillStyle='#ffe366'; ctx.font='bold 12px monospace'; ctx.textAlign='center';
         ctx.fillText('Lv1',Math.round(e.x),Math.round(e.y-32)); ctx.restore();
       }
-      if (!e.entering && !e.retreating && !isSuicideDive && !e.isTier8Phase2Raider && e.tier !== 13 && e.tier !== 14 && e.fireCooldown < 0.32) {
+      if (!e.entering && !e.retreating && !isSuicideDive && !e.isTier8Phase2Raider && e.tier !== 13 && e.tier !== 14 && e.tier !== 16 && e.fireCooldown < 0.32) {
         const muzzles = getRotatedEntityMuzzles(e.x, e.y, e.spec, e.scale, rotation);
         ctx.save();
         ctx.fillStyle = '#ffe366';
@@ -17451,6 +24808,8 @@
         } else if (b.tier === 14) {
           renderChronosClockworkShip(b, b.rotation ?? -Math.PI / 2, b.hitFlash > 0);
           if (b.tier14P3) renderTier14BossPhase3AuraFront(b);
+        } else if (b.tier === 16) {
+          renderTier16Boss(b);
         } else {
           drawRotatedSprite(
             b.path,
@@ -17522,13 +24881,32 @@
         ctx.restore();
       }
 
-      if (state.debugShowHitboxes && !hiddenOffscreen) {
+      if (state.debugShowHitboxes && !hiddenOffscreen && !(b.tier === 16 && b.t16Stage === 'TRIO')) {
         drawDebugEntityBoundsAndMuzzles(b, false);
       }
     }
 
-    // 11. Render Escort Fighters (Tier 04 destructible escorts & Final_Revealed invulnerable escorts)
+    // 11. Render Escort Fighters (Tier 04 destructible escorts, Final_Revealed invulnerable escorts & Tier 16 Carrier drones)
     for (const esc of state.escorts) {
+      if (esc.kind === 'TIER16_CARRIER_DRONE' && esc.launchTimer > 0) continue;
+      if (esc.kind === 'TIER16_CARRIER_DRONE') {
+        const flick = 0.8 + 0.35 * Math.sin((esc.age || 0) * 44);
+        ctx.save();
+        ctx.translate(Math.round(esc.x), Math.round(esc.y));
+        ctx.rotate(esc.rotation ?? -Math.PI / 2);
+        ctx.scale(esc.scale, esc.scale);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const tx of [-11.5, 10.5]) {
+          ctx.fillStyle = 'rgba(255, 138, 28, 0.78)';
+          ctx.beginPath();
+          ctx.moveTo(tx - 1.5, 10);
+          ctx.lineTo(tx, 10 + 7 * flick);
+          ctx.lineTo(tx + 1.5, 10);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
       const flash = esc.hitFlash > 0 || esc.shieldFlash > 0;
       drawRotatedSprite(esc.path, esc.x, esc.y, esc.spec.size, esc.scale, esc.rotation ?? -Math.PI / 2, flash, null, (esc.idx || 0) * 1.37);
       if (esc.invulnerable && esc.shieldFlash > 0) {
@@ -17558,6 +24936,74 @@
       const isSuicide = ex.kind === 'SUICIDE';
 
       ctx.save();
+      if (ex.kind === 'TIER16_LEGENDARY_NUKE') {
+        if (u < 0.08) {
+          ctx.fillStyle = `rgba(255, 32, 52, ${(0.22 * (1 - u / 0.08)).toFixed(2)})`;
+          ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        }
+        const domeR = r * (0.45 + Math.min(1, u * 1.4) * 0.62);
+        const domeGrad = makeSafeRadialGradient(cx, cy, 4, cx, cy, domeR, [
+          [0, `rgba(255, 224, 232, ${(ratio * 0.62).toFixed(2)})`],
+          [0.42, `rgba(255, 32, 52, ${(ratio * 0.42).toFixed(2)})`],
+          [1, 'rgba(120, 0, 16, 0)']
+        ]);
+        if (domeGrad) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = domeGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, domeR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        const frameIdx = Math.min(11, Math.floor(u * 12));
+        const drawSize = Math.round(r * 2.22);
+        const drewBlast = drawOrdnanceSheetFrame(
+          'effects/Tier16_Mech_Blast_Sheet.png', 128, 128, frameIdx, cx, cy, drawSize, drawSize, ex.rot || 0, 1, Math.min(1, ratio * 1.6)
+        );
+        if (!drewBlast) {
+          ctx.fillStyle = `rgba(232, 20, 42, ${(ratio * 0.78).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * (0.4 + u * 0.6), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (u < 0.72) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const waveU = u / 0.72;
+          const wrOuter = r * (0.26 + waveU * 0.78);
+          ctx.strokeStyle = `rgba(228, 22, 46, ${((1 - waveU) * 0.85).toFixed(2)})`;
+          ctx.lineWidth = Math.max(2, 6 * (1 - waveU));
+          ctx.beginPath();
+          ctx.arc(cx, cy, wrOuter, 0, Math.PI * 2);
+          ctx.stroke();
+          if (waveU < 0.65) {
+            const innerU = waveU / 0.65;
+            const wrInner = r * (0.18 + innerU * 0.56);
+            ctx.strokeStyle = `rgba(255, 224, 232, ${((1 - innerU) * 0.78).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.5, 3.2 * (1 - innerU));
+            ctx.beginPath();
+            ctx.arc(cx, cy, wrInner, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          // Crackling crimson EMP filaments around the blast dome
+          for (let ek = 0; ek < 6; ek++) {
+            const ea = (ek / 6) * Math.PI * 2 + u * 2.2;
+            const rA = wrOuter * 0.65;
+            const rB = wrOuter * 0.98;
+            ctx.strokeStyle = `rgba(255, 210, 220, ${((1 - waveU) * 0.85).toFixed(2)})`;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ea) * rA, cy + Math.sin(ea) * rA);
+            ctx.lineTo(cx + Math.cos(ea + 0.14) * ((rA + rB) * 0.5), cy + Math.sin(ea + 0.14) * ((rA + rB) * 0.5));
+            ctx.lineTo(cx + Math.cos(ea) * rB, cy + Math.sin(ea) * rB);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+        continue;
+      }
       // 1. Soft fiery additive light bloom behind cel-shaded pixel blast
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -17700,7 +25146,7 @@
       }
       if (eb.sheetPath) {
         const [sw, sh] = eb.sheetSize || [9, 9];
-        const directional = eb.sheetPath.includes('Crescent') || eb.sheetPath.includes('Needle') || eb.sheetPath.includes('Arrow');
+        const directional = eb.directional === true || eb.sheetPath.includes('Crescent') || eb.sheetPath.includes('Needle') || eb.sheetPath.includes('Arrow') || eb.sheetPath.includes('Bolt');
         const rot = directional
           ? eb.angle
           : (eb.spinAngle !== undefined ? eb.spinAngle : (eb.age || 0) * 3.8);
@@ -17713,6 +25159,119 @@
           ctx.arc(Math.round(eb.x), Math.round(eb.y), Math.max(sw, sh) * (1.35 + (1 - rf) * 0.65), 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
+        }
+        if (eb.isTier16Bolt) {
+          const bScale = eb.scale || CONFIG.BULLET_SCALE;
+          const kind = eb.t16BulletKind || (eb.isMegaCannon ? '509' : '376');
+          if (kind === 'mech_nuke') {
+            const pulse = 0.5 + 0.5 * Math.sin((eb.age || 0) * 12);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const rad = Math.round(bScale * 15);
+            const gNuke = makeSafeRadialGradient(Math.round(eb.x), Math.round(eb.y), 2, Math.round(eb.x), Math.round(eb.y), rad, [
+              [0, 'rgba(255, 224, 228, 0.75)'],
+              [0.45, `rgba(255, 24, 42, ${(0.45 + pulse * 0.20).toFixed(2)})`],
+              [1, 'rgba(180, 0, 18, 0)']
+            ]);
+            if (gNuke) {
+              ctx.fillStyle = gNuke;
+              ctx.beginPath();
+              ctx.arc(Math.round(eb.x), Math.round(eb.y), rad, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // Subtle diegetic implosion pinch right on the orb in final 38px before detonation (no range ring!)
+            const remDist = Math.min((eb.detonateDist || 560) - (eb.travelDist || 0), (eb.x || 999) - 120);
+            if (remDist <= 38) {
+              const pinch = Math.max(0, Math.min(1, 1 - remDist / 38));
+              const spDist = 18 * (1 - pinch * 0.72);
+              ctx.strokeStyle = `rgba(255, 232, 238, ${(0.45 + pinch * 0.55).toFixed(2)})`;
+              ctx.lineWidth = 1.8;
+              for (let k = 0; k < 4; k++) {
+                const a = k * (Math.PI / 2) + (eb.age || 0) * 8;
+                ctx.beginPath();
+                ctx.moveTo(Math.round(eb.x + Math.cos(a) * (spDist + 6)), Math.round(eb.y + Math.sin(a) * (spDist + 6)));
+                ctx.lineTo(Math.round(eb.x + Math.cos(a) * spDist), Math.round(eb.y + Math.sin(a) * spDist));
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          } else if (kind === 'detainer_throw') {
+            const pulse = 0.5 + 0.5 * Math.sin((eb.age || 0) * 18);
+            const ageNow = eb.age || 0;
+            const bCos = Math.cos(rot), bSin = Math.sin(rot);
+            const tailOuterX = eb.x - bCos * 96;
+            const tailOuterY = eb.y - bSin * 96;
+            const tailInnerX = eb.x - bCos * 64;
+            const tailInnerY = eb.y - bSin * 64;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const cometGrad = ctx.createLinearGradient(eb.x, eb.y, tailOuterX, tailOuterY);
+            cometGrad.addColorStop(0, 'rgba(255, 224, 140, 0.85)');
+            cometGrad.addColorStop(0.45, 'rgba(255, 138, 28, 0.52)');
+            cometGrad.addColorStop(1, 'rgba(255, 88, 12, 0)');
+            ctx.strokeStyle = cometGrad;
+            ctx.lineWidth = Math.round(bScale * 13);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(Math.round(eb.x), Math.round(eb.y));
+            ctx.lineTo(Math.round(tailOuterX), Math.round(tailOuterY));
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(255, 248, 215, 0.88)';
+            ctx.lineWidth = Math.round(bScale * 5.2);
+            ctx.beginPath();
+            ctx.moveTo(Math.round(eb.x), Math.round(eb.y));
+            ctx.lineTo(Math.round(tailInnerX), Math.round(tailInnerY));
+            ctx.stroke();
+
+            const rad = Math.round(bScale * 17);
+            const haloG = makeSafeRadialGradient(Math.round(eb.x), Math.round(eb.y), 3, Math.round(eb.x), Math.round(eb.y), rad, [
+              [0, 'rgba(255, 252, 228, 0.92)'],
+              [0.45, `rgba(255, 152, 34, ${(0.52 + pulse * 0.22).toFixed(2)})`],
+              [1, 'rgba(255, 92, 12, 0)']
+            ]);
+            if (haloG) {
+              ctx.fillStyle = haloG;
+              ctx.beginPath();
+              ctx.arc(Math.round(eb.x), Math.round(eb.y), rad, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.strokeStyle = 'rgba(255, 214, 108, 0.86)';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(Math.round(eb.x), Math.round(eb.y), Math.round(bScale * 9.5), ageNow * 10, ageNow * 10 + Math.PI * 1.45);
+            ctx.stroke();
+            ctx.restore();
+          } else if (kind === '509') {
+            const pulse = 0.5 + 0.5 * Math.sin((eb.age || 0) * 14);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = `rgba(255, 134, 28, ${(0.22 + pulse * 0.14).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(Math.round(eb.x), Math.round(eb.y), Math.round(bScale * 14.5), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (kind === '514') {
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 92, 22, 0.22)';
+            ctx.beginPath();
+            ctx.arc(Math.round(eb.x), Math.round(eb.y), Math.round(bScale * 7.2), 0, Math.PI * 2);
+            ctx.fill();
+            const rem = (eb.detonateDist || 560) - (eb.travelDist || 0);
+            if (rem <= 120) {
+              const armFrac = Math.max(0, Math.min(1, 1 - rem / 120));
+              ctx.strokeStyle = `rgba(255, 198, 92, ${(0.35 + armFrac * 0.55).toFixed(2)})`;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.arc(Math.round(eb.x), Math.round(eb.y), Math.round((eb.blastRadius || 46) * (0.4 + armFrac * 0.6)), 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+          const trailDist = kind === 'detainer_throw' ? 22 : (kind === '509' ? 14 : (kind === '514' ? 10 : 7));
+          const tailX = eb.x - Math.cos(rot) * trailDist;
+          const tailY = eb.y - Math.sin(rot) * trailDist;
+          drawSpriteSheetFrame(eb.sheetPath, Math.max(0, Math.abs(eb.age || 0) * (eb.sheetFps || 18) - 1), sw, sh, tailX, tailY, bScale, rot, 0.25);
         }
         const drawn = drawSpriteSheetFrame(eb.sheetPath, Math.abs(eb.age || 0) * (eb.sheetFps || 12), sw, sh, eb.x, eb.y, eb.scale || CONFIG.BULLET_SCALE, rot);
         if (drawn) continue;
@@ -18455,7 +26014,7 @@
       }
 
       // 4. Radial charge bloom + shrinking outer lock-on ring + Charge spritesheet + 4-point star flare
-      const chargeR = Math.max(24, Math.min(54, activeHalf * 2.4));
+      const chargeR = Math.max(beam.smallLaser ? 12 : 24, Math.min(72, activeHalf * 2.4));
       const cBloom = makeSafeRadialGradient(0, 0, 2, 0, 0, chargeR, [
         [0, 'rgba(255, 255, 255, 0.92)'],
         [0.36, `rgba(${pal.rgb}, ${(0.64 + pulse * 0.20).toFixed(2)})`],
@@ -18466,23 +26025,23 @@
       ctx.arc(0, 0, chargeR, 0, Math.PI * 2);
       ctx.fill();
 
-      const chSize = Math.max(54, Math.min(96, activeHalf * 4.2));
+      const chSize = Math.max(beam.smallLaser ? 28 : 54, Math.min(132, activeHalf * 4.2));
       drawAcidLocalSheetFrame(`effects/Lasers_V2/Charge_${v2Color}_Sheet.png`, 40, 40, beamElapsed * 18, 0, 0, chSize, chSize, 0.5, true);
 
-      const lockR = Math.max(7, (1 - frac) * 28 + 7);
+      const lockR = Math.max(beam.smallLaser ? 4 : 7, (1 - frac) * (beam.smallLaser ? 16 : 28) + (beam.smallLaser ? 4 : 7));
       ctx.strokeStyle = st === 2 ? '#ffffff' : pal.hot;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = beam.smallLaser ? 1.4 : 1.8;
       ctx.beginPath();
       ctx.arc(0, 0, lockR, 0, Math.PI * 2);
       ctx.stroke();
 
-      const starSpan = 14 + frac * 14 + pulse * 5;
+      const starSpan = (beam.smallLaser ? 7 : 14) + frac * (beam.smallLaser ? 7 : 14) + pulse * (beam.smallLaser ? 2.5 : 5);
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.ellipse(0, 0, starSpan, 2.0, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, starSpan, beam.smallLaser ? 1.3 : 2.0, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.ellipse(0, 0, 2.0, starSpan, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, beam.smallLaser ? 1.3 : 2.0, starSpan, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (v2BeamInfo || beam.kind === 'PLAYER_SKILL') {
       const stage3Elapsed = Math.max(0, beamElapsed - (beam.stage1Time || 0) - (beam.stage2Time || 0));
@@ -18493,10 +26052,27 @@
       const ignition = Math.max(0, 1 - stage3Elapsed / 0.14);
       const pulse = 0.5 + 0.5 * Math.sin(stage3Elapsed * 26);
       const activeHalf = getLaserStageThicknessPx(beam, 3) / 2;
-      const beamHalf = Math.max(8, activeHalf) * tailFade * (1.16 + ignition * 0.24);
+      const beamHalf = Math.max(beam.smallLaser ? 3.5 : 8, activeHalf) * tailFade * (1.16 + ignition * 0.24);
+      const isT16Spotlight = beam.kind === 'TIER16_SPOTLIGHT';
 
       ctx.save();
       ctx.globalAlpha = tailFade;
+
+      if (isT16Spotlight) {
+        // Intense outer heat-pressure aura behind dreadnought spotlight beams
+        const heatHalf = beamHalf * 1.35 * 2.2;
+        const heatGrad = makeSafeLinearGradient(0, -heatHalf, 0, heatHalf, [
+          [0, `rgba(${pal.deepRgb}, 0)`],
+          [0.32, `rgba(${pal.rgb}, 0.22)`],
+          [0.50, 'rgba(255, 232, 168, 0.36)'],
+          [0.68, `rgba(${pal.rgb}, 0.22)`],
+          [1, `rgba(${pal.deepRgb}, 0)`]
+        ]);
+        if (heatGrad) {
+          ctx.fillStyle = heatGrad;
+          ctx.fillRect(0, -heatHalf, visLen, heatHalf * 2);
+        }
+      }
 
       // 1. Volumetric vertical plasma bloom gradient (smooth zero-to-zero feather)
       const bloomHalf = beamHalf * 2.2;
@@ -18535,7 +26111,7 @@
       }
 
       // 3. Undulating superheated white plasma core spine + soft inner hot sheath
-      const coreHalf = Math.max(3.0, beamHalf * (0.30 + pulse * 0.08 + ignition * 0.14));
+      const coreHalf = Math.max(beam.smallLaser ? 1.4 : 3.0, beamHalf * (0.30 + pulse * 0.08 + ignition * 0.14));
       const spineStep = Math.max(24, visLen / 22);
       ctx.fillStyle = `rgba(${pal.rgb}, 0.42)`;
       ctx.fillRect(0, -coreHalf * 1.55, visLen, coreHalf * 3.1);
@@ -18595,7 +26171,7 @@
       }
 
       // 5. Blazing Muzzle Flare + anamorphic lens cross at beam origin
-      const mzBloomR = Math.max(24, beamHalf * 2.5);
+      const mzBloomR = Math.max(beam.smallLaser ? 12 : 24, beamHalf * 2.5);
       const mzGrad = makeSafeRadialGradient(0, 0, 2, 0, 0, mzBloomR, [
         [0, 'rgba(255, 255, 255, 0.95)'],
         [0.42, `rgba(${pal.rgb}, 0.65)`],
@@ -18606,7 +26182,7 @@
       ctx.arc(0, 0, mzBloomR, 0, Math.PI * 2);
       ctx.fill();
 
-      const muzzleSize = Math.max(56, beamHalf * 3.8);
+      const muzzleSize = Math.max(beam.smallLaser ? 28 : 56, beamHalf * 3.8);
       drawAcidLocalSheetFrame(
         `effects/Lasers_V2/Muzzle_${v2Color}_Sheet.png`,
         48,
@@ -18620,9 +26196,29 @@
         true
       );
 
+      if (isT16Spotlight) {
+        const pulseStep = 190;
+        const pulseOff = (stage3Elapsed * 980) % pulseStep;
+        for (let d = pulseOff; d < visLen - 16; d += pulseStep) {
+          ctx.fillStyle = 'rgba(255, 248, 210, 0.72)';
+          ctx.beginPath();
+          ctx.ellipse(Math.round(d), 0, 26, Math.max(4, beamHalf * 0.42), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const glintPulse = 0.55 + 0.45 * Math.sin(stage3Elapsed * 42 + (beam.followBossMuzzleIndex || 0) * 1.9);
+        const gSpan = (28 + glintPulse * 24) * tailFade;
+        ctx.fillStyle = `rgba(255, 245, 195, ${(0.75 * glintPulse).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, gSpan, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.4, gSpan, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.beginPath();
-      ctx.ellipse(4, 0, Math.max(18, beamHalf * 1.45), 2.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(4, 0, Math.max(beam.smallLaser ? 9 : 18, beamHalf * 1.45), beam.smallLaser ? 1.4 : 2.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
       ctx.ellipse(2, 0, 2.2, Math.max(20, beamHalf * 1.85), 0, 0, Math.PI * 2);
@@ -19240,6 +26836,9 @@
     'enemies/Tier_12/Enemy_03.png': { padBottom: 4, rects: [{ x: 11, y: 33, w: 10, h: 7 }] },
     'enemies/Tier_12/Enemy_04.png': { padBottom: 4, rects: [{ x: 2, y: 28, w: 2, h: 5 }, { x: 8, y: 25, w: 2, h: 5 }, { x: 14, y: 28, w: 4, h: 7 }, { x: 22, y: 25, w: 2, h: 5 }, { x: 28, y: 28, w: 2, h: 5 }] },
 
+    'enemies/Tier_16/Enemy_01.png': { padBottom: 4, rects: [{ x: 29, y: 28, w: 6, h: 4 }] },
+    'enemies/Tier_16/Enemy_02.png': { padBottom: 4, rects: [{ x: 28, y: 28, w: 8, h: 3 }] },
+
     'bosses/Final_Boss/Final_Boss_Revealed_Body.png': {
       padBottom: 4,
       rects: [{ x: 9, y: 47, w: 3, h: 3 }, { x: 24, y: 47, w: 2, h: 2 }, { x: 31, y: 42, w: 9, h: 8 }, { x: 44, y: 47, w: 2, h: 2 }, { x: 58, y: 47, w: 3, h: 3 }]
@@ -19594,6 +27193,41 @@
     ctx.restore();
   }
 
+  function drawPivotedSprite(relPath, worldX, worldY, size, pivotLocal, scale, angleRad, flashWhite) {
+    const img = assets.images.get(relPath);
+    const [w, h] = size;
+    const dw = Math.round(w * scale);
+    const dh = Math.round(h * scale);
+    const ox = -Math.round((pivotLocal?.x ?? w / 2) * scale);
+    const oy = -Math.round((pivotLocal?.y ?? h / 2) * scale);
+
+    ctx.save();
+    ctx.translate(Math.round(worldX), Math.round(worldY));
+    if (angleRad !== 0) {
+      ctx.rotate(angleRad);
+    }
+    if (img) {
+      if (flashWhite && flashCtx && typeof flashCtx.clearRect === 'function') {
+        if (flashCanvas.width < dw) flashCanvas.width = dw;
+        if (flashCanvas.height < dh) flashCanvas.height = dh;
+        flashCtx.imageSmoothingEnabled = false;
+        flashCtx.globalCompositeOperation = 'source-over';
+        flashCtx.clearRect(0, 0, dw, dh);
+        flashCtx.drawImage(img, 0, 0, dw, dh);
+        flashCtx.globalCompositeOperation = 'source-atop';
+        flashCtx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        flashCtx.fillRect(0, 0, dw, dh);
+        ctx.drawImage(flashCanvas, 0, 0, dw, dh, ox, oy, dw, dh);
+      } else {
+        ctx.drawImage(img, ox, oy, dw, dh);
+      }
+    } else {
+      ctx.fillStyle = flashWhite ? '#ffffff' : '#ff9838';
+      ctx.fillRect(ox, oy, dw, dh);
+    }
+    ctx.restore();
+  }
+
   function drawDebugEntityBoundsAndMuzzles(entity, isPlayer) {
     const b = getRotatedBounds(entity.x, entity.y, entity.spec, isPlayer, entity.scale);
     ctx.save();
@@ -19649,7 +27283,7 @@
   }
 
   function getFormattedTimerText() {
-    if (state.phase !== 'WAVE') {
+    if (state.phase !== 'WAVE' || (state.boss?.tier === 16 && state.boss.t16Stage === 'TRIO')) {
       return 'Boss';
     }
     const totalSec = Math.floor(state.cumulativeWaveTime + 1e-6);
@@ -19709,16 +27343,23 @@
       }
     }
 
-    // 3. Top-Center Boss Health Bar (64x32 native at 4x = 256x128)
-    if (state.boss && state.phase !== 'WAVE') {
+    // 3. Top-Center Boss Health Bar (64x32 native at 4x = 256x128; compact 2x trio bars for Stage 16 Vanguard)
+    if (state.boss && (state.phase !== 'WAVE' || (state.boss.tier === 16 && state.boss.t16Stage === 'TRIO'))) {
       const handBars=state.boss.errorP3?.hands;
-      for(const [barIndex,health] of (handBars||[state.boss]).entries()) {
+      const trioBars = !handBars && state.boss.tier === 16 && state.boss.t16Stage === 'TRIO'
+        ? (state.boss.t16Trio || [])
+        : null;
+      const barEntries = handBars || trioBars || [state.boss];
+      for(const [barIndex,health] of barEntries.entries()) {
       const barId = state.boss.barId;
-      const barScale = CONFIG.BOSS_BAR_SCALE;
+      const barScale = trioBars ? 2 : CONFIG.BOSS_BAR_SCALE;
       const barW = CONFIG.BOSS_BAR_NATIVE_W * barScale;
       const barH = CONFIG.BOSS_BAR_NATIVE_H * barScale;
-      const barX = Math.round((CONFIG.CANVAS_WIDTH - barW) / 2+(handBars?(barIndex===0?-145:145):0));
-      const barY = 38;
+      const barOffset = handBars
+        ? (barIndex === 0 ? -145 : 145)
+        : (trioBars ? (barIndex - 1) * 136 : 0);
+      const barX = Math.round((CONFIG.CANVAS_WIDTH - barW) / 2 + barOffset);
+      const barY = trioBars ? 50 : 38;
 
       const emptyImg = assets.images.get(`ui/boss_bars/${barId}_Empty.png`);
       const fillImg  = assets.images.get(`ui/boss_bars/${barId}_Fill.png`);
@@ -19845,6 +27486,18 @@
       if(handBars) {
         ctx.save();ctx.textAlign='center';ctx.fillStyle=health.hp>0?'#b8faff':'#915576';ctx.font='bold 12px monospace';
         ctx.fillText(`${barIndex===0?'UPPER':'LOWER'} HAND · ${Math.ceil(health.hp)} / ${health.maxHp}`,barX+barW/2,barY+barH-8);ctx.restore();
+      } else if (trioBars) {
+        const unitLabel = health.t16?.variant || `V${barIndex + 1}`;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = health.hp > 0 ? '#ffd090' : '#785c48';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(
+          health.hp > 0 ? `${unitLabel} · ${Math.ceil(health.hp)}/${health.maxHp}` : `${unitLabel} · KO`,
+          barX + barW / 2,
+          barY + 55
+        );
+        ctx.restore();
       }
       }
     }
@@ -19862,7 +27515,9 @@
       if (state.mode === 'REWARD') {
         stageEl.textContent = `TIER ${String(state.rewardPendingTier).padStart(2,'0')} REWARD`;
       } else if (state.phase === 'WAVE') {
-        stageEl.textContent = `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} WAVE`;
+        stageEl.textContent = (state.boss?.tier === 16 && state.boss.t16Stage === 'TRIO')
+          ? `TIER ${String(getStageNumber(16)).padStart(2,'0')} WAVE · VANGUARD (${(state.boss.t16Trio || []).filter(m => m.hp > 0).length}/3)`
+          : `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} WAVE`;
       } else if (state.phase === 'TEST') {
         stageEl.textContent = `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} PATTERN TEST`;
       } else if (state.phase === 'BOSS') {
@@ -19876,7 +27531,15 @@
                 ? (state.boss.tier14P3.phase === 'REVIVING'
                   ? `TIER ${String(getStageNumber(14)).padStart(2,'0')} REVIVAL`
                   : `TIER ${String(getStageNumber(14)).padStart(2,'0')} DOOMSDAY CLOCK`)
-                : `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} BOSS`)));
+                  : (state.boss?.tier === 16
+                    ? (state.boss.t16Stage === 'TRIO'
+                      ? `TIER ${String(getStageNumber(16)).padStart(2,'0')} VANGUARD (${(state.boss.t16Trio || []).filter(m => m.hp > 0).length}/3)`
+                      : (state.boss.t16Stage === 'DETAINER'
+                        ? `TIER ${String(getStageNumber(16)).padStart(2,'0')} ASTRO DETAINER`
+                        : (state.boss.t16Stage === 'MECH'
+                          ? `TIER ${String(getStageNumber(16)).padStart(2,'0')} ASTRO JUGGERNAUT`
+                          : `TIER ${String(getStageNumber(16)).padStart(2,'0')} CARRIER (670)`)))
+                    : `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} BOSS`)))) ;
       } else if (state.phase === 'FINAL_SHADOW') {
         stageEl.textContent = 'FINAL BOSS (SHADOW)';
       } else if (state.phase === 'FINAL_REVEALED') {
@@ -20095,13 +27758,16 @@
       jumpToTierWave(tier);
     } else if (action === 'jump-boss') {
       const tier = Number(btn.dataset.tier) || state.currentTier;
+      const mainBossOnly = btn.dataset.main670 === '1';
+      const mechBoss = btn.dataset.mech === '1';
       hideRewardModal();
       hideOverlay();
       state.mode = 'PLAYING';
       state.currentTier = tier;
       state.tierWaveElapsed = state.waveDuration;
       state.cumulativeWaveTime = getStageNumber(tier) * CONFIG.WAVE_DURATION;
-      startTierBoss(tier);
+      startTierBoss(tier, { mainBossOnly, mechBoss });
+      updateHudBadges();
     } else if (action === 'jump-shadow') {
       hideRewardModal();
       hideOverlay();
@@ -20293,6 +27959,122 @@
         advanceTier14Phase3ToHour(state.boss, 12);
       }
       updateHudBadges();
+    } else if (['trigger-b16-detainer-rush', 'trigger-b16-detainer-blade', 'trigger-b16-detainer-absorb', 'trigger-b16-detainer-beam', 'trigger-b16-detainer-laser-absorb'].includes(action)) {
+      hideRewardModal();
+      hideOverlay();
+      state.mode = 'PLAYING';
+      state.currentTier = 16;
+      state.cumulativeWaveTime = getStageNumber(16) * CONFIG.WAVE_DURATION;
+      if (!state.boss || state.boss.tier !== 16 || state.boss.t16Stage !== 'DETAINER') {
+        startTierBoss(16, { mainBossOnly: false, mechBoss: false });
+      }
+      state.lasers = state.lasers.filter(l => l.kind !== 'TIER16_DETAINER_BEAM');
+      state.boss.entering = false;
+      state.boss.x = state.boss.homeX;
+      state.boss.y = state.boss.homeY;
+      const d = state.boss.t16Detainer;
+      if (d) {
+        d.warpHidden = false;
+        d.laserCatchCooldown = 0;
+        if (action === 'trigger-b16-detainer-rush') {
+          startTier16DetainerRush(state.boss);
+        } else if (action === 'trigger-b16-detainer-blade') {
+          const py = state.player ? state.player.y : state.boss.homeY;
+          const px = state.player ? state.player.x : 220;
+          d.warpOriginX = state.boss.homeX;
+          d.warpOriginY = state.boss.homeY;
+          d.activeArm = py >= state.boss.y ? 'L' : 'R';
+          d.swipeDir = d.activeArm === 'L' ? 1 : -1;
+          state.boss.x = Math.max(340, Math.min(state.boss.homeX - 45, px + 165));
+          state.boss.y = Math.max(125, Math.min(CONFIG.CANVAS_HEIGHT - 125, py));
+          state.boss.exemptFromRightThird = true;
+          d.state = 'SWIPE_WINDUP';
+          d.timer = 0.34;
+          d.arms[d.activeArm].clawOpen = 0.0;
+          d.arms[d.activeArm].bladeAlpha = 1.0;
+        } else if (action === 'trigger-b16-detainer-absorb') {
+          d.state = 'ABSORB_STANCE';
+          d.timer = 2.6;
+          d.absorbedShots = 0;
+          d.absorbedPower = 0;
+          d.arms.L.sh = Math.PI - 0.34;
+          d.arms.L.el = Math.PI + 0.58;
+          d.arms.L.hub = Math.PI + 0.10;
+          d.arms.L.boomExt = 0.18;
+          d.arms.L.clawOpen = 1.08;
+          d.arms.L.bladeAlpha = 0;
+          d.arms.R.sh = Math.PI + 0.34;
+          d.arms.R.el = Math.PI - 0.58;
+          d.arms.R.hub = Math.PI - 0.10;
+          d.arms.R.boomExt = 0.18;
+          d.arms.R.clawOpen = 1.08;
+          d.arms.R.bladeAlpha = 0;
+        } else if (action === 'trigger-b16-detainer-beam') {
+          d.state = 'CLAW_BEAM';
+          d.timer = 3.2;
+          d.beamElapsed = 0;
+          d.arms.L.clawOpen = 1.05;
+          d.arms.R.clawOpen = 1.05;
+          startTier16DetainerClawBeams(state.boss, 0.45, 0.18, 2.5);
+        } else if (action === 'trigger-b16-detainer-laser-absorb') {
+          state.boss.hp = Math.max(1, Math.min(state.boss.hp, Math.round(state.boss.maxHp * 0.72)));
+          if (state.player) {
+            state.player.y = Math.max(140, Math.min(CONFIG.CANVAS_HEIGHT - 140, state.boss.y));
+            state.player.skills.laser.cooldown = 0;
+            usePlayerSkill('laser');
+            state.player.skills.laser.remaining = 1.65;
+            tryStartTier16DetainerLaserAbsorb(state.boss, getPlayerSkillLaserOrigin());
+          }
+        }
+      }
+      updateHudBadges();
+    } else if (action === 'trigger-b16-mech-berserk') {
+      hideRewardModal();
+      hideOverlay();
+      state.mode = 'PLAYING';
+      state.currentTier = 16;
+      state.cumulativeWaveTime = getStageNumber(16) * CONFIG.WAVE_DURATION;
+      if (!state.boss || state.boss.tier !== 16 || state.boss.t16Stage !== 'MECH') {
+        startTierBoss(16, { mainBossOnly: false, mechBoss: true });
+      }
+      state.boss.entering = false;
+      state.boss.x = state.boss.homeX;
+      state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
+      enterTier16MechBerserk(state.boss);
+      updateHudBadges();
+    } else if (action === 'trigger-b16-carrier-railgun') {
+      hideRewardModal();
+      hideOverlay();
+      state.mode = 'PLAYING';
+      state.currentTier = 16;
+      state.cumulativeWaveTime = getStageNumber(16) * CONFIG.WAVE_DURATION;
+      if (!state.boss || state.boss.tier !== 16 || state.boss.t16Stage !== 'CARRIER') {
+        startTierBoss(16, { mainBossOnly: true });
+      }
+      state.boss.entering = false;
+      state.boss.x = state.boss.homeX;
+      state.boss.y = state.boss.homeY;
+      state.boss.t16CarrierMode = 'COMBAT';
+      state.boss.t16AttackCooldown = 99;
+      state.boss.t16HeadRailgun = null;
+      state.boss.t16HeadRailgunShotsLeft = 0;
+      state.boss.t16HeadRailgunCooldown = 0;
+      startTier16CarrierHeadSweep(state.boss, 1, 0.45, 0.45, 0.36, 2);
+      updateHudBadges();
+    } else if (action === 'trigger-b16-carrier-assault') {
+      hideRewardModal();
+      hideOverlay();
+      state.mode = 'PLAYING';
+      state.currentTier = 16;
+      state.cumulativeWaveTime = getStageNumber(16) * CONFIG.WAVE_DURATION;
+      if (!state.boss || state.boss.tier !== 16 || state.boss.t16Stage !== 'CARRIER') {
+        startTierBoss(16, { mainBossOnly: true });
+      }
+      state.boss.entering = false;
+      state.boss.x = state.boss.homeX;
+      state.boss.y = state.boss.homeY;
+      startTier16CarrierAssault(state.boss);
+      updateHudBadges();
     } else if (['trigger-b15-spray', 'trigger-b15-drums', 'trigger-b15-bomb', 'trigger-b15-exec'].includes(action)) {
       hideRewardModal();
       hideOverlay();
@@ -20375,7 +28157,14 @@
         state.boss.entering = false;
         if(state.boss.errorP3)for(const h of state.boss.errorP3.hands)window.ErrorPhase3.hit(state.boss.errorP3,h,2500);
         else if (state.boss.tier14P3 && state.boss.tier14P3.phase !== 'COMBAT') { /* revives invulnerably */ }
+        else if (state.boss.tier === 16 && state.boss.t16Stage === 'TRIO') {
+          const alive = (state.boss.t16Trio || []).find(m => m.hp > 0);
+          if (alive) damageTier16TrioMember(state.boss, alive, Math.max(1, Math.floor(alive.maxHp * 0.5)));
+        }
         else state.boss.hp = Math.max(1, Math.floor(state.boss.hp - state.boss.maxHp * 0.25));
+        if (state.boss.tier === 16 && state.boss.t16Stage === 'MECH' && state.boss.hp <= state.boss.maxHp * 0.30) {
+          enterTier16MechBerserk(state.boss);
+        }
         checkAndTriggerBossPhase2(state.boss);
         updateHudBadges();
       }
@@ -20385,6 +28174,9 @@
         else if (state.boss.tier8P3) { state.boss.tier8P3.remaining = 0; finishTier8Phase3(state.boss); }
         else if (state.boss.tier13P3) { state.boss.tier13P3.remaining = 0; finishTier13Phase3(state.boss); }
         else if (state.boss.tier14P3) { state.chronosExecution = null; state.boss.tier14P3.phase = 'COMBAT'; state.boss.hp = 0; handleBossDefeated(); }
+        else if (state.boss.tier === 16 && state.boss.t16Stage === 'TRIO') { transitionTier16TrioToDetainer(state.boss, true); }
+        else if (state.boss.tier === 16 && state.boss.t16Stage === 'DETAINER') { transitionTier16TrioToMech(state.boss, true); }
+        else if (state.boss.tier === 16 && state.boss.t16Stage === 'MECH') { transitionTier16TrioToCarrier(state.boss, true); }
         else {state.boss.hp = 0;handleBossDefeated();}
       }
     } else if (action === 'toggle-invincible') {
@@ -20429,6 +28221,7 @@
     state.cumulativeWaveTime = (getStageNumber(t) - 1) * CONFIG.WAVE_DURATION;
     state.enemySpawnTimer = 0.25;
     if(t===11)startChainBoss({combat:false,campaign:true});
+    if(t===16)startTier16TrioWave();
     updateHudBadges();
   }
 
@@ -20660,6 +28453,35 @@
     renderAcidExposureHUD,
     addAcidExposure,
     killPlayerByAcidExposure,
+    spawnTier16CannonBolt,
+    detonateTier16Shell,
+    startTier16TrioWave,
+    initTier16UnitState,
+    updateTier16Unit,
+    drawTier16UnitSprite,
+    renderTier16UnitFx,
+    initTier16Boss,
+    transitionTier16TrioToDetainer,
+    computeTier16DetainerPose,
+    checkTier16DetainerCatch,
+    checkTier16DetainerLaserCatch,
+    startTier16DetainerRush,
+    transitionTier16TrioToMech,
+    enterTier16MechBerserk,
+    transitionTier16TrioToCarrier,
+    computeTier16MechPose,
+    damageTier16TrioMember,
+    getTier16BossTurretTip,
+    getTier16BossHeadMuzzles,
+    spawnTier16CarrierSpotlightBeam,
+    spawnTier16CarrierUpperBeam,
+    startTier16CarrierHeadSweep,
+    startTier16CarrierSpotlightPattern,
+    startTier16CarrierAssault,
+    spawnTier16CarrierDrone,
+    spawnTier16CarrierSquadron,
+    updateTier16Boss,
+    renderTier16Boss,
     computeEnemyFireInterval,
     step: (dt) => {
       updateGame(dt);
@@ -20730,16 +28552,48 @@
     } else if (params.get('reward')) {
       const rt = Number(params.get('reward')) || 2;
       openRewardSelection(rt);
-    } else if (params.get('tier13Wave') === '1' || params.get('tier14Wave') === '1' || params.get('tier15Wave') === '1') {
-      const waveTier = params.get('tier15Wave') === '1' ? 15 : (params.get('tier14Wave') === '1' ? 14 : 13);
-      state.phase = 'WAVE';
-      state.currentTier = waveTier;
-      for (let i = 1; i <= 4; i++) {
-        const e = spawnWaveEnemy(waveTier, { enemyIdx: i });
-        e.entering = false;
-        e.x = e.homeX = 1040;
-        e.y = e.homeY = 120 + (i - 1) * 165;
-        e.fireCooldown = 0.25 + i * 0.1;
+    } else if (params.get('tier13Wave') === '1' || params.get('tier14Wave') === '1' || params.get('tier15Wave') === '1' || params.get('tier16Wave') === '1') {
+      if (params.get('inv') === '1') state.debugInvincible = true;
+      if (params.get('tier16Wave') === '1') {
+        jumpToTierWave(16);
+        if (state.boss?.t16Trio) {
+          const demo = params.get('t16Demo');
+          for (const m of state.boss.t16Trio) {
+            m.entering = false;
+            m.x = m.homeX;
+            m.y = m.homeY;
+            if (m.t16) {
+              if (demo === 'ram514') {
+                if (m.enemyIdx === 2) { m.t16.cycleCount = 1; m.t16.mode = 'IDLE'; m.t16.timer = 0.02; }
+                else { m.t16.timer = 99; }
+              } else if (demo === 'dash376') {
+                if (m.enemyIdx === 1) { m.t16.cycleCount = 2; m.t16.mode = 'IDLE'; m.t16.timer = 0.02; }
+                else { m.t16.timer = 99; }
+              } else if (demo === 'evade') {
+                m.t16.timer = 99;
+                if (m.enemyIdx === 3 && state.player) {
+                  m.y = state.player.y;
+                  m.moveTargetY = state.player.y;
+                  m.moveRetargetTimer = 99;
+                }
+              } else {
+                m.t16.timer = 0.08 + (m.enemyIdx || 1) * 0.06;
+              }
+            }
+          }
+          state.boss.entering = false;
+        }
+      } else {
+        const waveTier = params.get('tier15Wave') === '1' ? 15 : (params.get('tier14Wave') === '1' ? 14 : 13);
+        state.phase = 'WAVE';
+        state.currentTier = waveTier;
+        for (let i = 1; i <= 4; i++) {
+          const e = spawnWaveEnemy(waveTier, { enemyIdx: i });
+          e.entering = false;
+          e.x = e.homeX = 1040;
+          e.y = e.homeY = 120 + (i - 1) * 165;
+          e.fireCooldown = 0.25 + i * 0.1;
+        }
       }
       const secs = Math.max(0, Math.min(10, Number(params.get('simSeconds')) || 0));
       for (let i = 0; i < secs * 25; i++) updateGame(0.04);
@@ -20748,9 +28602,189 @@
       const t = getPatternTier(Number(params.get('tier')) || 1);
       state.currentTier = t;
       state.cumulativeWaveTime = getStageNumber(t) * CONFIG.WAVE_DURATION;
-      startTierBoss(t);
+      startTierBoss(t, {
+        mainBossOnly: params.get('main670') === '1',
+        mechBoss: Boolean(params.get('mechDemo')) || params.get('mech') === '1'
+      });
       state.boss.entering = false;
       if(state.boss.kind!=='CHAIN_BOSS')state.boss.x = state.boss.homeX;
+      if (t === 16 && state.boss.t16Stage === 'DETAINER' && state.boss.t16Detainer) {
+        const detDemo = params.get('detainerDemo');
+        const d = state.boss.t16Detainer;
+        if (detDemo === 'rush') {
+          startTier16DetainerRush(state.boss);
+        } else if (detDemo === 'throw') {
+          d.throwArm = 'L';
+          d.pendingThrowCount = 3;
+          d.pendingThrowPower = 0.85;
+          d.throwReleased = false;
+          d.throwElapsed = 0;
+          d.throwAim = Math.PI;
+          d.state = 'ABSORB_WINDUP';
+          d.timer = 1.6;
+          d.bodyTwist = 0.60;
+          d.arms.L.sh = Math.PI - 1.50;
+          d.arms.L.el = Math.PI - 0.96;
+          d.arms.L.hub = Math.PI - 0.45;
+          d.arms.L.clawOpen = 0.46;
+        } else if (detDemo === 'absorb') {
+          d.state = 'ABSORB_STANCE';
+          d.timer = 3.5;
+          d.absorbedShots = 2;
+          d.absorbedPower = 0.65;
+          d.arms.L.sh = Math.PI - 0.34;
+          d.arms.L.el = Math.PI + 0.58;
+          d.arms.L.hub = Math.PI + 0.10;
+          d.arms.L.boomExt = 0.18;
+          d.arms.L.clawOpen = 1.08;
+          d.arms.L.charge = 0.85;
+          d.arms.R.sh = Math.PI + 0.34;
+          d.arms.R.el = Math.PI - 0.58;
+          d.arms.R.hub = Math.PI - 0.10;
+          d.arms.R.boomExt = 0.18;
+          d.arms.R.clawOpen = 1.08;
+          d.arms.R.charge = 0.85;
+        } else if (detDemo === 'beam') {
+          d.state = 'CLAW_BEAM';
+          d.timer = 3.5;
+          d.beamElapsed = 0;
+          d.arms.L.clawOpen = 1.05;
+          d.arms.R.clawOpen = 1.05;
+          startTier16DetainerClawBeams(state.boss, 0.35, 0.16, 3.0);
+        } else if (detDemo === 'stab') {
+          d.state = 'STAB_WINDUP';
+          d.timer = 0.42;
+          d.arms.L.clawOpen = 0.0;
+          d.arms.L.bladeAlpha = 1.0;
+          d.activeArm = 'L';
+          d.warpOriginX = state.boss.homeX;
+          d.warpOriginY = state.boss.homeY;
+          state.boss.x = Math.max(385, (state.player?.x || 220) + 220);
+          state.boss.y = state.player?.y || 362;
+          state.boss.exemptFromRightThird = true;
+        } else if (detDemo === 'swipe') {
+          d.state = 'SWIPE_WINDUP';
+          d.timer = 0.34;
+          d.arms.R.clawOpen = 0.0;
+          d.arms.R.bladeAlpha = 1.0;
+          d.activeArm = 'R';
+          d.swipeDir = -1;
+          d.warpOriginX = state.boss.homeX;
+          d.warpOriginY = state.boss.homeY;
+          state.boss.x = Math.max(340, (state.player?.x || 220) + 155);
+          state.boss.y = state.player?.y || 362;
+          state.boss.exemptFromRightThird = true;
+        } else if (detDemo === 'laserabsorb') {
+          state.boss.hp = Math.round(state.boss.maxHp * 0.72);
+          if (state.player) {
+            state.player.y = Math.max(140, Math.min(CONFIG.CANVAS_HEIGHT - 140, state.boss.y));
+            state.player.skills.laser.cooldown = 0;
+            usePlayerSkill('laser');
+            state.player.skills.laser.remaining = 1.8;
+            tryStartTier16DetainerLaserAbsorb(state.boss, getPlayerSkillLaserOrigin());
+          }
+        }
+      }
+      if (t === 16 && state.boss.t16Stage === 'MECH' && state.boss.t16Mech) {
+        const mechDemo = params.get('mechDemo');
+        if (mechDemo === 'enter') {
+          state.boss.entering = true;
+          state.boss.x = CONFIG.CANVAS_WIDTH + 210;
+          state.boss.y = state.boss.homeY;
+          state.boss.t16Mech.thrusterPower = 1.35;
+          state.boss.t16Mech.warpFlashTimer = 0.22;
+          state.boss.t16Mech.warpRings.push({ x: CONFIG.CANVAS_WIDTH - 40, y: state.boss.homeY, age: 0, dur: 0.45, maxRx: 75, maxRy: 165 });
+        } else if (mechDemo === 'shield') {
+          state.boss.t16Mech.shieldState = 'RAISE';
+          state.boss.t16Mech.shieldTimer = 0.25;
+          state.boss.t16Mech.cannonTimer = 99;
+        } else if (mechDemo === 'cannon') {
+          state.boss.t16Mech.cannonState = 'AIM';
+          state.boss.t16Mech.cannonTimer = 0.05;
+          state.boss.t16Mech.shieldTimer = 99;
+        } else if (mechDemo === 'berserk') {
+          state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
+          enterTier16MechBerserk(state.boss);
+        } else if (mechDemo === 'spincombo') {
+          state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
+          enterTier16MechBerserk(state.boss);
+          state.boss.t16Mech.berserkState = 'COMBO_PUNCH_WINDUP';
+          state.boss.t16Mech.berserkTimer = 0.25;
+          state.boss.x = 460;
+        } else if (mechDemo === 'blitz') {
+          state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
+          enterTier16MechBerserk(state.boss);
+          state.boss.t16Mech.berserkState = 'BLITZ_WARN';
+          state.boss.t16Mech.berserkTimer = 0.64;
+          state.boss.t16Mech.dashOriginX = state.boss.x;
+          state.boss.t16Mech.dashElapsed = 0;
+          state.boss.t16Mech.dashDir = -1;
+          state.boss.t16Mech.dashPassIdx = 0;
+          state.boss.t16Mech.dashTotalPasses = 2;
+          state.boss.t16Mech.dashY = state.player ? state.player.y : 362;
+        } else if (mechDemo === 'punch') {
+          state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
+          enterTier16MechBerserk(state.boss);
+          state.boss.x = 430;
+          state.boss.y = state.player ? state.player.y : 362;
+          state.boss.t16Mech.berserkState = 'P2_PUNCH_WINDUP';
+          state.boss.t16Mech.berserkTimer = 0.28;
+          state.boss.t16Mech.p2WindupMax = 0.28;
+        } else if (mechDemo === 'claw') {
+          state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
+          enterTier16MechBerserk(state.boss);
+          state.boss.x = 390;
+          state.boss.y = state.player ? state.player.y : 362;
+          state.boss.t16Mech.berserkState = 'CLAW_WINDUP';
+          state.boss.t16Mech.berserkTimer = 0.28;
+        }
+      }
+      if (t === 16 && state.boss.t16Stage === 'CARRIER') {
+        const carrierDemo = params.get('carrierDemo');
+        if (carrierDemo === 'enter') {
+          state.boss.entering = true;
+          state.boss.x = CONFIG.CANVAS_WIDTH + 240;
+          state.boss.y = state.boss.homeY;
+          state.boss.t16EntranceAge = 0;
+          state.boss.t16SternThrust = 1.25;
+          state.boss.t16RetroThrust = 0;
+        } else if (carrierDemo === 'hatch') {
+          startTier16CarrierAssault(state.boss);
+        } else if (carrierDemo === 'advance') {
+          startTier16CarrierAssault(state.boss);
+          state.boss.t16CarrierMode = 'ADVANCE';
+          state.boss.t16HatchOpen = 1;
+          state.boss.t16HatchTarget = 1;
+          state.boss.t16HatchHoldTimer = 2.5;
+          state.boss.exemptFromRightThird = true;
+          state.boss.t16CarrierQueue = [];
+          spawnTier16CarrierDrone(state.boss, -1, 0);
+          spawnTier16CarrierDrone(state.boss, 1, 1);
+          spawnTier16CarrierSpotlightBeam(state.boss, 0, -0.58, 1, 0.35, 0.15, 7.0, 0.22, 0.70);
+          spawnTier16CarrierSpotlightBeam(state.boss, 1, 0.28, -1, 0.35, 0.15, 7.0, 0.18, 0.58);
+          spawnTier16CarrierSpotlightBeam(state.boss, 2, 0.58, -1, 0.35, 0.15, 7.0, 0.22, 0.70);
+          startTier16CarrierHeadSweep(state.boss, 1, 0.55, 0.42, 0.34, 3);
+        } else if (carrierDemo === 'railgun') {
+          state.boss.t16CarrierMode = 'COMBAT';
+          state.boss.t16AttackCooldown = 99;
+          startTier16CarrierHeadSweep(state.boss, 1, 0.45, 0.45, 0.36, 2);
+        } else if (carrierDemo === 'squadron') {
+          state.boss.t16CarrierMode = 'OFFSCREEN_WAIT';
+          state.boss.t16SquadronSpawned = true;
+          state.boss.exemptFromRightThird = true;
+          state.boss.x = -260;
+          spawnTier16CarrierSquadron(state.boss, 5);
+        } else if (carrierDemo === 'warp') {
+          state.boss.t16CarrierMode = 'WARP_TELEGRAPH';
+          state.boss.t16WarpX = state.player ? Math.max(210, state.player.x) : 320;
+          state.boss.t16WarpY = state.player ? state.player.y : 362;
+          state.boss.t16WarpTelegraphDur = 0.90;
+          state.boss.t16CarrierModeTimer = 0.90;
+          state.boss.t16WarpHitDone = false;
+          state.boss.exemptFromRightThird = true;
+          state.boss.x = -260;
+        }
+      }
       if(params.get('p3')==='1' && t===12) {enterErrorPhase3(state.boss);state.player.x=CONFIG.CANVAS_WIDTH/2;}
       if(params.get('p3')==='1' && t===13) {
         enterTier13Phase3(state.boss);
