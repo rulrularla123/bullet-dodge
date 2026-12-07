@@ -16056,10 +16056,10 @@
     d.beamElapsed = 0;
     d.beamPattern = ((d.beamPattern || 0) + 1) % 2;
     const pat = d.beamPattern;
-    d.beamAngles = { L: Math.PI - 0.30, R: Math.PI + 0.30 };
+    d.beamAngles = { L: Math.PI - 0.34, R: Math.PI + 0.34 };
     for (const [idx, armKey, phase] of [[0, 'L', -1], [1, 'R', 1]]) {
       const tip = pose.arms[armKey].centerTip;
-      const baseOff = phase * 0.30;
+      const baseOff = phase * 0.34;
       const beam = spawnLaserBeam({
         kind: 'TIER16_DETAINER_BEAM',
         color: 'Orange',
@@ -16080,16 +16080,16 @@
           let targetOff = baseOff;
           if (b.stage === 3) {
             if (pat === 0) {
-              // Each beam gently breathes within its own upper/lower sector
-              targetOff = phase * (0.26 + Math.sin(t * 1.15) * 0.18);
+              // Flowing scissor-cross wave with gentle vertical axis drift (readable, forces lane shifts)
+              targetOff = phase * (0.14 + Math.cos(t * 1.85) * 0.42) + Math.sin(t * 1.25) * 0.12;
             } else {
-              // Slow synchronized twin sweep leaving clear readable safe lanes
-              targetOff = phase * 0.18 + Math.sin(t * 1.15) * 0.24;
+              // Fluid twin-ribbon sweep with breathing dodgeable corridor (0.25..0.55 rad gap)
+              targetOff = Math.sin(t * 1.75 + (phase > 0 ? 0.36 : 0)) * 0.42 + phase * 0.20;
             }
           } else {
-            targetOff = baseOff * (1 - Math.min(1, b._detAge / Math.max(0.2, s1 + s2)) * 0.25);
+            targetOff = baseOff * (1 - Math.min(1, b._detAge / Math.max(0.2, s1 + s2)) * 0.30);
           }
-          b.angle = dampAngle(b.angle, Math.PI + Math.max(-0.46, Math.min(0.46, targetOff)), 5.5, stepDt);
+          b.angle = dampAngle(b.angle, Math.PI + Math.max(-0.58, Math.min(0.58, targetOff)), 6.8, stepDt);
           if (state.boss === boss && state.boss.t16Detainer) {
             state.boss.t16Detainer.beamAngles[armKey] = b.angle;
             state.boss.t16Detainer.arms[armKey].hub = b.angle;
@@ -16112,8 +16112,8 @@
     const px = state.player ? state.player.x : 220;
     const baseAim = clampTier16ForwardAngle(Math.atan2(py - arm.centerTip.y, px - arm.centerTip.x), 0.24);
     const sweepDir = ak === 'L' ? 1 : -1;
-    const startAngle = baseAim - sweepDir * 0.38;
-    const endAngle = baseAim + sweepDir * 0.38;
+    const startAngle = baseAim - sweepDir * 0.44;
+    const endAngle = baseAim + sweepDir * 0.44;
     d.laserCounterStartAim = startAngle;
     d.laserCounterSweepDir = sweepDir;
     d.laserCounterAim = startAngle;
@@ -16139,8 +16139,8 @@
           const s3t = Math.max(0, b._cntAge - 0.72);
           const u = Math.min(1, s3t / 2.35);
           const ease = 0.5 - 0.5 * Math.cos(u * Math.PI);
-          const sweepAng = startAngle + (endAngle - startAngle) * ease;
-          b.angle = dampAngle(b.angle, sweepAng, 4.2, stepDt);
+          const sweepAng = startAngle + (endAngle - startAngle) * ease + Math.sin(u * Math.PI * 2) * 0.04;
+          b.angle = dampAngle(b.angle, sweepAng, 4.8, stepDt);
         } else {
           b.angle = dampAngle(b.angle, startAngle, 7.5, stepDt);
         }
@@ -16484,35 +16484,35 @@
       boss.exemptFromRightThird = false;
       d.beamElapsed = (d.beamElapsed || 0) + dt;
       const t = d.beamElapsed;
-      const tgtX = boss.homeX - 8 + Math.cos(t * 1.15) * 20;
-      const tgtY = Math.max(150, Math.min(CONFIG.CANVAS_HEIGHT - 150, boss.homeY + Math.sin(t * 0.95) * 62));
-      boss.x = dampValue(boss.x, tgtX, 3.6, dt);
-      boss.y = dampValue(boss.y, tgtY, 3.4, dt);
+      const tgtX = boss.homeX - 14 + Math.cos(t * 1.75) * 32;
+      const tgtY = Math.max(132, Math.min(CONFIG.CANVAS_HEIGHT - 132, boss.homeY + Math.sin(t * 1.45) * 102 + (py - boss.homeY) * 0.15));
+      boss.x = dampValue(boss.x, tgtX, 4.2, dt);
+      boss.y = dampValue(boss.y, tgtY, 3.9, dt);
       enforceRightThirdBound(boss);
       lockHubFromBeam = true;
-      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.20), 5.0, dt);
-      tgtTwist = Math.sin(t * 1.25) * 0.14;
+      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.24), 5.8, dt);
+      tgtTwist = Math.sin(t * 1.85) * 0.20;
       const angL = d.beamAngles?.L ?? d.arms.L.hub;
       const angR = d.beamAngles?.R ?? d.arms.R.hub;
-      const offL = Math.max(-0.48, Math.min(0.48, angL - Math.PI));
-      const offR = Math.max(-0.48, Math.min(0.48, angR - Math.PI));
+      const offL = Math.max(-0.60, Math.min(0.60, angL - Math.PI));
+      const offR = Math.max(-0.60, Math.min(0.60, angR - Math.PI));
       tgtL = {
         sh: Math.PI - 0.62 + offL * 0.72,
         el: Math.PI - 0.14 + offL * 0.92,
         hub: angL,
-        boomExt: 0.22 + 0.12 * (0.5 + 0.5 * Math.sin(t * 1.6)),
-        clawOpen: 0.98 + 0.06 * Math.sin(t * 3.2),
+        boomExt: 0.22 + 0.20 * (0.5 + 0.5 * Math.sin(t * 2.5)),
+        clawOpen: 1.00 + 0.08 * Math.sin(t * 4.8),
         bladeAlpha: 0
       };
       tgtR = {
         sh: Math.PI + 0.62 + offR * 0.72,
         el: Math.PI + 0.14 + offR * 0.92,
         hub: angR,
-        boomExt: 0.22 + 0.12 * (0.5 + 0.5 * Math.cos(t * 1.6)),
-        clawOpen: 0.98 + 0.06 * Math.cos(t * 3.2),
+        boomExt: 0.22 + 0.20 * (0.5 + 0.5 * Math.cos(t * 2.5)),
+        clawOpen: 1.00 + 0.08 * Math.cos(t * 4.8),
         bladeAlpha: 0
       };
-      armRate = 9.0;
+      armRate = 10.8;
       const liveCount = state.lasers.filter(l => l.kind === 'TIER16_DETAINER_BEAM').length;
       if (d.timer <= 0 && liveCount === 0) {
         d.state = 'IDLE';
@@ -22188,7 +22188,25 @@
 
       if (p && checkBulletHitsPlayer(eb, p)) {
         damagePlayer(eb.damage ?? CONFIG.ENEMY_BULLET_DAMAGE, 'BULLET', eb.stunDuration || 0, eb.electrocutionColor || null, eb.acidExposureAmount || 0);
-        if (eb.explosiveShell) detonateTier16Shell(eb, true);
+        if (eb.explosiveShell) {
+          detonateTier16Shell(eb, true);
+        } else if (eb.t16BulletKind === 'detainer_throw') {
+          const exR = Math.min(115, Math.max(64, Math.round((eb.scale || 2.5) * 28)));
+          state.explosions.push({
+            glitch: false,
+            kind: 'MISSILE',
+            x: eb.x,
+            y: eb.y,
+            radius: exR,
+            timer: 0.44,
+            maxTimer: 0.44,
+            rot: (Math.random() - 0.5) * 0.7,
+            flip: Math.random() < 0.5 ? -1 : 1
+          });
+          spawnExplosion(eb.x, eb.y, '#ffaa30', 22);
+          spawnExplosion(eb.x, eb.y, '#fff0b8', 12);
+          triggerCameraShake(0.22, 5.2);
+        }
         state.enemyBullets.splice(i, 1);
         continue;
       }

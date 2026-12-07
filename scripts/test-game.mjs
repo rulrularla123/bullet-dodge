@@ -4490,6 +4490,13 @@ test('Tier 16 Wave=Trio Vanguard (active roaming, 376 rapid sequence, 514 explos
  assert.equal(hurled.damage,1,'ABSORB_THROW orb deals 1 damage');
  assert.ok(Math.hypot(hurled.vx,hurled.vy)>=750,'ABSORB_THROW fastball exceeds 750 px/s');
  assert.ok(hurled.collision.radius>=20&&hurled.scale>=2.4,'ABSORB_THROW orb is huge and menacing');
+ const preHitHp=s.player.hp,preExCount=s.explosions.length,prevPx=s.player.x,prevPy=s.player.y;
+ s.player.invulnTimer=0;s.player.x=hurled.x;s.player.y=hurled.y;
+ tick(0.02);
+ assert.equal(s.player.hp,preHitHp-1,'ABSORB_THROW orb hit deals exactly 1 HP damage');
+ assert.ok(s.explosions.length>preExCount&&s.explosions[s.explosions.length-1].radius>=64,'ABSORB_THROW orb triggers fiery impact explosion on player hit');
+ g.renderGame();
+ s.player.hp=preHitHp;s.player.invulnTimer=1e6;s.player.x=prevPx;s.player.y=prevPy;s.explosions=[];
  for(let k=0;k<12&&det.state==='ABSORB_THROW';k++)tick(0.05);
 
  // Verify 0 absorbed shots -> Detainer fires ZERO bullets
@@ -4589,8 +4596,8 @@ test('Tier 16 Wave=Trio Vanguard (active roaming, 376 rapid sequence, 514 explos
  const beamPose1=g.computeTier16DetainerPose(s.boss);
  assert.ok(Math.hypot(detBeams[0].ox-beamPose1.arms.L.centerTip.x,detBeams[0].oy-beamPose1.arms.L.centerTip.y)<3.0,'left Detainer beam stays locked to dynamic left claw tip');
  assert.ok(Math.hypot(detBeams[1].ox-beamPose1.arms.R.centerTip.x,detBeams[1].oy-beamPose1.arms.R.centerTip.y)<3.0,'right Detainer beam stays locked to dynamic right claw tip');
- assert.ok(maxBeamOff<=0.50,`Detainer claw beam sweep stays calmly bounded within +-0.50 rad (max=${maxBeamOff.toFixed(2)})`);
- assert.ok(maxDAng>0.08&&maxDSh>0.05&&maxDY>6,`CLAW_BEAM dynamically weaves body & articulates arm angles (dAng=${maxDAng.toFixed(2)}, dSh=${maxDSh.toFixed(2)}, dY=${maxDY.toFixed(1)})`);
+ assert.ok(maxBeamOff<=0.62,`Detainer claw beam sweep stays dodgeably bounded within +-0.62 rad (max=${maxBeamOff.toFixed(2)})`);
+ assert.ok(maxDAng>0.14&&maxDSh>0.08&&maxDY>15,`CLAW_BEAM dynamically weaves body & articulates arm angles (dAng=${maxDAng.toFixed(2)}, dSh=${maxDSh.toFixed(2)}, dY=${maxDY.toFixed(1)})`);
  g.renderGame();
  s.lasers=[];s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;det.state='IDLE';
 
