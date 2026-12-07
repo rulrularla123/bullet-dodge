@@ -16056,10 +16056,10 @@
     d.beamElapsed = 0;
     d.beamPattern = ((d.beamPattern || 0) + 1) % 2;
     const pat = d.beamPattern;
-    d.beamAngles = { L: Math.PI - 0.36, R: Math.PI + 0.36 };
+    d.beamAngles = { L: Math.PI - 0.30, R: Math.PI + 0.30 };
     for (const [idx, armKey, phase] of [[0, 'L', -1], [1, 'R', 1]]) {
       const tip = pose.arms[armKey].centerTip;
-      const baseOff = phase * 0.36;
+      const baseOff = phase * 0.30;
       const beam = spawnLaserBeam({
         kind: 'TIER16_DETAINER_BEAM',
         color: 'Orange',
@@ -16072,7 +16072,7 @@
         oy: tip.y,
         angle: Math.PI + baseOff,
         followBossMuzzleIndex: idx,
-        damage: 2,
+        damage: 1,
         shakeOnStage3: idx === 0,
         updateFn: (b, stepDt) => {
           b._detAge = (b._detAge || 0) + stepDt;
@@ -16080,16 +16080,16 @@
           let targetOff = baseOff;
           if (b.stage === 3) {
             if (pat === 0) {
-              // Curved criss-cross wave tracking player height
-              targetOff = Math.sin(t * 2.55) * 0.58 * phase + Math.sin(t * 5.1) * 0.14;
+              // Each beam gently breathes within its own upper/lower sector
+              targetOff = phase * (0.26 + Math.sin(t * 1.15) * 0.18);
             } else {
-              // Flowing dual whip sweep shifting between upper & lower flanks
-              targetOff = Math.sin(t * 2.15 + (phase > 0 ? 0.95 : 0)) * 0.62;
+              // Slow synchronized twin sweep leaving clear readable safe lanes
+              targetOff = phase * 0.18 + Math.sin(t * 1.15) * 0.24;
             }
           } else {
-            targetOff = baseOff * (1 - Math.min(1, b._detAge / Math.max(0.2, s1 + s2)) * 0.35);
+            targetOff = baseOff * (1 - Math.min(1, b._detAge / Math.max(0.2, s1 + s2)) * 0.25);
           }
-          b.angle = dampAngle(b.angle, Math.PI + Math.max(-0.72, Math.min(0.72, targetOff)), 8.5, stepDt);
+          b.angle = dampAngle(b.angle, Math.PI + Math.max(-0.46, Math.min(0.46, targetOff)), 5.5, stepDt);
           if (state.boss === boss && state.boss.t16Detainer) {
             state.boss.t16Detainer.beamAngles[armKey] = b.angle;
             state.boss.t16Detainer.arms[armKey].hub = b.angle;
@@ -16112,8 +16112,8 @@
     const px = state.player ? state.player.x : 220;
     const baseAim = clampTier16ForwardAngle(Math.atan2(py - arm.centerTip.y, px - arm.centerTip.x), 0.24);
     const sweepDir = ak === 'L' ? 1 : -1;
-    const startAngle = baseAim - sweepDir * 0.46;
-    const endAngle = baseAim + sweepDir * 0.46;
+    const startAngle = baseAim - sweepDir * 0.38;
+    const endAngle = baseAim + sweepDir * 0.38;
     d.laserCounterStartAim = startAngle;
     d.laserCounterSweepDir = sweepDir;
     d.laserCounterAim = startAngle;
@@ -16131,7 +16131,7 @@
       oy: arm.centerTip.y,
       angle: startAngle,
       followBossMuzzleIndex: ak === 'R' ? 1 : 0,
-      damage: 2,
+      damage: 1,
       shakeOnStage3: true,
       updateFn: (b, stepDt) => {
         b._cntAge = (b._cntAge || 0) + stepDt;
@@ -16139,7 +16139,7 @@
           const s3t = Math.max(0, b._cntAge - 0.72);
           const u = Math.min(1, s3t / 2.35);
           const ease = 0.5 - 0.5 * Math.cos(u * Math.PI);
-          const sweepAng = startAngle + (endAngle - startAngle) * ease + Math.sin(u * Math.PI * 2) * 0.06;
+          const sweepAng = startAngle + (endAngle - startAngle) * ease;
           b.angle = dampAngle(b.angle, sweepAng, 4.2, stepDt);
         } else {
           b.angle = dampAngle(b.angle, startAngle, 7.5, stepDt);
@@ -16368,7 +16368,7 @@
         const throwSpd = Math.min(980, 790 + absCount * 22);
         const throwScale = 2.45 + Math.min(1.15, absCount * 0.16);
         const throwRad = Math.round(20 + Math.min(14, absCount * 2.2));
-        spawnTier16CannonBolt(muz.x, muz.y, relAim, throwSpd, throwScale, 2, throwRad, {
+        spawnTier16CannonBolt(muz.x, muz.y, relAim, throwSpd, throwScale, 1, throwRad, {
           kind: 'detainer_throw',
           isMegaCannon: true,
           explosiveShell: false,
@@ -16484,35 +16484,35 @@
       boss.exemptFromRightThird = false;
       d.beamElapsed = (d.beamElapsed || 0) + dt;
       const t = d.beamElapsed;
-      const tgtX = boss.homeX - 18 + Math.cos(t * 2.4) * 44;
-      const tgtY = Math.max(118, Math.min(CONFIG.CANVAS_HEIGHT - 118, boss.homeY + Math.sin(t * 1.9) * 140 + (py - boss.homeY) * 0.25));
-      boss.x = dampValue(boss.x, tgtX, 4.8, dt);
-      boss.y = dampValue(boss.y, tgtY, 4.4, dt);
+      const tgtX = boss.homeX - 8 + Math.cos(t * 1.15) * 20;
+      const tgtY = Math.max(150, Math.min(CONFIG.CANVAS_HEIGHT - 150, boss.homeY + Math.sin(t * 0.95) * 62));
+      boss.x = dampValue(boss.x, tgtX, 3.6, dt);
+      boss.y = dampValue(boss.y, tgtY, 3.4, dt);
       enforceRightThirdBound(boss);
       lockHubFromBeam = true;
-      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.28), 6.5, dt);
-      tgtTwist = Math.sin(t * 2.6) * 0.24;
+      d.faceAngle = dampAngle(d.faceAngle, clampTier16ForwardAngle(Math.atan2(py - boss.y, px - boss.x), 0.20), 5.0, dt);
+      tgtTwist = Math.sin(t * 1.25) * 0.14;
       const angL = d.beamAngles?.L ?? d.arms.L.hub;
       const angR = d.beamAngles?.R ?? d.arms.R.hub;
-      const offL = Math.max(-0.7, Math.min(0.7, angL - Math.PI));
-      const offR = Math.max(-0.7, Math.min(0.7, angR - Math.PI));
+      const offL = Math.max(-0.48, Math.min(0.48, angL - Math.PI));
+      const offR = Math.max(-0.48, Math.min(0.48, angR - Math.PI));
       tgtL = {
         sh: Math.PI - 0.62 + offL * 0.72,
         el: Math.PI - 0.14 + offL * 0.92,
         hub: angL,
-        boomExt: 0.24 + 0.26 * (0.5 + 0.5 * Math.sin(t * 3.4)),
-        clawOpen: 1.02 + 0.10 * Math.sin(t * 6.5),
+        boomExt: 0.22 + 0.12 * (0.5 + 0.5 * Math.sin(t * 1.6)),
+        clawOpen: 0.98 + 0.06 * Math.sin(t * 3.2),
         bladeAlpha: 0
       };
       tgtR = {
         sh: Math.PI + 0.62 + offR * 0.72,
         el: Math.PI + 0.14 + offR * 0.92,
         hub: angR,
-        boomExt: 0.24 + 0.26 * (0.5 + 0.5 * Math.cos(t * 3.4)),
-        clawOpen: 1.02 + 0.10 * Math.cos(t * 6.5),
+        boomExt: 0.22 + 0.12 * (0.5 + 0.5 * Math.cos(t * 1.6)),
+        clawOpen: 0.98 + 0.06 * Math.cos(t * 3.2),
         bladeAlpha: 0
       };
-      armRate = 12.5;
+      armRate = 9.0;
       const liveCount = state.lasers.filter(l => l.kind === 'TIER16_DETAINER_BEAM').length;
       if (d.timer <= 0 && liveCount === 0) {
         d.state = 'IDLE';
@@ -16616,7 +16616,7 @@
         const segMaxX = Math.max(startX, boss.x + d.rushDir * 82) + 18;
         if (Math.abs(py - d.rushY) <= 32 + playerR && px >= segMinX && px <= segMaxX) {
           d.hitDone = true;
-          damagePlayer(2, 'ASTRO DETAINER WARP RUSH', 0.55);
+          damagePlayer(1, 'ASTRO DETAINER WARP RUSH', 0.55);
           spawnExplosion(px, py, '#ffaa30', 22);
           triggerCameraShake(0.26, 6.5);
         }
@@ -16685,7 +16685,7 @@
       if (!d.hitDone && arm && state.player) {
         if (distSqPointToSegment(px, py, arm.elbow.x, arm.elbow.y, arm.bladeTip.x, arm.bladeTip.y) <= (24 + playerR) ** 2) {
           d.hitDone = true;
-          damagePlayer(2, 'ASTRO DETAINER BLADE THRUST', 0.5);
+          damagePlayer(1, 'ASTRO DETAINER BLADE THRUST', 0.5);
           spawnExplosion(arm.bladeTip.x, arm.bladeTip.y, '#ffaa30', 18);
           triggerCameraShake(0.24, 5.5);
         }
@@ -16757,7 +16757,7 @@
         if (distSqPointToSegment(px, py, arm.hub.x, arm.hub.y, arm.bladeTip.x, arm.bladeTip.y) <= (24 + playerR) ** 2 ||
             Math.hypot(px - arm.clawMid.x, py - arm.clawMid.y) <= 36 + playerR) {
           d.hitDone = true;
-          damagePlayer(2, 'ASTRO DETAINER BLADE SLASH', 0.5);
+          damagePlayer(1, 'ASTRO DETAINER BLADE SLASH', 0.5);
           spawnExplosion(arm.bladeTip.x, arm.bladeTip.y, '#ff9830', 18);
           triggerCameraShake(0.24, 5.4);
         }

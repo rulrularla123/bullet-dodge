@@ -4487,6 +4487,7 @@ test('Tier 16 Wave=Trio Vanguard (active roaming, 376 rapid sequence, 514 explos
  assert.equal(s.enemyBullets.length,1,'ABSORB_THROW releases ONE giant compressed energy sphere cleanly from throwing arm');
  const hurled=s.enemyBullets[0];
  assert.equal(hurled.t16BulletKind,'detainer_throw');
+ assert.equal(hurled.damage,1,'ABSORB_THROW orb deals 1 damage');
  assert.ok(Math.hypot(hurled.vx,hurled.vy)>=750,'ABSORB_THROW fastball exceeds 750 px/s');
  assert.ok(hurled.collision.radius>=20&&hurled.scale>=2.4,'ABSORB_THROW orb is huge and menacing');
  for(let k=0;k<12&&det.state==='ABSORB_THROW';k++)tick(0.05);
@@ -4512,10 +4513,10 @@ test('Tier 16 Wave=Trio Vanguard (active roaming, 376 rapid sequence, 514 explos
  for(let k=0;k<12&&det.state==='LASER_ABSORB';k++)tick(0.05);
  assert.equal(det.state,'LASER_COUNTER','Detainer unleashes overcharged counter-laser after absorbing');
  const counterBeam=s.lasers.find(l=>l.kind==='TIER16_DETAINER_BEAM'&&l.isDetainerCounter);
- assert.ok(counterBeam&&counterBeam.color==='Cyan'&&counterBeam.scale>=2.5,'LASER_COUNTER fires enhanced overcharged Cyan counter-laser');
+ assert.ok(counterBeam&&counterBeam.color==='Cyan'&&counterBeam.scale>=2.5&&counterBeam.damage===1,'LASER_COUNTER fires enhanced overcharged 1-DMG Cyan counter-laser');
  const angle0=counterBeam.angle,twist0=det.bodyTwist;
  assert.ok(Math.abs(angle0-Math.PI)>0.20,`LASER_COUNTER starts angled off straight ahead (off=${(angle0-Math.PI).toFixed(2)} rad)`);
- for(let k=0;k<36;k++)tick(0.05);
+ for(let k=0;k<44;k++)tick(0.05);
  const angle1=counterBeam.angle,twist1=det.bodyTwist;
  assert.ok(Math.abs(angle1-angle0)>0.25,`LASER_COUNTER carves slowly across an angle (${angle0.toFixed(2)} -> ${angle1.toFixed(2)})`);
  assert.ok(Math.abs(twist1-twist0)>0.25,`LASER_COUNTER rotates Detainer torso/waist actively during sweep (twist ${twist0.toFixed(2)} -> ${twist1.toFixed(2)})`);
@@ -4574,13 +4575,22 @@ test('Tier 16 Wave=Trio Vanguard (active roaming, 376 rapid sequence, 514 explos
  assert.equal(det.state,'CLAW_BEAM');
  const detBeams=s.lasers.filter(l=>l.kind==='TIER16_DETAINER_BEAM');
  assert.equal(detBeams.length,2,'Detainer fires twin orange beams from left & right claw tips');
+ assert.ok(detBeams.every(b=>b.damage===1),'Detainer claw beams deal 1 damage');
  const beamPose0=g.computeTier16DetainerPose(s.boss);
  const y0=s.boss.y,ang0=detBeams[0].angle,sh0=det.arms.L.sh;
- for(let k=0;k<22;k++)tick(0.05);
+ let maxDAng=0,maxDSh=0,maxDY=0,maxBeamOff=0;
+ for(let k=0;k<38;k++){
+  tick(0.05);
+  maxDAng=Math.max(maxDAng,Math.abs(detBeams[0].angle-ang0));
+  maxDSh=Math.max(maxDSh,Math.abs(det.arms.L.sh-sh0));
+  maxDY=Math.max(maxDY,Math.abs(s.boss.y-y0));
+  for(const b of detBeams)maxBeamOff=Math.max(maxBeamOff,Math.abs(Math.atan2(Math.sin(b.angle-Math.PI),Math.cos(b.angle-Math.PI))));
+ }
  const beamPose1=g.computeTier16DetainerPose(s.boss);
  assert.ok(Math.hypot(detBeams[0].ox-beamPose1.arms.L.centerTip.x,detBeams[0].oy-beamPose1.arms.L.centerTip.y)<3.0,'left Detainer beam stays locked to dynamic left claw tip');
  assert.ok(Math.hypot(detBeams[1].ox-beamPose1.arms.R.centerTip.x,detBeams[1].oy-beamPose1.arms.R.centerTip.y)<3.0,'right Detainer beam stays locked to dynamic right claw tip');
- assert.ok(Math.abs(detBeams[0].angle-ang0)>0.08&&Math.abs(det.arms.L.sh-sh0)>0.05&&Math.abs(s.boss.y-y0)>6,'CLAW_BEAM dynamically weaves body & articulates arm angles');
+ assert.ok(maxBeamOff<=0.50,`Detainer claw beam sweep stays calmly bounded within +-0.50 rad (max=${maxBeamOff.toFixed(2)})`);
+ assert.ok(maxDAng>0.08&&maxDSh>0.05&&maxDY>6,`CLAW_BEAM dynamically weaves body & articulates arm angles (dAng=${maxDAng.toFixed(2)}, dSh=${maxDSh.toFixed(2)}, dY=${maxDY.toFixed(1)})`);
  g.renderGame();
  s.lasers=[];s.boss.x=s.boss.homeX;s.boss.y=s.boss.homeY;det.state='IDLE';
 
