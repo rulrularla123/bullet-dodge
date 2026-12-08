@@ -3,19 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bullet Hell Dodging — Pixel Space Shooter V4</title>
-  <link rel="stylesheet" href="style.css?v=20261110-error-hands" />
+  <title>Bullet Hell Dodging</title>
+  <link rel="stylesheet" href="style.css?v=20261208-midboss-v6" />
 </head>
 <body>
   <div id="app">
     <header id="hud-bar">
       <div class="hud-left">
-        <span class="badge">STAGE: <strong id="stage-label">TIER 01 WAVE</strong></span>
-        <span class="badge">SCORE: <strong id="score-label">000000</strong></span>
-        <span class="badge">BUILD: <strong id="build-label">HP+0 / WP Lv0 / MOB+0</strong></span>
+        <div class="hud-stage-card">
+          <div class="hud-stage-top">
+            <strong id="stage-label">TIER 01 WAVE</strong>
+            <span id="stage-sub-label">웨이브 · 보스까지 60s</span>
+          </div>
+          <div class="hud-progress-track" aria-hidden="true">
+            <div id="hud-wave-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="hud-score-card">
+          <span class="hud-meta-label">SCORE</span>
+          <strong id="score-label">000000</strong>
+        </div>
       </div>
       <div class="hud-center">
-        <span class="controls-hint">이동: WASD/방향키(Shift:정밀) · 자동사격 · 스킬: E/R/T · 보상선택: 1/2/3 또는 클릭 · 일시정지: ESC · 재시작: N · 검증도구: F2</span>
+        <div class="hud-stat-chips" aria-label="기체 강화 상태">
+          <span class="hud-chip hud-chip-hp" id="hud-hp-chip">HP 5/5</span>
+          <span class="hud-chip hud-chip-wp" id="hud-wp-chip">무기 Lv1 (0/2)</span>
+          <span class="hud-chip hud-chip-mob" id="hud-mob-chip">기동 +0</span>
+          <span class="hud-chip hud-chip-skill" id="hud-skill-chip">스킬 +0</span>
+          <span class="hud-chip hud-chip-drone hidden" id="hud-drone-chip">보조기 ×0</span>
+        </div>
+        <span id="build-label" class="sr-only">HP+0 (5/5) / WP Lv1 (0/2) / MOB+0</span>
+        <span class="controls-hint">
+          <kbd>WASD</kbd>/<kbd>방향키</kbd> 이동(<kbd>Shift</kbd> 정밀) · <kbd>E</kbd><kbd>R</kbd><kbd>T</kbd> 스킬 · <kbd>ESC</kbd> 정지 · <kbd>F2</kbd> 검증
+        </span>
       </div>
       <div class="hud-right">
         <button id="btn-pause" type="button" title="일시정지 (ESC)">일시정지</button>
@@ -130,143 +150,201 @@
     </main>
 
     <section id="debug-panel" class="debug-panel hidden" aria-label="개발 및 플레이 검증 패널">
-      <div class="debug-row">
-        <span class="debug-label">잡몹 패턴:</span>
-        <button type="button" data-action="v4-enemy-demo" data-tier="5">T5 3·4단계 돌진</button>
-        <button type="button" data-action="v4-enemy-demo" data-tier="10">T6 코어 잡몹 4종</button>
-        <button type="button" data-action="v4-enemy-demo" data-tier="6">T7 단계별 자폭</button>
-        <button type="button" data-action="v4-enemy-demo" data-tier="7">T8 소형 레이저</button>
-        <button type="button" data-action="v4-enemy-demo" data-tier="15">T9 산성 잡몹 4종</button>
-        <button type="button" data-action="v4-enemy-demo" data-tier="9">T11 잡몹 4종</button>
-        <button type="button" data-action="v4-enemy-demo" data-tier="8">T12 단계별 고속 입장</button>
-        <button type="button" data-action="v4-enemy-demo" data-tier="13">T14 잡몹 4종(보라탄·미니블랙홀·레일건)</button>
-        <button type="button" data-action="v4-enemy-demo" data-tier="14">T15 잡몹 4종(톱니·시침·정지탄·시간장)</button>
+      <div class="debug-toolbar">
+        <div class="debug-tabs" role="tablist" aria-label="검증 패널 카테고리">
+          <button type="button" data-debug-tab="stage" class="active-toggle">스테이지·보스</button>
+          <button type="button" data-debug-tab="patterns">보스 패턴</button>
+          <button type="button" data-debug-tab="minions">잡몹 검증</button>
+          <button type="button" data-debug-tab="build">기체·보상</button>
+          <button type="button" data-debug-tab="all">전체 보기</button>
+        </div>
+        <div class="debug-quick-actions">
+          <button type="button" data-action="toggle-invincible" id="btn-invincible">무적: OFF</button>
+          <button type="button" data-action="heal-player">회복</button>
+          <button type="button" data-action="reset-skill-cd">스킬쿨 초기화</button>
+          <button type="button" data-action="clear-projectiles">탄막 제거</button>
+          <button type="button" data-action="skip-wave" class="btn-accent">웨이브 스킵</button>
+          <button type="button" data-action="damage-boss">보스 -25%</button>
+          <button type="button" data-action="kill-boss" class="btn-danger">보스 격파</button>
+          <button type="button" data-action="cycle-timescale" id="btn-timescale" title="1x → 0.5x → 0.25x → 2x">배속: 1x</button>
+          <button type="button" data-action="toggle-hitboxes" id="btn-hitboxes">판정/총구/1/3선: OFF</button>
+          <button type="button" id="btn-boss-range" data-action="toggle-boss-range">보스 이동 범위: OFF</button>
+          <button type="button" data-action="toggle-player-range" id="btn-player-range" title="플레이어 이동 한계 표시 · 연결형 보스 제외">이동 범위: OFF</button>
+          <span id="asset-warning" class="asset-warning"></span>
+        </div>
       </div>
-      <div class="debug-row">
-        <span class="debug-label">웨이브(60초):</span>
-        <button type="button" data-action="jump-tier" data-tier="1">T1</button>
-        <button type="button" data-action="jump-tier" data-tier="2">T2</button>
-        <button type="button" data-action="jump-tier" data-tier="3">T3</button>
-        <button type="button" data-action="jump-tier" data-tier="4">T4</button>
-        <button type="button" data-action="jump-tier" data-tier="5">T5</button>
-        <button type="button" data-action="jump-tier" data-tier="10">T6(EMP)</button>
-        <button type="button" data-action="jump-tier" data-tier="6">T7</button>
-        <button type="button" data-action="jump-tier" data-tier="7">T8</button>
-        <button type="button" data-action="jump-tier" data-tier="15">T9(산성)</button>
-        <button type="button" data-action="jump-tier" data-tier="11">T10(연결형 생존)</button>
-        <button type="button" data-action="jump-tier" data-tier="9">T11(전기)</button>
-        <button type="button" data-action="jump-tier" data-tier="8">T12</button>
-        <button type="button" data-action="jump-tier" data-tier="12">T13(오류)</button>
-        <button type="button" data-action="jump-tier" data-tier="13">T14(블랙홀)</button>
-        <button type="button" data-action="jump-tier" data-tier="14">T15(시간)</button>
-        <button type="button" data-action="jump-tier" data-tier="16">T16(삼총사 웨이브)</button>
-      </div>
-      <div class="debug-row">
-        <span class="debug-label">보스 직행:</span>
-        <button type="button" data-action="jump-boss" data-tier="1">B1</button>
-        <button type="button" data-action="jump-boss" data-tier="2">B2</button>
-        <button type="button" data-action="jump-boss" data-tier="3">B3</button>
-        <button type="button" data-action="jump-boss" data-tier="4">B4(호위2)</button>
-        <button type="button" data-action="jump-boss" data-tier="5">B5(돌진)</button>
-        <button type="button" data-action="jump-boss" data-tier="10">B6(EMP)</button>
-        <button type="button" data-action="jump-boss" data-tier="6">B7(미사일)</button>
-        <button type="button" data-action="jump-boss" data-tier="7">B8(레이저)</button>
-        <button type="button" data-action="jump-boss" data-tier="15">B9(산성)</button>
-        <button type="button" data-action="jump-boss" data-tier="11">B10(연결형)</button>
-        <button type="button" data-action="jump-boss" data-tier="9">B11(전류 구체)</button>
-        <button type="button" data-action="jump-boss" data-tier="8">B12(4레이저/돌진)</button>
-        <button type="button" data-action="jump-boss" data-tier="12">B13(오류)</button>
-        <button type="button" data-action="jump-boss" data-tier="13">B14(블랙홀)</button>
-        <button type="button" data-action="jump-boss" data-tier="14">B15(시간)</button>
-        <button type="button" data-action="jump-boss" data-tier="16" data-detainer="1">B16(디테이너)</button>
-        <button type="button" data-action="jump-boss" data-tier="16" data-mech="1">B16(저거너트)</button>
-        <button type="button" data-action="jump-boss" data-tier="16" data-main670="1">B16(670 캐리어)</button>
-        <button type="button" data-action="jump-shadow">그림자</button>
-        <button type="button" data-action="jump-revealed">최종보스</button>
-      </div>
-      <div class="debug-row">
-        <span class="debug-label">보스 패턴:</span>
-        <button type="button" data-action="trigger-b5-dash">T5 수평돌진</button>
-        <button type="button" data-action="trigger-b5-p2">B5 2페이즈(5돌진)</button>
-        <button type="button" data-action="trigger-b6-missiles">T7 4발미사일</button>
-        <button type="button" data-action="trigger-b6-p2">B7 2페이즈(전맵폭발)</button>
-        <button type="button" data-action="trigger-b7-laser">T8 2배레이저</button>
-        <button type="button" data-action="trigger-b7-p2">B8 2페이즈(순간이동레이저)</button>
-        <button type="button" data-action="trigger-b15-spray">B9 산성 방사</button>
-        <button type="button" data-action="trigger-b15-drums">B9 노란 산성 드럼통(1피해·피폭40%)</button>
-        <button type="button" data-action="trigger-b15-bomb">B9 산성 탄환·장판</button>
-        <button type="button" data-action="trigger-b15-p2">B9 2페(전맵 산성가스)</button>
-        <button type="button" data-action="trigger-b15-exec">B9 피폭 처형(100%)</button>
-        <button type="button" data-action="trigger-chain-p2">B10 2페이즈(똬리/5돌진)</button>
-        <button type="button" data-action="trigger-electric-p2">B11 2페이즈(전류망)</button>
-        <button type="button" data-action="trigger-b8-ult">T12 4레이저 궁극기</button>
-        <button type="button" data-action="trigger-b8-dash">T12 돌진묶음</button>
-        <button type="button" data-action="trigger-b8-p2">B12 2페이즈(돌진편대)</button>
-        <button type="button" data-action="trigger-b8-p3">B12 3페이즈(1분 버티기)</button>
-        <button type="button" data-action="trigger-b8-p3-formation">B12 P3 구역돌격(1·2·4)</button>
-        <button type="button" data-action="trigger-b8-p3-wheel">B12 P3 찐막 뺑뺑이</button>
-        <button type="button" data-action="trigger-error-p2">B13 2페이즈(오류 노드)</button>
-        <button type="button" data-action="preview-error-hands">B13 3페이즈 진입 미리보기</button>
-        <button type="button" data-action="error-phase3-combat">B13 3페이즈 전투</button>
-        <button type="button" data-action="error-hand-swing">B13 양손 휘두르기</button>
-        <button type="button" data-action="error-hand-thrust">B13 손끝 찌르기 · 3피해</button>
-        <button type="button" data-action="error-hand-hook">B13 교차 휘어잡기</button>
-        <button type="button" data-action="error-hand-rake">B13 손가락 긁기</button>
-        <button type="button" data-action="error-hand-gap">B13 양방향 교차 레이저</button>
-        <button type="button" data-action="error-hand-wrap">B13 양손 교차 갈퀴</button>
-        <button type="button" data-action="error-hand-laser">B13 손 레이저</button>
-        <button type="button" data-action="error-hand-edge">B13 위·아래 팔</button>
-        <button type="button" data-action="error-hand-rear">B13 후방 팔</button>
-        <button type="button" data-action="error-hand-grab">B13 붙잡기·압착</button>
-        <button type="button" data-action="trigger-b13-railgun">B14 중력 레일건(3피해)</button>
-        <button type="button" data-action="trigger-b13-p2">B14 2페(블랙홀↔화이트홀)</button>
-        <button type="button" data-action="trigger-b13-p3">B14 3페(하늘색 광폭화·중성자별)</button>
-        <button type="button" data-action="trigger-b13-magwave">B14 3페(하늘색 자기장 파장)</button>
-        <button type="button" data-action="trigger-b14-swords-dash">B15 양검 돌진</button>
-        <button type="button" data-action="trigger-b14-swords-slash">B15 양검 아우라 베기</button>
-        <button type="button" data-action="trigger-b14-zones">B15 랜덤 장판</button>
-        <button type="button" data-action="trigger-b14-bullet-rewind">B15 2페(탄환역행·톱니)</button>
-        <button type="button" data-action="trigger-b14-rewind">B15 2페(5초 시간역행)</button>
-        <button type="button" data-action="trigger-b14-p3">B15 3페(부활·12시계)</button>
-        <button type="button" data-action="trigger-b14-p3-hour" data-hour="3">B15 3페(3시 장판2배)</button>
-        <button type="button" data-action="trigger-b14-p3-hour" data-hour="6">B15 3페(6시 역행강화)</button>
-        <button type="button" data-action="trigger-b14-p3-hour" data-hour="9">B15 3페(9시 영역변속)</button>
-        <button type="button" data-action="trigger-b14-p3-exec">B15 3페(12시 처형 컷씬)</button>
-        <button type="button" data-action="trigger-b16-detainer-rush">B16 디테이너(돌진 러시)</button>
-        <button type="button" data-action="trigger-b16-detainer-blade">B16 디테이너(검 찌르기·베기)</button>
-        <button type="button" data-action="trigger-b16-detainer-absorb">B16 디테이너(중앙 흡수·투척)</button>
-        <button type="button" data-action="trigger-b16-detainer-beam">B16 디테이너(유동 레이저)</button>
-        <button type="button" data-action="trigger-b16-detainer-laser-absorb">B16 디테이너(유저 레이저 흡수)</button>
-        <button type="button" data-action="trigger-b16-mech-berserk">B16 저거너트 광폭화(EMP·워프돌진)</button>
-        <button type="button" data-action="trigger-b16-carrier-railgun">B16 670 상단 트윈 레일건</button>
-        <button type="button" data-action="trigger-b16-carrier-assault">B16 670 해치출격·전진·워프</button>
-        <button type="button" data-action="trigger-final-rush">최종 무지개 4레이저</button>
-        <button type="button" data-action="trigger-escort-laser">호위기 레이저</button>
-      </div>
-      <div class="debug-row">
-        <span class="debug-label">보상·강화:</span>
-        <button type="button" data-action="open-supply">보급품 선택창</button>
-        <button type="button" data-action="open-reward">짝수보스 보상창</button>
-        <button type="button" data-action="cycle-weapon" id="btn-cycle-weapon">장비 레벨: Lv1/8</button>
-        <button type="button" data-action="cycle-skills" id="btn-cycle-skills">스킬 강화: +0</button>
-        <button type="button" data-action="cycle-mobility" id="btn-cycle-mobility">기동성: +0</button>
-      </div>
-      <div class="debug-row">
-        <span class="debug-label">전투 관리:</span>
-        <button type="button" data-action="damage-boss">보스 -25%</button>
-        <button type="button" data-action="kill-boss">보스 격파</button>
-        <button type="button" data-action="toggle-invincible" id="btn-invincible">무적: OFF</button>
-        <button type="button" id="btn-boss-range" data-action="toggle-boss-range">보스 이동 범위: OFF</button>
-        <button type="button" data-action="toggle-player-range" id="btn-player-range" title="플레이어 이동 한계 표시 · 연결형 보스 제외">이동 범위: OFF</button>
-        <button type="button" data-action="toggle-hitboxes" id="btn-hitboxes">판정/총구/1/3선: OFF</button>
-        <button type="button" data-action="heal-player">회복</button>
-        <span id="asset-warning" class="asset-warning"></span>
+
+      <div class="debug-body">
+        <div class="debug-section" data-debug-section="stage">
+          <div class="debug-row">
+            <span class="debug-label">웨이브(60초):</span>
+            <button type="button" data-action="jump-tier" data-tier="1">S1</button>
+            <button type="button" data-action="jump-tier" data-tier="2">S2</button>
+            <button type="button" data-action="jump-tier" data-tier="3">S3</button>
+            <button type="button" data-action="jump-tier" data-tier="4">S4</button>
+            <button type="button" data-action="jump-tier" data-tier="5">S5</button>
+            <button type="button" data-action="jump-tier" data-tier="10">S6(EMP)</button>
+            <button type="button" data-action="jump-tier" data-tier="6">S7</button>
+            <button type="button" data-action="jump-tier" data-tier="7">S8</button>
+            <button type="button" data-action="jump-tier" data-tier="15">S9(산성)</button>
+            <button type="button" data-action="jump-tier" data-tier="11">S10(연결형)</button>
+            <button type="button" data-action="jump-tier" data-tier="9">S11(전기)</button>
+            <button type="button" data-action="jump-tier" data-tier="8">S12</button>
+            <button type="button" data-action="jump-tier" data-tier="12">S13(오류)</button>
+            <button type="button" data-action="jump-tier" data-tier="13">S14(블랙홀)</button>
+            <button type="button" data-action="jump-tier" data-tier="14">S15(시간)</button>
+            <button type="button" data-action="jump-tier" data-tier="16">S16(삼총사 웨이브)</button>
+          </div>
+          <div class="debug-row">
+            <span class="debug-label">보스 직행:</span>
+            <button type="button" data-action="jump-boss" data-tier="1">B1</button>
+            <button type="button" data-action="jump-boss" data-tier="2">B2</button>
+            <button type="button" data-action="jump-boss" data-tier="3">B3</button>
+            <button type="button" data-action="jump-boss" data-tier="4">B4(호위2)</button>
+            <button type="button" data-action="jump-boss" data-tier="5">B5(돌진)</button>
+            <button type="button" data-action="jump-boss" data-tier="10">B6(EMP)</button>
+            <button type="button" data-action="jump-shadow" class="btn-accent">중간보스(그림자)</button>
+            <button type="button" data-action="jump-revealed" class="btn-accent">중간보스(본체)</button>
+            <button type="button" data-action="jump-boss" data-tier="6">B7(미사일)</button>
+            <button type="button" data-action="jump-boss" data-tier="7">B8(레이저)</button>
+            <button type="button" data-action="jump-boss" data-tier="15">B9(산성)</button>
+            <button type="button" data-action="jump-boss" data-tier="11">B10(연결형)</button>
+            <button type="button" data-action="jump-boss" data-tier="9">B11(전류 구체)</button>
+            <button type="button" data-action="jump-boss" data-tier="8">B12(4레이저)</button>
+            <button type="button" data-action="jump-boss" data-tier="12">B13(오류)</button>
+            <button type="button" data-action="jump-boss" data-tier="13">B14(블랙홀)</button>
+            <button type="button" data-action="jump-boss" data-tier="14">B15(시간)</button>
+            <button type="button" data-action="jump-boss" data-tier="16" data-trio="1">B16(선봉 삼총사)</button>
+            <button type="button" data-action="jump-boss" data-tier="16" data-detainer="1">B16(디테이너)</button>
+            <button type="button" data-action="jump-boss" data-tier="16" data-mech="1">B16(저거너트)</button>
+            <button type="button" data-action="jump-boss" data-tier="16" data-mech-p2="1">B16(저거너트 P2)</button>
+            <button type="button" data-action="jump-boss" data-tier="16" data-main670="1">B16(670 캐리어)</button>
+            <button type="button" disabled title="추후 최종 보스 2종 추가 예정">최종보스 (공석)</button>
+          </div>
+        </div>
+
+        <div class="debug-section hidden" data-debug-section="patterns">
+          <div class="debug-row">
+            <span class="debug-label">S5~S8 패턴:</span>
+            <button type="button" data-action="trigger-b5-dash">B5 수평돌진</button>
+            <button type="button" data-action="trigger-b5-p2">B5 2페(5돌진)</button>
+            <button type="button" data-action="trigger-b6-missiles">B7 4발미사일</button>
+            <button type="button" data-action="trigger-b6-p2">B7 2페(전맵폭발)</button>
+            <button type="button" data-action="trigger-b7-laser">B8 2배레이저</button>
+            <button type="button" data-action="trigger-b7-p2">B8 2페(순간이동)</button>
+          </div>
+          <div class="debug-row">
+            <span class="debug-label">S6·중간·S9~S11:</span>
+            <button type="button" data-action="trigger-b10-emp">B6 EMP 펄스</button>
+            <button type="button" data-action="trigger-b10-laser">B6 보라 전류 레이저</button>
+            <button type="button" data-action="trigger-final-rush" class="btn-accent">중간보스 무지개 4레이저</button>
+            <button type="button" data-action="trigger-final-advance" class="btn-accent">중간보스 전진 돌진</button>
+            <button type="button" data-action="trigger-escort-laser" class="btn-accent">중간보스 보조기 레이저</button>
+            <button type="button" data-action="trigger-b15-spray">B9 산성 방사</button>
+            <button type="button" data-action="trigger-b15-drums">B9 산성 드럼통</button>
+            <button type="button" data-action="trigger-b15-bomb">B9 산성 탄환·장판</button>
+            <button type="button" data-action="trigger-b15-p2">B9 2페(전맵 산성가스)</button>
+            <button type="button" data-action="trigger-b15-exec">B9 피폭 처형(100%)</button>
+            <button type="button" data-action="trigger-chain-p2">B10 2페(똬리·5돌진)</button>
+            <button type="button" data-action="trigger-b9-lasers">B11 전기 레이저</button>
+            <button type="button" data-action="trigger-b9-sweep">B11 전기 스윕</button>
+            <button type="button" data-action="trigger-electric-p2">B11 2페(전류망)</button>
+          </div>
+          <div class="debug-row">
+            <span class="debug-label">S12·S13 패턴:</span>
+            <button type="button" data-action="trigger-b8-ult">B12 4레이저 궁극기</button>
+            <button type="button" data-action="trigger-b8-dash">B12 돌진묶음</button>
+            <button type="button" data-action="trigger-b8-p2">B12 2페(돌진편대)</button>
+            <button type="button" data-action="trigger-b8-p3">B12 3페(1분 버티기)</button>
+            <button type="button" data-action="trigger-b8-p3-formation">B12 P3 구역돌격(1·2·4)</button>
+            <button type="button" data-action="trigger-b8-p3-wheel">B12 P3 회전 휠</button>
+            <button type="button" data-action="trigger-b12-pulse">B13 오류 펄스</button>
+            <button type="button" data-action="trigger-error-p2">B13 2페(오류 노드)</button>
+            <button type="button" data-action="preview-error-hands">B13 3페 진입 연출</button>
+            <button type="button" data-action="error-phase3-combat">B13 3페 전투</button>
+            <button type="button" data-action="error-hand-swing">B13 양손 휘두르기</button>
+            <button type="button" data-action="error-hand-thrust">B13 손끝 찌르기</button>
+            <button type="button" data-action="error-hand-hook">B13 교차 휘어잡기</button>
+            <button type="button" data-action="error-hand-rake">B13 손가락 긁기</button>
+            <button type="button" data-action="error-hand-gap">B13 교차 레이저</button>
+            <button type="button" data-action="error-hand-wrap">B13 양손 교차 갈퀴</button>
+            <button type="button" data-action="error-hand-laser">B13 손 레이저</button>
+            <button type="button" data-action="error-hand-edge">B13 위·아래 팔</button>
+            <button type="button" data-action="error-hand-rear">B13 후방 팔</button>
+            <button type="button" data-action="error-hand-grab">B13 붙잡기·압착</button>
+          </div>
+          <div class="debug-row">
+            <span class="debug-label">S14·S15 패턴:</span>
+            <button type="button" data-action="trigger-b13-railgun">B14 중력 레일건</button>
+            <button type="button" data-action="trigger-b13-p2">B14 2페(블랙홀↔화이트홀)</button>
+            <button type="button" data-action="trigger-b13-p3">B14 3페(중성자별)</button>
+            <button type="button" data-action="trigger-b13-magwave">B14 3페(자기장 파장)</button>
+            <button type="button" data-action="trigger-b14-swords-dash">B15 양검 돌진</button>
+            <button type="button" data-action="trigger-b14-swords-slash">B15 양검 베기</button>
+            <button type="button" data-action="trigger-b14-zones">B15 랜덤 시간장</button>
+            <button type="button" data-action="trigger-b14-bullet-rewind">B15 2페(탄환역행·톱니)</button>
+            <button type="button" data-action="trigger-b14-rewind">B15 2페(5초 역행)</button>
+            <button type="button" data-action="trigger-b14-p3">B15 3페(부활·12시계)</button>
+            <button type="button" data-action="trigger-b14-p3-hour" data-hour="3">B15 3페(3시)</button>
+            <button type="button" data-action="trigger-b14-p3-hour" data-hour="6">B15 3페(6시)</button>
+            <button type="button" data-action="trigger-b14-p3-hour" data-hour="9">B15 3페(9시)</button>
+            <button type="button" data-action="trigger-b14-p3-exec">B15 3페(12시 처형)</button>
+          </div>
+          <div class="debug-row">
+            <span class="debug-label">S16 아스트로:</span>
+            <button type="button" data-action="trigger-b16-detainer-rush">디테이너(돌진)</button>
+            <button type="button" data-action="trigger-b16-detainer-stab">디테이너(찌르기)</button>
+            <button type="button" data-action="trigger-b16-detainer-blade">디테이너(베기)</button>
+            <button type="button" data-action="trigger-b16-detainer-absorb">디테이너(흡수·투척)</button>
+            <button type="button" data-action="trigger-b16-detainer-beam">디테이너(유동 레이저)</button>
+            <button type="button" data-action="trigger-b16-detainer-laser-absorb">디테이너(레이저 흡수)</button>
+            <button type="button" data-action="trigger-b16-mech-cannon">저거너트(고출력 포)</button>
+            <button type="button" data-action="trigger-b16-mech-berserk">저거너트(광폭화·돌진)</button>
+            <button type="button" data-action="trigger-b16-mech-combo">저거너트(연타 펀치)</button>
+            <button type="button" data-action="trigger-b16-carrier-railgun">670 상단 레일건</button>
+            <button type="button" data-action="trigger-b16-carrier-assault">670 해치·전진</button>
+            <button type="button" data-action="trigger-b16-carrier-squadron">670 요격기 편대</button>
+            <button type="button" data-action="trigger-b16-carrier-warp">670 워프 강습</button>
+          </div>
+        </div>
+
+        <div class="debug-section hidden" data-debug-section="minions">
+          <div class="debug-row">
+            <span class="debug-label">잡몹 패턴 테스트:</span>
+            <button type="button" data-action="v4-enemy-demo" data-tier="5">S5 3·4단계 돌진</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="10">S6 코어 잡몹 4종</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="6">S7 단계별 자폭</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="7">S8 소형 레이저</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="15">S9 산성 잡몹 4종</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="9">S11 전기 잡몹 4종</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="8">S12 고속 입장</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="12">S13 오류 잡몹 6종</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="13">S14 블랙홀·레일건 4종</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="14">S15 시간 잡몹 4종</button>
+            <button type="button" data-action="v4-enemy-demo" data-tier="16">S16 아스트로 잡몹 3종</button>
+          </div>
+        </div>
+
+        <div class="debug-section hidden" data-debug-section="build">
+          <div class="debug-row">
+            <span class="debug-label">보상·강화 프리셋:</span>
+            <button type="button" data-action="open-supply">보급품 선택창</button>
+            <button type="button" data-action="open-reward">짝수보스 보상창</button>
+            <button type="button" data-action="cycle-weapon" id="btn-cycle-weapon">장비 레벨: Lv1/8</button>
+            <button type="button" data-action="cycle-skills" id="btn-cycle-skills">스킬 강화: +0</button>
+            <button type="button" data-action="cycle-mobility" id="btn-cycle-mobility">기동성: +0</button>
+            <button type="button" data-action="add-vitality" id="btn-add-vitality">체력 강화: +0</button>
+            <button type="button" data-action="spawn-ally-drones">보조기 +2</button>
+            <button type="button" data-action="max-build" class="btn-accent">풀강화 프리셋</button>
+            <button type="button" data-action="reset-build" class="btn-danger">강화 초기화</button>
+          </div>
+        </div>
       </div>
     </section>
   </div>
 
   <script src="error-hands.js?v=20261111-hand-choreography-v3"></script>
-  <script src="error-phase3.js?v=20261111-hand-balance"></script>
-  <script src="game.js?v=20261207-tier16-detainer-v2"></script>
+  <script src="error-phase3.js?v=20261208-clean-ui"></script>
+  <script src="game.js?v=20261208-laser-v3"></script>
 </body>
 </html>

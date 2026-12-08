@@ -585,7 +585,6 @@
         if(debugRanges)drawPath(ctx,{x:boundary,y:54},{x:boundary,y:H},2,'#ff489b',0.8);
       }
       ctx.globalAlpha=1;
-      if(t<p.intro) {ctx.fillStyle='#ffb0dd';ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.fillText('검은 안개 접촉 시 즉사 · 중앙으로 이동', (p.left+p.right)/2,160);}
     }
     if(debugRanges)drawPath(ctx,{x:p.playerMaxRight,y:54},{x:p.playerMaxRight,y:p.height},2,'#ffca72',0.8);
     if(debugBossRange) {const r=p.bossBounds;ctx.globalAlpha=0.7;ctx.strokeStyle='#ffd572';ctx.lineWidth=1;ctx.setLineDash([6,5]);ctx.strokeRect(r.left,r.top,r.right-r.left,r.bottom-r.top);ctx.setLineDash([]);}

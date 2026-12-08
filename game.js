@@ -25,6 +25,13 @@
 
     WAVE_DURATION: 60.0,      // Default 60s wave per tier
     TOTAL_TIERS: 16,
+    MID_BOSS_AFTER_STAGE: 6,
+    FINAL_BOSS_VACANT: true,
+    TIER9_ELECTRIC_BOSS_HP: 9500,
+    TIER10_EMP_BOSS_HP: 2300,
+    TIER11_CHAIN_BOSS_HP: 12000,
+    FINAL_SHADOW_HP: 1200,
+    FINAL_REVEALED_HP: 3200,
     TIER16_TRIO_HP: 8400,
     TIER16_TRIO_HP_BY_IDX: { 1: 8400, 2: 9600, 3: 7200 }, // 514(idx 2: 9600) > 376(idx 1: 8400) > 509(idx 3: 7200), total = 25200 (all >= 7000)
     TIER16_DETAINER_HP: 15000,
@@ -436,7 +443,8 @@
       return Promise.resolve(assets.images.get(relPath));
     }
     assets.totalCount++;
-    const fullUrl = encodeURI(`assets/${relPath}`);
+    const cacheSuffix = relPath.startsWith('effects/Lasers_V2/') ? '?v=20261208-laser-v3' : '';
+    const fullUrl = encodeURI(`assets/${relPath}`) + cacheSuffix;
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => {
@@ -675,14 +683,21 @@
     6: 3800,
     7: 5200,
     8: 10000,
-    9: 6500,   // Final_Shadow
-    10: 20000, // Final_Revealed
+    9: CONFIG.FINAL_SHADOW_HP,   // Final_Shadow
+    10: CONFIG.FINAL_REVEALED_HP, // Final_Revealed
     12: 10000, // Error boss
     13: 11000, // Singularity / Black Hole / Neutron Star boss
     14: 11500, // Chronos Time Boss
     15: 7000,  // Acid Bio-Chemical Boss (Displayed Stage 9)
     16: 24000  // Heavy Artillery Triple-Laser Carrier (670)
   };
+
+  function getTierBossMaxHp(tier) {
+    if (tier === 9) return CONFIG.TIER9_ELECTRIC_BOSS_HP;
+    if (tier === 10) return CONFIG.TIER10_EMP_BOSS_HP;
+    if (tier === 11) return CONFIG.TIER11_CHAIN_BOSS_HP;
+    return BOSS_HP_TABLE[tier] || (600 + tier * 500);
+  }
 
   /** Regular enemy HP follows displayed campaign stages, never asset/pattern IDs.
    * Each successive stage grows by 25%; tech levels 1..4 scale independently.
@@ -693,7 +708,7 @@
     { laserTotal: BOSS_HP_TABLE[3], laserCooldown:120, healAmount:2, healCooldown:180, shieldDuration:6, shieldCooldown:120 },
     { laserTotal: BOSS_HP_TABLE[3], laserCooldown:100, healAmount:2, healCooldown:120, shieldDuration:7, shieldCooldown:120 },
     { laserTotal: BOSS_HP_TABLE[5], laserCooldown:100, healAmount:3, healCooldown:120, shieldDuration:10, shieldCooldown:120 },
-    { laserTotal: BOSS_HP_TABLE[10]/3, laserCooldown:80, healAmount:3, healCooldown:90, shieldDuration:10, shieldCooldown:100 }
+    { laserTotal: 20000/3, laserCooldown:80, healAmount:3, healCooldown:90, shieldDuration:10, shieldCooldown:100 }
   ];
 
   function getSkillStats(level=state.player?.skillLevel ?? 0) {
@@ -929,6 +944,7 @@
     debugShowHitboxes: false,
     debugShowPlayerRange: false,
     debugShowBossRange: false,
+    debugTimeScale: 1.0,
 
     player: null,
     enemies: [],
@@ -1130,6 +1146,11 @@
   function resetGame() {
     state.debugInvincible = false;
     state.debugShowPlayerRange=false;state.debugShowBossRange=false;
+    state.debugTimeScale = 1.0;
+    const timescaleBtn = document.getElementById('btn-timescale');
+    if (timescaleBtn) { timescaleBtn.textContent = '배속: 1.0x'; timescaleBtn.classList.remove('active-toggle'); }
+    const pauseBtn = document.getElementById('btn-pause');
+    if (pauseBtn) { pauseBtn.textContent = '일시정지'; pauseBtn.classList.remove('active-toggle'); }
     const bossRangeButton=document.getElementById('btn-boss-range');
     if(bossRangeButton) {bossRangeButton.textContent='보스 이동 범위: OFF';bossRangeButton.classList.remove('active-toggle');}
     const rangeButton=document.getElementById('btn-player-range');
@@ -1281,24 +1302,24 @@
         p.maxHp += 1;
         p.hp = Math.min(p.maxHp, p.hp + 1);
         state.floatingTexts.push({
-          text: `체력 강화 +${p.vitalityLevel}! HP ${p.hp}/${p.maxHp}`,
+          text: `체력 +1 (${p.hp}/${p.maxHp})`,
           x: p.x,
           y: p.y - 36,
           color: '#ff6b86',
-          timer: 2.0
+          timer: 1.6
         });
       } else if (choiceType === 'skills') {
         upgradePlayerSkills(p);
-        state.floatingTexts.push({text:`스킬 강화 +${p.skillLevel}!`,x:p.x,y:p.y-36,color:'#b4a5ff',timer:2});
+        state.floatingTexts.push({text:`스킬 +${p.skillLevel}`,x:p.x,y:p.y-36,color:'#b4a5ff',timer:1.6});
       } else if (choiceType === 'mobility') {
         p.mobilityLevel = Math.min(4, p.mobilityLevel + 1);
         syncPlayerUpgradeStats(p);
         state.floatingTexts.push({
-          text: `기동성 강화! MOBILITY +${p.mobilityLevel}`,
+          text: `기동성 +${p.mobilityLevel}`,
           x: p.x,
           y: p.y - 36,
           color: '#a8ec46',
-          timer: 2.0
+          timer: 1.6
         });
       }
     }
@@ -1312,11 +1333,13 @@
     if(source==='supply') {openPendingSupplyUpgrade();openPendingSupplyChoice();updateHudBadges();return;}
 
     // Proceed to the next stage after reward selection
-    if (defeatedTier && defeatedTier < CONFIG.TOTAL_TIERS) {
+    if (defeatedTier === CONFIG.MID_BOSS_AFTER_STAGE) {
+      startShadowBoss();
+    } else if (defeatedTier && defeatedTier < CONFIG.TOTAL_TIERS) {
       advanceToNextTierWave(getPatternTier(defeatedTier + 1));
     } else {
-      // Last regular tier reward, if present, leads to the final boss.
-      startShadowBoss();
+      // Final boss slot is intentionally left vacant for upcoming bosses.
+      triggerGameClear();
     }
     updateHudBadges();
   }
@@ -1333,13 +1356,6 @@
     }
     if(nextTier===11)startChainBoss({combat:false,campaign:true});
     if(nextTier===16)startTier16TrioWave();
-    state.floatingTexts.push({
-      text: `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} WAVE START!`,
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 190,
-      color: '#50e5ff',
-      timer: 1.8
-    });
     updateHudBadges();
   }
 
@@ -1392,6 +1408,7 @@
       entering: true,
       retreating: false,
       age: 0.0,
+      roamAge: 0.0,
       rotation: -Math.PI / 2,
       phaseOffset: Math.random() * Math.PI * 2,
       moveAmpX: 14 + Math.random() * 22,
@@ -1472,7 +1489,7 @@
     const angle = Math.random() * Math.PI * 2;
     const offset = 12 + Math.random() * 24;
     e.targetX = Math.max(35, Math.min(CONFIG.CANVAS_WIDTH - 35, (p?.x || 200) + Math.cos(angle) * offset));
-    e.targetY = Math.max(70, Math.min(CONFIG.CANVAS_HEIGHT - 35, (p?.y || 362) + Math.sin(angle) * offset));
+    e.targetY = Math.max(70, Math.min(CONFIG.CANVAS_HEIGHT - 35, (p?.y ?? CONFIG.CANVAS_HEIGHT / 2) + Math.sin(angle) * offset));
     e.suicideStartDist = Math.max(1, Math.hypot(e.targetX - e.x, e.targetY - e.y));
     e.specialAngle = Math.atan2(e.targetY - e.y, e.targetX - e.x);
   }
@@ -1574,7 +1591,7 @@
         e.specialCooldown = 4.5 + Math.random() * 2;
         e.returnPrepared = false;
         e.fireCooldown = 0.9 + Math.random();
-        e.age = 0; e.phaseOffset = Math.PI / 2;
+        e.age = 0; e.roamAge = 0; e.phaseOffset = Math.PI / 2;
       }
     }
     return true;
@@ -1586,7 +1603,7 @@
     const m = getRotatedEntityMuzzles(e.x, e.y, e.spec, e.scale, -Math.PI / 2)[0];
     const p = state.player;
     const angle = Math.PI + Math.max(-0.3, Math.min(0.3,
-      Math.atan2((p?.y || 362) - m.y, Math.max(1, m.x - (p?.x || 160))) * -1));
+      Math.atan2((p?.y ?? CONFIG.CANVAS_HEIGHT / 2) - m.y, Math.max(1, m.x - (p?.x || 160))) * -1));
     e.rotation = angle + Math.PI / 2;
     const rm = getRotatedEntityMuzzles(e.x, e.y, e.spec, e.scale, e.rotation)[0];
     spawnLaserBeam({ color: 'Cyan', scale: 1, widthMultiplier: 0.85,
@@ -1728,7 +1745,7 @@
     if(campaign) {state.currentTier=11;state.cumulativeWaveTime=(getStageNumber(11)-1+(combat?1:0))*CONFIG.WAVE_DURATION;}
     const boss={id:'chain-boss',kind:'CHAIN_BOSS',tier:11,barId:'Chain_Boss',
       path:'bosses/Chain_Boss/Parts/Head_And_Saws.png',spec:{size:[16,16],visibleBounds:[0,0,16,16]},
-      scale:3,x:0,y:0,prevX:0,prevY:0,hp:12000,maxHp:12000,age:0,hitFlash:0,
+      scale:3,x:0,y:0,prevX:0,prevY:0,hp:CONFIG.TIER11_CHAIN_BOSS_HP,maxHp:CONFIG.TIER11_CHAIN_BOSS_HP,age:0,hitFlash:0,
       entering:!skipEntrance,defeatedHandled:false,trail:[],segments:[],headLaserCooldown:7,laserStartGap:0,
       combat,campaign,travelTime:0,pathState:skipEntrance?'ROAM':combat?'BOSS_ENTER':'WAVE_ENTER',phase2Triggered:false};
     // Seed a long, already connected tail instead of stacking every segment at the entrance.
@@ -2374,10 +2391,6 @@
       ctx.restore();
       ctx.save();ctx.strokeStyle='#ff667d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(strike.end.x,strike.end.y,42-10*progress,0,Math.PI*2);ctx.stroke();ctx.restore();
     }
-    if(boss.phase2Triggered) {
-      ctx.save();ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillStyle=boss.entering?'#ffbd76':'#e8c6d0';
-      ctx.fillText(boss.entering?'2페이즈 전환 중 · 무적':'탄환은 몸통 관통 · 약점은 머리',CONFIG.CANVAS_WIDTH/2,138);ctx.restore();
-    }
   }
 
   function previewChainCorridors(boss) {
@@ -2454,7 +2467,7 @@
       ? 'bosses/Tier_04/Boss_Body.png'
       : `bosses/Tier_${String(tier).padStart(2,'0')}/Boss.png`;
     const spec = SPRITE_SPECS[relPath];
-    const maxHp = tier === 10 ? 2300 : tier === 9 ? 9500 : BOSS_HP_TABLE[tier] || (600 + tier * 500);
+    const maxHp = getTierBossMaxHp(tier);
 
     const boss = {
       id: `tier-boss-${tier}-${Math.random().toString(36).slice(2)}`,
@@ -2478,6 +2491,7 @@
       entering: true,
       retreating: false,
       age: 0.0,
+      roamAge: 0.0,
       rotation: -Math.PI / 2,
       // Continuous movement phase variables so speed adjustments never cause position jumps
       phaseX: 0.0,
@@ -2539,6 +2553,7 @@
       p2Cooldown: 0.0,
       p2TotalWaves: CONFIG.TIER8_P2_WAVE_COUNT,
       p2WavesFired: 0,
+      p2WaveCount: 0,
       p2WaveTimer: 0.0,
       p2LastSafeLane: -1,
       p2CurrentSafeLane: -1
@@ -2569,7 +2584,7 @@
 
     const relPath = 'bosses/Final_Boss/Final_Boss_Shadow.png';
     const spec = SPRITE_SPECS[relPath];
-    const maxHp = BOSS_HP_TABLE[9]; // 6500
+    const maxHp = CONFIG.FINAL_SHADOW_HP;
     const boss = {
       kind: 'FINAL_SHADOW',
       tier: 9,
@@ -2598,13 +2613,6 @@
     };
     enforceRightThirdBound(boss);
     state.boss = boss;
-    state.floatingTexts.push({
-      text: 'SHADOW BOSS APPROACHING',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 190,
-      color: '#a782ff',
-      timer: 2.0
-    });
     updateHudBadges();
   }
 
@@ -2614,7 +2622,7 @@
 
     const relPath = 'bosses/Final_Boss/Final_Boss_Revealed_Body.png';
     const spec = SPRITE_SPECS[relPath];
-    const maxHp = BOSS_HP_TABLE[10]; // 20000
+    const maxHp = CONFIG.FINAL_REVEALED_HP;
     const boss = {
       kind: 'FINAL_REVEALED',
       tier: 10,
@@ -2749,13 +2757,6 @@
       return escort;
     });
 
-    state.floatingTexts.push({
-      text: 'TRUE FORM REVEALED! DEFEAT THE MAIN BODY!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 190,
-      color: '#ffcc45',
-      timer: 2.4
-    });
     updateHudBadges();
   }
 
@@ -3059,12 +3060,16 @@
     const owned=state.lasers.filter(b=>b.followEnemyId);
     const ports=getWorldMuzzles(e.x,e.y,e.spec,false,e.scale);
     if(owned.some(b=>b.followEnemyId===e.id) || owned.length+ports.length>CONFIG.ENEMY_SMALL_LASER_LIMIT) return false;
+    const px = state.player?.x ?? 160;
+    const py = state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2;
     ports.forEach((m,index)=>spawnLaserBeam({kind:'ELECTRIC_ENEMY',color:'Cyan',scale:1.2,widthMultiplier:0.85,
       stage1Time:2.4,stage2Time:0.75,aimLockTime:0.5,stage3Time:0.85,
-      ox:m.x,oy:m.y,angle:Math.atan2(state.player.y-m.y,state.player.x-m.x),
+      ox:m.x,oy:m.y,angle:Math.atan2(py-m.y,px-m.x),
       followEnemyId:e.id,followEnemyMuzzleIndex:index,damage:1,stunDuration:0.3,
       updateFn:(beam,dt)=>{
-        const target=Math.atan2(state.player.y-beam.oy,state.player.x-beam.ox);
+        const tx = state.player?.x ?? 160;
+        const ty = state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2;
+        const target=Math.atan2(ty-beam.oy,tx-beam.ox);
         const delta=Math.atan2(Math.sin(target-beam.angle),Math.cos(target-beam.angle));
         const maxTurn=0.20*dt;
         beam.angle+=Math.max(-maxTurn,Math.min(maxTurn,delta));
@@ -3083,7 +3088,9 @@
     boss.electricMode='LASER';
     boss.electricFlashTimer=0;
     const ports=getElectricBossLaserMuzzles(boss);
-    const aim=Math.atan2(state.player.y-boss.y,state.player.x-boss.x);
+    const px = state.player?.x ?? 160;
+    const py = state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2;
+    const aim=Math.atan2(py-boss.y,px-boss.x);
     const indices=[3,0,1,2,4];
     for(let i=0;i<5;i++) {
       const offset=(2-i)*0.26,index=indices[i],m=ports[index];
@@ -3092,7 +3099,9 @@
         stage1Time:2.4,stage2Time:0.75,aimLockTime:0.5,stage3Time:5,
         damage:1,stunDuration:0.3,shakeOnStage3:i===0,
         updateFn:(b,dt)=>{
-          const target=Math.atan2(state.player.y-boss.y,state.player.x-boss.x)+offset;
+          const tx = state.player?.x ?? 160;
+          const ty = state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2;
+          const target=Math.atan2(ty-boss.y,tx-boss.x)+offset;
           const delta=Math.atan2(Math.sin(target-b.angle),Math.cos(target-b.angle));
           const turn=0.035*dt;
           b.angle+=Math.max(-turn,Math.min(turn,delta));
@@ -3165,7 +3174,9 @@
         boss.electricField=null;boss.electricMode='TRIANGLE';boss.phase2Active=false;
         boss.electricFieldCooldown=20;boss.electricVolleyCount=0;boss.attackTimer=1.5;return;
       }
-      const p=state.player,r=p.hitboxRadius+5;
+      const p=state.player;
+      if(!p) return;
+      const r=p.hitboxRadius+5;
       if(f.edges.some(([i,j])=>{const a=f.nodes[i],b=f.nodes[j];return distSqPointToSegment(p.x,p.y,a.x,a.y,b.x,b.y)<=r*r;})) {
         damagePlayer(1,'ELECTRIC NET',0.3,'Cyan');
       }
@@ -3293,7 +3304,9 @@
     if(state.lasers.some(l=>isBoss?l.kind==='EMP_CURRENT'&&l.followBossMuzzleIndex!==null:l.followEnemyId===owner.id)) return false;
     if(!isBoss&&state.lasers.filter(l=>l.kind==='EMP_CURRENT'&&l.followEnemyId).length>=4) return false;
     const m=getWorldMuzzles(owner.x,owner.y,owner.spec,false,owner.scale)[0];
-    const angle=Math.atan2(state.player.y-m.y,state.player.x-m.x);
+    const px = state.player?.x ?? 160;
+    const py = state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2;
+    const angle=Math.atan2(py-m.y,px-m.x);
     owner.rotation=angle+Math.PI/2;
     const rm=getRotatedEntityMuzzles(owner.x,owner.y,owner.spec,owner.scale,owner.rotation)[0];
     spawnLaserBeam({kind:'EMP_CURRENT',color:'Violet',empLarge:isBoss,
@@ -3301,7 +3314,7 @@
       followBossMuzzleIndex:isBoss?0:null,followEnemyId:isBoss?null:owner.id,
       stage1Time:isBoss?1.15:0.85,stage2Time:0.7,aimLockTime:0.5,stage3Time:isBoss?1.5:0.65,
       damage:1,stunDuration:0,
-      updateFn:(l)=>{if(l.stage<3) l.angle=Math.atan2(state.player.y-l.oy,state.player.x-l.ox);}});
+      updateFn:(l)=>{if(l.stage<3) l.angle=Math.atan2((state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2)-l.oy,(state.player?.x ?? 160)-l.ox);}});
     return true;
   }
 
@@ -3316,7 +3329,7 @@
     }
     if(map.some((v,i)=>v===i)) map=[1,2,3,0];
     p.empMap=map;p.empRemaining=8;
-    state.floatingTexts.push({text:'EMP · 이동키 교란!',x:p.x,y:p.y-45,color:'#d39bff',timer:1.5});
+    state.floatingTexts.push({text:'EMP 교란',x:p.x,y:p.y-45,color:'#d39bff',timer:1.3});
     return true;
   }
 
@@ -3394,7 +3407,9 @@
         fireElectricEnemyLaser(enemy);
       } else {
         for (const m of getWorldMuzzles(enemy.x,enemy.y,enemy.spec,false,enemy.scale)) {
-          const a=Math.atan2(state.player.y-m.y,state.player.x-m.x);
+          const px = state.player?.x ?? 160;
+          const py = state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2;
+          const a=Math.atan2(py-m.y,px-m.x);
           spawnEnemyBullet(m.x,m.y,Math.cos(a)*245,Math.sin(a)*245,'Orb','Cyan');
           const b=state.enemyBullets[state.enemyBullets.length-1];
           if (b) Object.assign(b,{scale:4,stunDuration:0.3,electrocutionColor:'Cyan'});
@@ -3780,7 +3795,9 @@
     const beam = spawnLaserBeam({
       color: escort.laserColor || 'Lime',
       damage: 1,
-      widthMultiplier: 1,
+      scale: 1,
+      widthMultiplier: 0.75,
+      smallLaser: true,
       stage1Time: 0.65,
       stage2Time: 0.35,
       stage3Time: 0.75,
@@ -3814,8 +3831,6 @@
       startY: upward ? CONFIG.CANVAS_HEIGHT - bottomRadius : 150,
       endY: upward ? upwardEndY : CONFIG.CANVAS_HEIGHT * 0.65,
       warningTimer: 1.1, activeElapsed: 0, beamIds: [] };
-    state.floatingTexts.push({ text: upward ? 'OVERDRIVE ↑' : 'OVERDRIVE ↓',
-      x: CONFIG.CANVAS_WIDTH / 2, y: 200, color: '#ffe366', timer: 2.2 });
     boss.attackTimer = 2.2;
     return boss.finalSweep;
   }
@@ -4042,14 +4057,6 @@
         }
       });
     });
-
-    state.floatingTexts.push({
-      text: 'ULTIMATE: CONVERGING 4-LASER ARRAY!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 185,
-      color: '#43d8fa',
-      timer: 1.8
-    });
   }
 
   /**
@@ -4245,14 +4252,6 @@
     boss.p2DirQueue = ['R_TO_L', 'T_TO_B', 'BL_TO_TR', 'B_TO_T', 'TR_TO_BL'];
     boss.exemptFromRightThird = true;
 
-    state.floatingTexts.push({
-      text: 'TIER 05 PHASE 2: OMNIDIRECTIONAL 5-DASH!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 185,
-      color: '#ff7e00',
-      timer: 2.0
-    });
-
     prepareTier5Phase2Dash(boss);
   }
 
@@ -4356,13 +4355,6 @@
    */
   function enterTier6Phase2(boss) {
     boss.p2ExplosionCooldown = CONFIG.TIER6_P2_EXPLOSION_INTERVAL;
-    state.floatingTexts.push({
-      text: 'TIER 06 PHASE 2: FULL-MAP CARPET BOMBARDMENT!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 185,
-      color: '#ff9b3d',
-      timer: 2.0
-    });
     startTier6BlastBurst(boss);
   }
 
@@ -4521,14 +4513,6 @@
     boss.p2ActiveBeamId = null;
     boss.p2Cooldown = 0.0;
 
-    state.floatingTexts.push({
-      text: 'TIER 07 PHASE 2: OVERCLOCK BLINK LASER!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 185,
-      color: '#a8ec46',
-      timer: 2.0
-    });
-
     performTier7Phase2BlinkAndLaser(boss);
   }
 
@@ -4626,8 +4610,6 @@
     boss.laserMode = 'PHASE2_RAID';
     boss.p2TotalWaves = CONFIG.TIER8_P2_WAVE_COUNT;
     boss.p2WavesFired = 0; boss.p2WaveCount = 0;
-    state.floatingTexts.push({ text: 'DESTROY THE WEAK SHIP!',
-      x: CONFIG.CANVAS_WIDTH / 2, y: 185, color: '#ffe366', timer: 2 });
     prepareTier8RaidWave(boss);
     boss.p2WaveTimer = CONFIG.TIER8_P2_WAVE_INTERVAL;
   }
@@ -5082,17 +5064,6 @@
 
     p3.activeSpecial = special;
     p3.formationsLaunched = (p3.formationsLaunched || 0) + 1;
-    pushTier8P3Banner(
-      cfg.kind === 'VERTICAL_HALF'
-        ? (cfg.side === 'LEFT' ? 'ALERT · LEFT SECTOR FLEET SWEEP' : 'ALERT · RIGHT SECTOR FLEET SWEEP')
-        : cfg.kind === 'HORIZONTAL_HALF'
-          ? (cfg.side === 'TOP' ? 'ALERT · UPPER SECTOR FLEET SWEEP' : 'ALERT · LOWER SECTOR FLEET SWEEP')
-          : 'ALERT · DIAGONAL FLEET SWEEP',
-      splitX,
-      202,
-      '#ff485e',
-      1.35
-    );
     return special;
   }
 
@@ -5141,7 +5112,6 @@
     }
     p3.perimeterShips = ring;
     triggerCameraShake(0.32, 6.0);
-    pushTier8P3Banner('FINAL 10s · FLEET ENCIRCLEMENT VORTEX!', cx, 202, '#ff2e44', 2.0);
   }
 
   function fireWheelPerimeterShip(boss, p3, ship) {
@@ -5234,13 +5204,6 @@
     };
     boss.p2FlashTimer = 0.25;
     triggerCameraShake(0.35, 6.5);
-    pushTier8P3Banner(
-      'FINAL PHASE · AWAKENED FLEET SURVIVAL (60s)!',
-      CONFIG.CANVAS_WIDTH / 2,
-      202,
-      '#ff2e44',
-      2.2
-    );
     updateHudBadges();
     return true;
   }
@@ -6245,7 +6208,6 @@
       ctx.font = 'bold 12px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('!', bx, by + 3);
-      ctx.fillText(opts.badgeLabel || '! DANGER !', bx, by - 25);
       ctx.restore();
       if (!opts.isMagneticWave) {
         drawSpriteSheetFrame('effects/Singularity_BlackHole/Gravity_Railgun_Charge_Sheet.png', beam.age * 20, 32, 32, muzzle.x, muzzle.y, 2.7 * chargeScaleMult, beam.age * 5);
@@ -7217,13 +7179,6 @@
     spawnExplosion(cx, cy, '#7df9ff', 36);
     spawnExplosion(boss.x, boss.y, '#38f6ff', 30);
     triggerCameraShake(0.4, 7.5);
-    state.floatingTexts.push({
-      text: 'FINAL PHASE · BERSERK OVERDRIVE — NEUTRON STAR!',
-      x: cx,
-      y: 224,
-      color: '#5ceeff',
-      timer: 2.2
-    });
     updateHudBadges();
   }
 
@@ -7244,13 +7199,6 @@
     spawnExplosion(p3.x, p3.y, '#ffffff', 36);
     spawnExplosion(boss.x, boss.y, '#38f6ff', 32);
     triggerCameraShake(0.55, 8.5);
-    state.floatingTexts.push({
-      text: 'CRITICAL COLLAPSE — SUPERNOVA!',
-      x: p3.x,
-      y: 224,
-      color: '#ffffff',
-      timer: 1.2
-    });
   }
 
   function finishTier13Phase3(boss) {
@@ -7767,7 +7715,6 @@
           ctx.font = 'bold 12px monospace';
           ctx.textAlign = 'center';
           ctx.fillText('!', bx, by + 3);
-          ctx.fillText('! 자기장 파장 !', bx, by - 24);
           ctx.restore();
         }
       } else if (wave.phase === 'FIRE') {
@@ -8429,14 +8376,14 @@
 
       // 7. Crisp top-inner indicator label
       ctx.fillStyle = isHaste ? 'rgba(34, 18, 2, 0.78)' : 'rgba(6, 22, 38, 0.78)';
-      ctx.fillRect(cx - 56, cy - r + 14, 112, 16);
+      ctx.fillRect(cx - 28, cy - r + 14, 56, 16);
       ctx.strokeStyle = primary;
       ctx.lineWidth = 1;
-      ctx.strokeRect(cx - 56, cy - r + 14, 112, 16);
+      ctx.strokeRect(cx - 28, cy - r + 14, 56, 16);
       ctx.fillStyle = primary;
       ctx.font = 'bold 11px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(isHaste ? 'HASTE · x1.95' : 'SLOW · x0.38', cx, cy - r + 26);
+      ctx.fillText(isHaste ? 'FAST' : 'SLOW', cx, cy - r + 26);
 
       ctx.restore();
     }
@@ -9305,13 +9252,6 @@
       activeDuration: CONFIG.TIER14_TIME_STOP_DURATION,
       bossId: boss.id
     };
-    state.floatingTexts.push({
-      text: 'TIME STOP · 시간 정지!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 215,
-      color: '#38f6ff',
-      timer: 1.5
-    });
     return state.chronoTimeStop;
   }
 
@@ -9356,13 +9296,6 @@
       if (ts.timer <= 0) {
         state.chronoTimeStop = null;
         releaseChronoTimeStopArrows();
-        state.floatingTexts.push({
-          text: '시간이 다시 흐른다!',
-          x: CONFIG.CANVAS_WIDTH / 2,
-          y: 235,
-          color: '#ffd54a',
-          timer: 1.3
-        });
         triggerCameraShake(0.22, 5.5);
         return false;
       }
@@ -9387,13 +9320,6 @@
       buffed,
       bossId: boss.id
     };
-    state.floatingTexts.push({
-      text: buffed ? '«« OVERCLOCK BULLET REWIND · 탄환 역행 강화!' : '«« BULLET REWIND · 탄환 역행!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 238,
-      color: '#ff3864',
-      timer: 1.5
-    });
     return state.chronoRewind;
   }
 
@@ -9442,15 +9368,6 @@
       rewindSeconds: rewindSec,
       bossId: boss.id
     };
-    state.floatingTexts.push({
-      text: buffed
-        ? `«« OVERCLOCK SNAP · ${Math.round(rewindSec)}초 전 초강화 역행!`
-        : `«« TIME SNAP · ${Math.round(rewindSec)}초 전으로 역행!`,
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 238,
-      color: '#ff4d84',
-      timer: 1.45
-    });
     return state.chronoRewind;
   }
   const startTier14SnapRewind = startTier14Rewind;
@@ -9667,13 +9584,6 @@
     spawnExplosion(boss.x, boss.y, '#ff3864', 28);
     spawnExplosion(boss.x, boss.y, '#ffd54a', 18);
     triggerCameraShake(0.32, 6);
-    state.floatingTexts.push({
-      text: 'PHASE 2 · CRIMSON REWIND (탄환 & 시간 역행)',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 240,
-      color: '#ff4872',
-      timer: 2.3
-    });
   }
 
   function spawnChronoEchoBomb(x, y) {
@@ -9865,7 +9775,7 @@
       ctx.fillStyle = '#c8f8ff';
       ctx.font = 'bold 16px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(ts.phase === 'ACTIVE' ? `TIME STOPPED · ${ts.timer.toFixed(1)}s` : 'CHRONO STOP...', W / 2, H - 22);
+      if (ts.phase === 'ACTIVE') ctx.fillText(`${ts.timer.toFixed(1)}s`, W / 2, H - 22);
       ctx.restore();
     } else if (rw?.mode === 'BULLET_REWIND') {
       ctx.save();
@@ -9879,7 +9789,7 @@
       ctx.fillStyle = '#ff9cb4';
       ctx.font = 'bold 15px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(rw.phase === 'ACTIVE' ? `<< BULLET REWIND · ${rw.timer.toFixed(1)}s` : '<< PREPARING BULLET REWIND...', W / 2, H - 22);
+      if (rw.phase === 'ACTIVE') ctx.fillText(`<< ${rw.timer.toFixed(1)}s`, W / 2, H - 22);
       ctx.restore();
     } else if (rw?.mode === 'SNAP_5S') {
       const prog = Math.max(0, Math.min(1, 1 - rw.timer / (rw.maxWarn || 0.78)));
@@ -9905,7 +9815,7 @@
       ctx.fillStyle = rw.tap1Fired ? '#ffd54a' : '#7bfaff';
       ctx.font = 'bold 15px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(rw.tap1Fired ? `<< ${secLabel} TIME SNAP READY <<` : `<< LOCKING ${secLabel} TIMELINE <<`, W / 2, H - 24);
+      ctx.fillText(`<< ${secLabel} <<`, W / 2, H - 24);
       ctx.restore();
     }
 
@@ -10026,9 +9936,6 @@
       ctx.font = 'bold 26px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(secLabel, ex, ey + 18);
-      ctx.fillStyle = `rgba(255, 213, 74, ${fade.toFixed(2)})`;
-      ctx.font = 'bold 12px monospace';
-      ctx.fillText(fx.buffed ? 'OVERCLOCK TIME SNAP' : 'TIME SNAP REWIND', ex, ey + 40);
       ctx.restore();
     }
 
@@ -10296,7 +10203,6 @@
     spawnExplosion(boss.x, boss.y, '#ffd54a', 32);
     spawnExplosion(boss.x, boss.y, '#ff3864', 28);
     triggerCameraShake(0.38, 7.5);
-    pushChronoAnnouncement('PHASE 3 · 시침과 분침이 크로노스를 부활시킨다!', '#ffd54a', 2.4);
     updateHudBadges();
     return true;
   }
@@ -10338,7 +10244,6 @@
       spawnExplosion(boss.x, boss.y, '#ff3864', 26);
       spawnExplosion(boss.x, boss.y, '#ffffff', 14);
       triggerCameraShake(0.32, 6.5);
-      pushChronoAnnouncement('DOOMSDAY CLOCK START · 12시 전까지 격파하라!', '#ffd54a', 2.5);
       updateHudBadges();
     }
   }
@@ -10364,7 +10269,6 @@
       playChronosBellSound('HOUR');
       spawnExplosion(boss.x, boss.y, '#38f6ff', 24);
       triggerCameraShake(0.22, 4.5);
-      pushChronoAnnouncement(p3.lastMilestoneText, '#38f6ff', 2.2);
     } else if (hour === 6) {
       p3.rewindBuffActive = true;
       p3.lastMilestoneText = 'VI (6시) · 탄환 역행 & 5초 시간역행 초강화!';
@@ -10372,7 +10276,6 @@
       playChronosBellSound('HOUR');
       spawnExplosion(boss.x, boss.y, '#ff3864', 26);
       triggerCameraShake(0.24, 5.0);
-      pushChronoAnnouncement(p3.lastMilestoneText, '#ff4872', 2.2);
     } else if (hour === 9) {
       p3.arenaWarpActive = true;
       p3.warpAppear = 0;
@@ -10385,7 +10288,6 @@
       spawnExplosion(cxP, cyP, '#c56bff', 32);
       spawnExplosion(cxP, cyP, '#ffd54a', 18);
       triggerCameraShake(0.38, 7.5);
-      pushChronoAnnouncement(p3.lastMilestoneText, '#d28eff', 2.6);
     } else if (hour === 12) {
       p3.lastMilestoneText = 'XII (12시) · 자정의 종소리 — 처형!';
       startTier14MidnightExecution(boss);
@@ -10394,7 +10296,6 @@
       p3.lastMilestoneText = `${hour}시 · 보스 탄막 & 이동속도 증가 (Lv.${p3.normalBuffStacks})`;
       playChronosBellSound('HOUR');
       spawnExplosion(boss.x, boss.y, p3.hourPulseColor, 18);
-      pushChronoAnnouncement(p3.lastMilestoneText, '#ffd54a', 1.8);
     }
   }
 
@@ -10553,7 +10454,7 @@
       startPy,
       pullDone: false,
       bossX: boss ? boss.x : 1060,
-      bossY: boss ? boss.y : 362,
+      bossY: boss ? boss.y : Math.round(CONFIG.CANVAS_HEIGHT / 2),
       bell2Played: false,
       slashed: false,
       clockShards: [],
@@ -11001,15 +10902,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = ex.slashed ? '#ff4872' : '#ffd54a';
       ctx.font = 'bold 22px monospace';
-      ctx.fillText('XII · 12:00 · MIDNIGHT VERDICT', W / 2, Math.min(36, barH - 18));
-
-      ctx.fillStyle = '#fff3d6';
-      ctx.font = 'bold 16px monospace';
-      ctx.fillText(
-        ex.slashed ? 'CHRONOS EXECUTION — 시간의 처형이 집행되었다' : '자정의 종소리가 울린다 — 시침과 분침이 교차한다...',
-        W / 2,
-        Math.max(H - barH + 34, H - 22)
-      );
+      ctx.fillText('XII · 12:00', W / 2, Math.min(36, barH - 18));
       ctx.restore();
     }
 
@@ -11499,11 +11392,6 @@
       ctx.lineTo(cxP + Math.cos(p3.minuteAngle) * (R * 0.52), cyP + Math.sin(p3.minuteAngle) * (R * 0.52));
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 232, 175, 0.62)';
-      ctx.font = 'bold 11px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('IX · TIME WARP', cxP, cyP + coreR + 14);
-
       if (bloomU < 0.99) {
         ctx.strokeStyle = `rgba(255, 224, 128, ${((1 - bloomU) * 0.85).toFixed(2)})`;
         ctx.lineWidth = (1 - bloomU) * 7 + 1;
@@ -11512,18 +11400,6 @@
         ctx.stroke();
       }
       ctx.restore();
-
-      // L. Crisp Bottom-Left Domain Indicator Badge
-      ctx.fillStyle = 'rgba(18, 10, 36, 0.86)';
-      ctx.fillRect(16, H - 40, 444, 24);
-      ctx.strokeStyle = '#c58eff';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(16, H - 40, 444, 24);
-      ctx.fillStyle = '#f0d8ff';
-      ctx.font = 'bold 12px monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillText('IX · GRAND TIME DOMAIN · 아군 감속 x0.64 / 보스·탄막 가속 x1.35', 26, H - 24);
     }
 
     // 2. Luminous 12-Hour Doomsday Clock Halo behind Chronos on right flank
@@ -12130,14 +12006,6 @@
     };
     spawnExplosion(p.x, p.y, '#7cff2b', 22);
     triggerCameraShake(0.32, 6.0);
-    state.floatingTexts.push({
-      text: '피폭 100% · 산성 처형!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 190,
-      color: '#b8ff42',
-      timer: 1.8,
-      stationary: true
-    });
     updateHudBadges();
     return true;
   }
@@ -12284,17 +12152,7 @@
       }
     }
 
-    // Pulsing warning banner
-    const warnPulse = 0.72 + 0.28 * Math.sin(u * 24);
-    ctx.fillStyle = `rgba(10, 28, 12, ${(0.82 * warnPulse).toFixed(2)})`;
-    ctx.fillRect(W / 2 - 190, 118, 380, 42);
-    ctx.strokeStyle = '#a8ff42';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(W / 2 - 190, 118, 380, 42);
-    ctx.fillStyle = '#e6ff84';
-    ctx.font = 'bold 20px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('피폭 100% · CORROSIVE EXECUTION', W / 2, 146);
+    // Acid overdose flash overlay
     ctx.restore();
   }
 
@@ -12409,14 +12267,6 @@
     spawnExplosion(boss.x, boss.y, '#7cff2b', 34);
     spawnExplosion(boss.x, boss.y, '#d8ff66', 24);
     triggerCameraShake(0.45, 8.0);
-    state.floatingTexts.push({
-      text: 'PHASE 2 · 전맵 독성 가스 확산! 3초마다 피폭 +2%!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 215,
-      color: '#9aff42',
-      timer: 2.6,
-      stationary: true
-    });
     return true;
   }
 
@@ -13465,17 +13315,6 @@
       ctx.stroke();
 
       // Crisp industrial hazard badge (flashes urgent red-yellow near detonation)
-      const urgent = u > 0.78 && pulse > 0.5;
-      ctx.fillStyle = urgent ? 'rgba(68, 16, 12, 0.90)' : 'rgba(18, 28, 12, 0.88)';
-      ctx.fillRect(tx - 64, ty - br - 18, 128, 15);
-      ctx.strokeStyle = urgent ? '#ff5c48' : '#ffd836';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(tx - 64, ty - br - 18, 128, 15);
-      ctx.fillStyle = urgent ? '#ffd6c8' : '#ffe954';
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`! DRUM · ${dr.damage ?? 1} DMG · +40%`, tx, ty - br - 7);
-
       // Ground shadow beneath flying heavy barrel
       const gx = Math.round(dr.groundX ?? dr.x);
       const gy = Math.round(dr.groundY ?? dr.y);
@@ -14138,12 +13977,6 @@
     ctx.fillStyle = '#d8ffc8';
     ctx.font = 'bold 13px monospace';
     ctx.fillText('피폭', boxX + 34, boxY + 23);
-
-    if (state.acidGas && state.boss?.tier === 15) {
-      ctx.fillStyle = '#9aff68';
-      ctx.font = '10px monospace';
-      ctx.fillText('P2 +2%/3s', boxX + 70, boxY + 22);
-    }
 
     ctx.textAlign = 'right';
     ctx.fillStyle = pctCol;
@@ -15269,10 +15102,6 @@
       ctx.lineTo(0, laneY);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#ffe366';
-      ctx.font = 'bold 14px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('<<< 514 HEAVY RAM · STUN 2s <<<', CONFIG.CANVAS_WIDTH / 2, laneY - 10);
       ctx.restore();
     } else if (u.mode === 'DASH_WARN' || u.mode === 'DASH_EDGE_WARN') {
       const laneY = Math.round(u.dashY ?? unit.y);
@@ -15305,13 +15134,6 @@
       ctx.font = 'bold 16px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('!', badgeX + 12, badgeY + 20);
-
-      ctx.fillStyle = '#fff08a';
-      ctx.font = 'bold 14px monospace';
-      const label = dir < 0
-        ? `<<< 376 BLITZ DASH (${(u.dashPassIdx || 0) + 1}/${u.dashTotalPasses || 4}) <<<`
-        : `>>> 376 BLITZ DASH (${(u.dashPassIdx || 0) + 1}/${u.dashTotalPasses || 4}) >>>`;
-      ctx.fillText(label, CONFIG.CANVAS_WIDTH / 2, laneY - 8);
       ctx.restore();
     }
   }
@@ -15396,13 +15218,6 @@
     state.cumulativeWaveTime = (getStageNumber(16) - 1) * CONFIG.WAVE_DURATION;
     startTierBoss(16, { trioWave: true, preserveWavePhase: true });
     state.phase = 'WAVE';
-    state.floatingTexts.push({
-      text: 'TIER 16 포격 함대 삼총사 출격!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 190,
-      color: '#ffaa44',
-      timer: 2.0
-    });
     updateHudBadges();
     return state.boss;
   }
@@ -15434,8 +15249,8 @@
     boss.t16Stage = 'TRIO';
     boss.t16Trio = [
       createTier16TrioMember(2, 155, 0), // 514 (4-barrel explosive heavy artillery)
-      createTier16TrioMember(3, 362, 1), // 509/932 (twin lasers + 1s open mega plasma orb)
-      createTier16TrioMember(1, 569, 2)  // 376 (rapid sequential 4-shot cannons + facing twin lasers)
+      createTier16TrioMember(3, Math.round(CONFIG.CANVAS_HEIGHT / 2), 1), // 509/932 (twin lasers + 1s open mega plasma orb)
+      createTier16TrioMember(1, CONFIG.CANVAS_HEIGHT - 155, 2)  // 376 (rapid sequential 4-shot cannons + facing twin lasers)
     ];
     for (const m of boss.t16Trio) {
       pickTier16TrioWaypoint(m, boss.t16Trio);
@@ -15863,14 +15678,6 @@
     };
     if (!immediate) {
       triggerCameraShake(0.24, 4.5);
-      state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
-      state.floatingTexts.push({
-        text: '전위 삼총사 격파! 아스트로 디테이너 출격!',
-        x: CONFIG.CANVAS_WIDTH / 2,
-        y: 195,
-        color: '#ffaa38',
-        timer: 2.3
-      });
     }
     updateHudBadges();
   }
@@ -16000,7 +15807,7 @@
     if (d.laserAbsorbTicks === 1 || d.laserAbsorbTicks % 14 === 0) {
       state.floatingTexts = state.floatingTexts.filter(t => !t.isDetainerAbsorbNotice);
       state.floatingTexts.push({
-        text: '레이저 흡수! HP 회복',
+        text: '+HP',
         x: boss.x - 10,
         y: Math.max(95, boss.y - 84),
         color: '#6affaa',
@@ -17384,14 +17191,6 @@
     };
     if (!immediate) {
       triggerCameraShake(0.28, 5.2);
-      state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
-      state.floatingTexts.push({
-        text: '디테이너 격파! 아스트로 저거너트 워프 출격!',
-        x: CONFIG.CANVAS_WIDTH / 2,
-        y: 195,
-        color: '#ff283c',
-        timer: 2.3
-      });
     }
     updateHudBadges();
   }
@@ -17468,11 +17267,11 @@
     triggerCameraShake(0.38, 7.5);
     state.floatingTexts = state.floatingTexts.filter(t => t.y !== 195);
     state.floatingTexts.push({
-      text: 'EMP 캐논 파손! 저거너트 폭주 — 초고속 근접 난타!',
+      text: 'OVERDRIVE',
       x: CONFIG.CANVAS_WIDTH / 2,
       y: 195,
       color: '#ff2438',
-      timer: 2.3
+      timer: 1.5
     });
     return true;
   }
@@ -19471,14 +19270,6 @@
     state.escorts = state.escorts.filter(e => e.kind !== 'TIER16_CARRIER_DRONE');
     if (!immediate) {
       triggerCameraShake(0.28, 5);
-      state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
-      state.floatingTexts.push({
-        text: '저거너트 격파! 아스트로 대형 캐리어(670) 출격!',
-        x: CONFIG.CANVAS_WIDTH / 2,
-        y: 195,
-        color: '#ffaa44',
-        timer: 2.3
-      });
     }
     updateHudBadges();
   }
@@ -19728,7 +19519,6 @@
       ctx.font = 'bold 11px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('!', bx, by + 3);
-      ctx.fillText('! RAILGUN !', bx, by - 23);
 
       ctx.globalCompositeOperation = 'lighter';
       for (const [idx, muz] of [m0, m1].entries()) {
@@ -20123,23 +19913,67 @@
       { delay: 0.12, muzzleIdx: 2, baseOffset: 0.58, sweepDir: -1, s1: 0.80, s2: 0.28, s3: 9.5, sweepSpeed: 0.22, maxAngle: 0.70 },
       { delay: 0.90, isHeadSweep: true, sweepDir: 1, s1: 0.58, s2: 0.42, s3: 0.34, shots: 3 }
     );
-    state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
-    state.floatingTexts.push({
-      text: '격납고 해치 개방! 요격기 사출 · 레이저 전진 개시!',
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: 195,
-      color: '#ffaa44',
-      timer: 2.3
-    });
+
     return true;
+  }
+
+  function stepTier16RoamUnit(m, dt, group = []) {
+    const minX = TIER16_ROAM_MIN_X();
+    const maxX = TIER16_ROAM_MAX_X();
+    m.moveRetargetTimer = (m.moveRetargetTimer ?? 0) - dt;
+    const distToTarget = Math.hypot((m.moveTargetX ?? m.homeX) - m.x, (m.moveTargetY ?? m.homeY) - m.y);
+    if (m.moveRetargetTimer <= 0 || distToTarget < 28) {
+      pickTier16TrioWaypoint(m, group);
+    }
+
+    const u = m.t16;
+    let speedMult = 1.0;
+    if (u?.variant === '509' && u.mode === 'CANNON_OPEN_HOLD' && u.timer < 0.35) {
+      speedMult = 0.55;
+    } else if (u?.activeBeamIds?.length > 0) {
+      speedMult = 0.62;
+    }
+    const maxSpd = (m.moveSpeed || 220) * speedMult;
+    const dx = (m.moveTargetX ?? m.homeX) - m.x;
+    const dy = (m.moveTargetY ?? m.homeY) - m.y;
+    const len = Math.hypot(dx, dy) || 1;
+    let desiredVx = (dx / len) * Math.min(maxSpd, len * 3.0);
+    let desiredVy = (dy / len) * Math.min(maxSpd, len * 3.0);
+
+    const evade = computeTier16LowGradeEvasion(m, group, dt);
+    if (evade.active) {
+      desiredVx = desiredVx * 0.4 + evade.vx;
+      desiredVy = evade.vy;
+      m.moveTargetY = evade.targetY;
+    }
+
+    // Pairwise separation push so roaming Vanguard bosses never overlap wingtips
+    const minSep = 175;
+    for (const peer of group) {
+      if (!peer || peer === m || peer.hp <= 0 || isTier16UnitDashing(peer)) continue;
+      const sx = m.x - peer.x;
+      const sy = m.y - peer.y;
+      const sDist = Math.hypot(sx, sy);
+      if (sDist < minSep) {
+        const nx = sDist > 1 ? sx / sDist : 0;
+        const ny = sDist > 1 ? sy / sDist : (m.id < peer.id ? -1 : 1);
+        const push = ((minSep - sDist) / minSep) * 340;
+        desiredVx += nx * push;
+        desiredVy += ny * push * (evade.active ? 0.25 : 1.0);
+      }
+    }
+
+    const spring = Math.min(1, dt * (evade.active ? evade.spring : 4.5));
+    m.vx = (m.vx || 0) + (desiredVx - (m.vx || 0)) * spring;
+    m.vy = (m.vy || 0) + (desiredVy - (m.vy || 0)) * spring;
+    m.x = Math.max(minX, Math.min(maxX, m.x + m.vx * dt));
+    m.y = Math.max(TIER16_ROAM_MIN_Y, Math.min(TIER16_ROAM_MAX_Y, m.y + m.vy * dt));
   }
 
   function updateTier16Boss(boss, dt) {
     if (boss.t16Stage === 'TRIO') {
       const trio = boss.t16Trio || [];
       let anyEntering = false;
-      const minX = TIER16_ROAM_MIN_X();
-      const maxX = TIER16_ROAM_MAX_X();
       for (const m of trio) {
         if (m.hp <= 0) continue;
         m.prevX = m.x;
@@ -20156,54 +19990,7 @@
             anyEntering = true;
           }
         } else if (!isTier16UnitDashing(m)) {
-          m.moveRetargetTimer = (m.moveRetargetTimer ?? 0) - dt;
-          const distToTarget = Math.hypot((m.moveTargetX ?? m.homeX) - m.x, (m.moveTargetY ?? m.homeY) - m.y);
-          if (m.moveRetargetTimer <= 0 || distToTarget < 28) {
-            pickTier16TrioWaypoint(m, trio);
-          }
-
-          const u = m.t16;
-          let speedMult = 1.0;
-          if (u?.variant === '509' && u.mode === 'CANNON_OPEN_HOLD' && u.timer < 0.35) {
-            speedMult = 0.55;
-          } else if (u?.activeBeamIds?.length > 0) {
-            speedMult = 0.62;
-          }
-          const maxSpd = (m.moveSpeed || 220) * speedMult;
-          const dx = (m.moveTargetX ?? m.homeX) - m.x;
-          const dy = (m.moveTargetY ?? m.homeY) - m.y;
-          const len = Math.hypot(dx, dy) || 1;
-          let desiredVx = (dx / len) * Math.min(maxSpd, len * 3.0);
-          let desiredVy = (dy / len) * Math.min(maxSpd, len * 3.0);
-
-          const evade = computeTier16LowGradeEvasion(m, trio, dt);
-          if (evade.active) {
-            desiredVx = desiredVx * 0.4 + evade.vx;
-            desiredVy = evade.vy;
-            m.moveTargetY = evade.targetY;
-          }
-
-          // Pairwise separation push so roaming Vanguard bosses never overlap wingtips
-          const minSep = 175;
-          for (const peer of trio) {
-            if (!peer || peer === m || peer.hp <= 0 || isTier16UnitDashing(peer)) continue;
-            const sx = m.x - peer.x;
-            const sy = m.y - peer.y;
-            const sDist = Math.hypot(sx, sy);
-            if (sDist < minSep) {
-              const nx = sDist > 1 ? sx / sDist : 0;
-              const ny = sDist > 1 ? sy / sDist : (m.id < peer.id ? -1 : 1);
-              const push = ((minSep - sDist) / minSep) * 340;
-              desiredVx += nx * push;
-              desiredVy += ny * push * (evade.active ? 0.25 : 1.0);
-            }
-          }
-
-          const spring = Math.min(1, dt * (evade.active ? evade.spring : 4.5));
-          m.vx = (m.vx || 0) + (desiredVx - (m.vx || 0)) * spring;
-          m.vy = (m.vy || 0) + (desiredVy - (m.vy || 0)) * spring;
-          m.x = Math.max(minX, Math.min(maxX, m.x + m.vx * dt));
-          m.y = Math.max(TIER16_ROAM_MIN_Y, Math.min(TIER16_ROAM_MAX_Y, m.y + m.vy * dt));
+          stepTier16RoamUnit(m, dt, trio);
         }
         if (!isTier16UnitDashing(m)) {
           enforceRightThirdBound(m);
@@ -20425,14 +20212,7 @@
         boss.t16OffscreenElapsed = 0;
         boss.t16SquadronSpawned = true;
         spawnTier16CarrierSquadron(boss, 5);
-        state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
-        state.floatingTexts.push({
-          text: '요격기 편대 출현! 모두 격파하라!',
-          x: CONFIG.CANVAS_WIDTH / 2,
-          y: 195,
-          color: '#ffaa44',
-          timer: 2.1
-        });
+
       }
     } else if (mode === 'OFFSCREEN_WAIT') {
       desStern = 0.20;
@@ -20448,14 +20228,7 @@
         boss.t16CarrierMode = 'WARP_TELEGRAPH';
         boss.t16CarrierModeTimer = 1.20;
         boss.t16WarpHitDone = false;
-        state.floatingTexts = state.floatingTexts.filter(t => Math.abs(t.y - 195) > 2);
-        state.floatingTexts.push({
-          text: '공간 왜곡 감지! 대형 캐리어 충격파 워프!',
-          x: CONFIG.CANVAS_WIDTH / 2,
-          y: 195,
-          color: '#7ef6ff',
-          timer: 1.9
-        });
+
       }
     } else if (mode === 'WARP_TELEGRAPH') {
       desStern = 0.25;
@@ -21345,7 +21118,7 @@
 
     spawnExplosion(p.x, p.y, '#ff526b', 14);
     state.floatingTexts.push({
-      text: `-${amount} HP (${sourceLabel})`,
+      text: `-${amount} HP`,
       x: p.x,
       y: p.y - 28,
       color: '#ff526b',
@@ -21652,12 +21425,20 @@
           state.cumulativeWaveTime = (getStageNumber(state.currentTier) - 1) * CONFIG.WAVE_DURATION + progressRatio * CONFIG.WAVE_DURATION;
 
           state.enemySpawnTimer -= dt;
-          const maxConcurrent = (state.currentTier === 13 || state.currentTier === 14) ? 8 : 2 * (3 + Math.floor(state.currentTier / 3)); // Tier 13/14: 8, others: 6..10
+          const maxConcurrent = (state.currentTier === 13 || state.currentTier === 14 || state.currentTier === 15)
+            ? 8
+            : (state.currentTier <= 8
+              ? 2 * (3 + Math.floor(state.currentTier / 3))
+              : Math.min(10, 2 * (3 + Math.floor(getStageNumber(state.currentTier) / 4))));
           if (state.currentTier !== 11 && state.currentTier !== 16 && state.enemySpawnTimer <= 0 && state.enemies.filter((e) => !e.retreating).length < maxConcurrent) {
             spawnWaveEnemy(state.currentTier);
-            state.enemySpawnTimer = (state.currentTier === 13 || state.currentTier === 14)
-              ? 0.95 * (0.85 + Math.random() * 0.35)
-              : 0.5 * (1.65 - state.currentTier * 0.06) * (0.85 + Math.random() * 0.35);
+            const stageNum = getStageNumber(state.currentTier);
+            const baseSpawn = (state.currentTier === 13 || state.currentTier === 14 || state.currentTier === 15)
+              ? 0.92
+              : (state.currentTier <= 8
+                ? 0.5 * (1.65 - state.currentTier * 0.06)
+                : Math.max(0.46, 0.5 * (1.62 - Math.min(13, stageNum) * 0.05)));
+            state.enemySpawnTimer = baseSpawn * (0.85 + Math.random() * 0.35);
           }
         }
       }
@@ -21773,18 +21554,29 @@
         if (e.specialCooldown <= 0) { startEnemyDash(e); continue; }
       }
       if (e.entering) {
-        e.x -= 300 * dt;
+        const distHome = Math.max(0, e.x - e.homeX);
+        const entrySpd = Math.max(210, Math.min(360, 195 + distHome * 1.15));
+        e.x -= entrySpd * dt;
         if (e.x <= e.homeX) {
           e.x = e.homeX;
           e.entering = false;
+          e.roamAge = 0;
+          if (e.tier === 16) pickTier16TrioWaypoint(e, state.enemies.filter(o => o.tier === 16 && !o.retreating));
+        }
+      } else if (e.tier === 16) {
+        e.exemptFromRightThird = isTier16UnitDashing(e);
+        if (!e.exemptFromRightThird) {
+          stepTier16RoamUnit(e, dt, state.enemies.filter(o => o.tier === 16 && !o.retreating));
         }
       } else if (!e.miniRailgun || e.miniRailgun.phase === 'CHARGE') {
         const moveDt = e.miniRailgun ? dt * 0.25 : dt;
-        const targetX = e.homeX + Math.sin(e.age * e.moveFreqX + e.phaseOffset) * e.moveAmpX;
-        const targetY = e.homeY + Math.cos(e.age * e.moveFreqY + e.phaseOffset) * e.moveAmpY;
-        moveEnemyToward(e, targetX, targetY, 160, moveDt);
-      } else {
-        // Recover rotation back toward left facing after firing mini railgun when done
+        e.roamAge = (e.roamAge || 0) + moveDt;
+        const ramp = Math.min(1, e.roamAge / 0.55);
+        const targetX = e.homeX + Math.sin(e.roamAge * e.moveFreqX) * e.moveAmpX * ramp;
+        const targetY = e.homeY + (Math.sin(e.roamAge * e.moveFreqY) * 0.78 + Math.sin(e.roamAge * e.moveFreqY * 1.7 + e.phaseOffset) * 0.22) * e.moveAmpY * ramp;
+        const trackRate = Math.min(1, moveDt * 5.8);
+        e.x += (targetX - e.x) * trackRate;
+        e.y += (targetY - e.y) * trackRate;
       }
 
       enforceRightThirdBound(e);
@@ -22288,7 +22080,7 @@
       if (boss.dyingTimer <= 0) {
         clearAllCombatHazards();
         state.boss = null;
-        triggerGameClear();
+        advanceToNextTierWave(getPatternTier(CONFIG.MID_BOSS_AFTER_STAGE + 1));
       }
       return;
     }
@@ -22322,7 +22114,7 @@
     if(boss.kind==='TIER_BOSS' && boss.tier===10) {
       boss.empFlashTimer=Math.max(0,(boss.empFlashTimer || 0)-dt);
       boss.phaseX+=dt*0.7;boss.phaseY+=dt*0.6;
-      boss.x=boss.homeX+Math.sin(boss.phaseX)*35;boss.y=boss.homeY+Math.sin(boss.phaseY)*130;
+      boss.x=boss.homeX+Math.sin(boss.phaseX)*35;boss.y=boss.homeY+Math.sin(boss.phaseY)*118+Math.sin(boss.phaseY*1.73)*22;
       enforceRightThirdBound(boss);
       boss.attackTimer-=dt;
       if(boss.attackTimer<=0) {firePurpleCoreCurrent(boss,true);boss.attackTimer=3.8;}
@@ -22914,21 +22706,23 @@
 
       esc.wanderTimer -= dt;
       if (esc.wanderTimer <= 0) {
-        esc.wanderTimer = 0.35 + Math.random() * 0.55;
+        esc.wanderTimer = 0.45 + Math.random() * 0.55;
         esc.wanderOffsetX = (Math.random() - 0.5) * 70;
         esc.wanderOffsetY = (Math.random() - 0.5) * 85;
       }
+      esc.curWanderX = (esc.curWanderX || 0) + ((esc.wanderOffsetX || 0) - (esc.curWanderX || 0)) * Math.min(1, dt * 4.5);
+      esc.curWanderY = (esc.curWanderY || 0) + ((esc.wanderOffsetY || 0) - (esc.curWanderY || 0)) * Math.min(1, dt * 4.5);
 
       const pr = esc.profile;
       const orbitScale = hasOwnLaser ? 0.45 : 1.0;
       let targetX = state.boss.x + pr.offsetX +
         Math.sin(esc.age * pr.freqX1) * pr.ampX * orbitScale +
         Math.cos(esc.age * pr.freqX2) * (pr.ampX * 0.45 * orbitScale) +
-        esc.wanderOffsetX * orbitScale + esc.recoilX;
+        esc.curWanderX * orbitScale + esc.recoilX;
       let targetY = state.boss.y + pr.offsetY +
         Math.cos(esc.age * pr.freqY1) * pr.ampY * orbitScale +
         Math.sin(esc.age * pr.freqY2) * (pr.ampY * 0.45 * orbitScale) +
-        esc.wanderOffsetY * orbitScale;
+        esc.curWanderY * orbitScale;
 
       if (esc.kind === 'FINAL_ESCORT') {
         if (esc.freeTargetTimer === undefined || esc.freeTargetTimer <= 0) {
@@ -23442,7 +23236,7 @@
         state.player.weaponLevel = Math.min(CONFIG.MAX_WEAPON_LEVEL, state.player.weaponLevel + 1);
         state.telemetry.autoWeaponUpgrades = (state.telemetry.autoWeaponUpgrades || 0) + 1;
         state.floatingTexts.push({
-          text: `무기 자동 진화! WEAPON Lv${state.player.weaponLevel + 1} (${WEAPON_LEVEL_DESCS[state.player.weaponLevel]})`,
+          text: `무기 Lv${state.player.weaponLevel + 1}`,
           x: state.player.x,
           y: Math.max(85, state.player.y - 58),
           color: '#50e5ff',
@@ -23483,21 +23277,22 @@
       clearAllCombatHazards();
       state.boss = null;
 
-      // Even-Tier Bosses (Tier 02, 04, 06, 08) open the upgrade reward selection!
+      // Even-Tier Bosses (Tier 02, 04, 06, 08...) open the upgrade reward selection!
       if (isEvenRewardTier(defeatedTier)) {
         openRewardSelection(defeatedTier);
       } else {
-        // Odd-Tier Bosses (Tier 01, 03, 05, 07) proceed directly to next tier wave
-        if (defeatedTier >= CONFIG.TOTAL_TIERS) startShadowBoss();
+        // Odd-Tier Bosses proceed to mid-boss (after Stage 6), next tier wave, or clear (Final slot vacant)
+        if (defeatedTier === CONFIG.MID_BOSS_AFTER_STAGE) startShadowBoss();
+        else if (defeatedTier >= CONFIG.TOTAL_TIERS) triggerGameClear();
         else advanceToNextTierWave(getPatternTier(defeatedTier + 1));
       }
     } else if (boss.kind === 'FINAL_SHADOW') {
-      // Shadow Boss defeated -> NO reward screen, NO clear! Transition immediately to Revealed Final Boss
-      state.score += 5000;
+      // Shadow Mid-Boss defeated -> NO reward screen! Transition immediately to Revealed Mid-Boss
+      state.score += 2000;
       startRevealedFinalBoss();
     } else if (boss.kind === 'FINAL_REVEALED') {
-      // True Final Boss main body defeated -> disable escort invulnerability, explode escorts & clear!
-      state.score += 10000;
+      // Mid-Boss main body defeated -> disable escort invulnerability, explode escorts & advance to next wave!
+      state.score += 4500;
       state.enemyBullets = [];
       for (const esc of state.escorts) {
         esc.invulnerable = false;
@@ -23535,19 +23330,16 @@
       return Math.max(state.boss.maxHp, state.boss.hp || 0);
     }
     const t = state.currentTier || 1;
-    if (state.phase === 'FINAL_REVEALED') return BOSS_HP_TABLE[10];
-    if (state.phase === 'FINAL_SHADOW') return BOSS_HP_TABLE[9];
-    if (t === 11) return 12000;
-    if (t === 10) return 2300;
-    if (t === 9) return 9500;
-    return BOSS_HP_TABLE[t] || (600 + t * 500);
+    if (state.phase === 'FINAL_REVEALED') return CONFIG.FINAL_REVEALED_HP;
+    if (state.phase === 'FINAL_SHADOW') return CONFIG.FINAL_SHADOW_HP;
+    return getTierBossMaxHp(t);
   }
 
   function getAllyDroneCombatStats() {
     const refBossHp = getCurrentStageReferenceBossHp();
-    const stageRank = state.phase === 'FINAL_REVEALED'
-      ? 17
-      : (state.phase === 'FINAL_SHADOW' ? 16 : Math.max(1, getStageNumber(state.currentTier)));
+    const stageRank = (state.phase === 'FINAL_REVEALED' || state.phase === 'FINAL_SHADOW')
+      ? CONFIG.MID_BOSS_AFTER_STAGE + 1
+      : Math.max(1, getStageNumber(state.currentTier));
 
     let mk = 1, label = 'Mk.I', shots = 1, bulletColor = 'Cyan', tint = '#50e5ff';
     if (refBossHp >= 11000) {
@@ -23665,13 +23457,14 @@
       d.y += (ty - d.y) * lerp;
 
       d.fireCooldown -= dt;
+      let baseAng = 0;
+      if (aimTarget && aimTarget.x > d.x + 12) {
+        const raw = Math.atan2(aimTarget.y - d.y, aimTarget.x - d.x);
+        baseAng = Math.max(-0.22, Math.min(0.22, raw));
+      }
+      d.aimAngle = (d.aimAngle || 0) + (baseAng - (d.aimAngle || 0)) * Math.min(1, dt * 10);
       if (d.fireCooldown <= 0) {
         d.fireCooldown += stats.fireInterval;
-        let baseAng = 0;
-        if (aimTarget && aimTarget.x > d.x + 12) {
-          const raw = Math.atan2(aimTarget.y - d.y, aimTarget.x - d.x);
-          baseAng = Math.max(-0.22, Math.min(0.22, raw));
-        }
         const spread = stats.shots === 1 ? [0] : (stats.shots === 2 ? [-0.045, 0.045] : [-0.08, 0, 0.08]);
         for (const da of spread) {
           const ang = baseAng + da;
@@ -23715,7 +23508,7 @@
       ctx.stroke();
       ctx.restore();
 
-      drawRotatedSprite('player/주인공.png', d.x, d.y, spec.size, 1.65, Math.PI / 2, buffing && Math.floor(d.age * 18) % 2 === 0, null, d.slot * 0.9);
+      drawRotatedSprite('player/주인공.png', d.x, d.y, spec.size, 1.65, Math.PI / 2 + (d.aimAngle || 0), buffing && Math.floor(d.age * 18) % 2 === 0, null, d.slot * 0.9);
 
       // Compact timer gauge beneath drone
       const frac = Math.max(0, Math.min(1, d.remaining / Math.max(1, d.maxDuration || CONFIG.ALLY_DRONE_DURATION)));
@@ -23754,7 +23547,7 @@
       const res=deployAllyDrones(CONFIG.ALLY_DRONE_SPAWN_COUNT);
       message=res.added>0?`보조기 +${res.added} (총 ${res.total}대 · ${res.stats.label})`:`보조기 최대(${res.total}대) 갱신`;
     }
-    state.floatingTexts.push({text:'보급품 · '+message,x:p.x,y:p.y-55,color:'#ffe97e',timer:2.5});
+    state.floatingTexts.push({text:message,x:p.x,y:p.y-55,color:'#ffe97e',timer:2.5});
     updatePlayerSkillUI();return type;
   }
 
@@ -23878,7 +23671,7 @@
     const first=!(p.corruptionRemaining>0);
     p.corruptionRemaining=CONFIG.ERROR_CORRUPTION_DURATION;
     for(const bullet of state.playerBullets)infectPlayerBullet(bullet);
-    if(first)state.floatingTexts.push({text:'SIGNAL ERROR · 탄환 명중 50%',x:p.x,y:p.y-52,color:'#ff80cf',timer:1.8});
+    if(first)state.floatingTexts.push({text:'신호 오류',x:p.x,y:p.y-52,color:'#ff80cf',timer:1.5});
   }
 
   function initErrorBoss(boss) {
@@ -23895,13 +23688,15 @@
     boss.errorNodeGeneration=(boss.errorNodeGeneration||0)+1;
     for(const index of freeSlots) {
       let x,y;
+      const px = state.player?.x ?? 160;
+      const py = state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2;
       for(let trial=0;trial<40;trial++) {
         x=260+Math.random()*(maxX-260);y=140+Math.random()*(H-260);
-        if(Math.hypot(x-state.player.x,y-state.player.y)>150 && state.errorNodes.every(n=>Math.hypot(n.x-x,n.y-y)>120))break;
+        if(Math.hypot(x-px,y-py)>150 && state.errorNodes.every(n=>Math.hypot(n.x-x,n.y-y)>120))break;
       }
-      if(Math.hypot(x-state.player.x,y-state.player.y)<=150 || state.errorNodes.some(n=>Math.hypot(n.x-x,n.y-y)<100)) {
+      if(Math.hypot(x-px,y-py)<=150 || state.errorNodes.some(n=>Math.hypot(n.x-x,n.y-y)<100)) {
         const safe=[[360,180],[680,180],[360,500],[680,500],[520,340]].find(([xx,yy])=>
-          Math.hypot(xx-state.player.x,yy-state.player.y)>150 && state.errorNodes.every(n=>Math.hypot(n.x-xx,n.y-yy)>100));
+          Math.hypot(xx-px,yy-py)>150 && state.errorNodes.every(n=>Math.hypot(n.x-xx,n.y-yy)>100));
         if(safe)[x,y]=safe;
       }
       state.errorNodes.push({id:`${boss.id}-node-${boss.errorNodeGeneration}-${index}`,index,x,y,hp:1000,maxHp:1000,
@@ -23916,7 +23711,6 @@
     boss.errorCycle=(boss.errorCycle||0)+1;
     boss.errorWaveCharge=1.1;boss.errorWaveCooldown=22;
     if(boss.phase2Triggered)createErrorNodes(boss);
-    state.floatingTexts.push({text:boss.phase2Triggered?'ERROR PULSE · 파동 뒤 노드 해제':'ERROR PULSE · 신호 오염',x:CONFIG.CANVAS_WIDTH/2,y:160,color:'#ff89dc',timer:1.5});
     return true;
   }
 
@@ -23931,7 +23725,6 @@
           age:0,fireCooldown:1.0+node.index*0.35,path:boss.path,spec:boss.spec,scale:2.5});
       }
     }
-    if(state.errorNodes.length)state.floatingTexts.push({text:'NODES OPEN · 10초 안에 연결 노드 파괴',x:CONFIG.CANVAS_WIDTH/2,y:190,color:'#7cffff',timer:2.4});
   }
 
   function destroyErrorNode(node) {
@@ -23945,7 +23738,6 @@
     state.errorClones=state.errorClones.filter(c=>c.nodeId!==node.id);
     state.enemyBullets=state.enemyBullets.filter(b=>b.errorNodeId!==node.id);
     spawnExplosion(node.x,node.y,'#00eeff',18);state.score+=200;
-    state.floatingTexts.push({text:`NODE ${node.index} 삭제 · 분열체 제거`,x:node.x,y:node.y-35,color:'#8dffff',timer:1.5});
     triggerCameraShake(0.12,2);
   }
 
@@ -23967,7 +23759,7 @@
   function fireErrorBossPattern(boss) {
     if(state.enemyBullets.length>74)return;
     const ports=getWorldMuzzles(boss.x,boss.y,boss.spec,false,boss.scale),m=ports[0];
-    const aim=Math.atan2(state.player.y-m.y,state.player.x-m.x),pattern=boss.errorPattern++%3;
+    const aim=Math.atan2((state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2)-m.y,(state.player?.x ?? 160)-m.x),pattern=boss.errorPattern++%3;
     if(pattern===0) {
       // Broad fan leaves a moving, readable gap instead of a solid wall.
       const gap=boss.errorPattern%3-1;
@@ -24045,7 +23837,7 @@
       clone.fireCooldown-=dt;
       if(clone.fireCooldown<=0) {
         const port=getWorldMuzzles(clone.x,clone.y,clone.spec,false,clone.scale)[0];
-        const aim=Math.atan2(state.player.y-port.y,state.player.x-port.x);
+        const aim=Math.atan2((state.player?.y ?? CONFIG.CANVAS_HEIGHT / 2)-port.y,(state.player?.x ?? 160)-port.x);
         for(let i=-1;i<=1;i++) {const shot=spawnErrorBossBullet(port.x,port.y,aim+i*0.2,190,'Orb',true);if(shot)shot.errorNodeId=clone.nodeId;}
         clone.fireCooldown=3.2+clone.index*0.2;
       }
@@ -24056,7 +23848,6 @@
   function enterErrorPhase2(boss) {
     boss.phase2Triggered=true;boss.phase2Active=true;
     boss.errorWaveCooldown=0;
-    state.floatingTexts.push({text:'PHASE 2 · SIGNAL FORK',x:CONFIG.CANVAS_WIDTH/2,y:180,color:'#ff80df',timer:2.3});
   }
 
   function enterErrorPhase3(boss) {
@@ -24068,7 +23859,6 @@
     boss.x=Math.max(bounds.left,Math.min(bounds.right,boss.x));boss.y=Math.max(bounds.top,Math.min(bounds.bottom,boss.y));
     boss.errorP3.startX=boss.x;boss.errorP3.startY=boss.y;
     boss.scale=2;state.meteorSpawnTimer=1e6;
-    state.floatingTexts.push({text:'PHASE 3 · HANDS OF ERROR',x:CONFIG.CANVAS_WIDTH/2,y:180,color:'#ff80cf',timer:3});
     triggerCameraShake(0.3,4);return true;
   }
 
@@ -24138,7 +23928,6 @@
       kill:pose=>{if(state.debugInvincible || state.player.hp<=0)return;if(pose)beginErrorPlayerCapture(boss,pose);else{state.player.hp=0;triggerCameraShake(0.3,6);triggerGameOver();}}});
     if(outcome==='DELETING') {
       state.player.corruptionRemaining=0;state.playerBullets=[];
-      state.floatingTexts.push({text:'ERROR SOURCE DELETED',x:CONFIG.CANVAS_WIDTH/2,y:230,color:'#9cffff',timer:1.7});
     }
     if(outcome==='DONE') {boss.errorP3Complete=true;boss.hp=0;handleBossDefeated();}
   }
@@ -24180,7 +23969,6 @@
     hideRewardModal();hideSupplyModal();hideOverlay();clearAllCombatHazards();state.boss=null;
     state.currentTier=12;state.phase='TEST';state.mode='PLAYING';
     state.errorHandDemo={age:0};state.player.fireCooldown=0;state.meteorSpawnTimer=1e6;
-    state.floatingTexts.push({text:'3페이즈 양팔 출현 연출 · 플레이어 발사 테스트',x:CONFIG.CANVAS_WIDTH/2,y:120,color:'#d4e8ff',timer:3});
     updateHudBadges();
   }
 
@@ -24235,8 +24023,6 @@
       renderErrorSpriteFringe(clone.path,clone.x,clone.y,clone.spec.size,clone.scale,-Math.PI/2,true);
       drawTintedSprite(clone.path,clone.x,clone.y,clone.spec.size,clone.scale,-Math.PI/2,clone.index%2?'#ff75d0':'#60faff',0.68);
       renderErrorEnemyArtifacts({...clone,errorVariant:clone.index+12,phaseOffset:clone.index},-Math.PI/2);
-      ctx.globalAlpha=1;ctx.textAlign='center';ctx.font='bold 14px monospace';ctx.fillStyle=clone.index%2?'#ff9cdc':'#9affff';
-      ctx.fillText(`ECHO ${clone.index} → NODE ${clone.index}`,clone.x,clone.y+49);
     }
     for(const echo of state.errorEchoes) {
       const progress=1-echo.timer/echo.maxTimer;
@@ -24250,13 +24036,11 @@
         ctx.strokeRect(x+direction*30-6,y-28,12,56);
         ctx.fillStyle=direction>0?'#00eeff':'#ff55b5';ctx.fillRect(x+direction*45,y-12,14,3);
       }
-      ctx.globalAlpha=1;ctx.fillStyle='#dfffff';ctx.textAlign='center';ctx.font='11px monospace';ctx.fillText('SIGNAL SHIFT',x,y-42);
     }
     if(b.errorWaveCharge>0) {
       const progress=1-b.errorWaveCharge/1.1;
       ctx.strokeStyle=errorColor();ctx.lineWidth=3;ctx.globalAlpha=0.7;
       ctx.beginPath();ctx.arc(b.x,b.y,60-35*progress,0,Math.PI*2);ctx.stroke();
-      ctx.globalAlpha=1;ctx.fillStyle='#ffd3ef';ctx.textAlign='center';ctx.font='bold 13px monospace';ctx.fillText('ERROR PULSE',b.x,b.y-65);
     }
     for(const wave of state.errorWaves) {
       // Broken concentric neon arcs expand continuously from the actual boss core.
@@ -24270,18 +24054,15 @@
         }
       }
     }
-    ctx.globalAlpha=1;ctx.fillStyle='#aafaff';ctx.textAlign='right';ctx.font='12px monospace';
-    if(b.phase2Triggered) {ctx.fillText(`PHASE 2 · ECHOES ${state.errorClones.length}/4`,W-22,62);ctx.fillText(`NEXT PULSE ${Math.ceil(Math.max(0,b.errorWaveCooldown))}s`,W-22,80);if(state.errorNodes.length<4)ctx.fillText(`NODE REFILL ${Math.ceil(b.errorNodeCooldown)}s + PULSE`,W-22,98);}
     ctx.restore();
   }
 
   function renderErrorCorruptionHUD() {
     const p=state.player;if(!(p?.corruptionRemaining>0))return;
-    ctx.save();ctx.fillStyle='rgba(25,4,34,0.88)';ctx.fillRect(20,67,258,39);
-    ctx.fillStyle='#ff80cf';ctx.fillRect(20,67,3,39);ctx.font='bold 12px monospace';ctx.textAlign='left';
+    ctx.save();ctx.fillStyle='rgba(25,4,34,0.88)';ctx.fillRect(20,67,258,24);
+    ctx.fillStyle='#ff80cf';ctx.fillRect(20,67,3,24);ctx.font='bold 12px monospace';ctx.textAlign='left';
     ctx.fillText(`SIGNAL ERROR · ${Math.ceil(p.corruptionRemaining)}s`,30,82);
-    ctx.fillStyle='#d6faff';ctx.font='11px monospace';ctx.fillText('탄환 명중 50% · 재피격 시 갱신',30,98);
-    ctx.fillStyle='#ff55b5';ctx.fillRect(20,104,258*p.corruptionRemaining/CONFIG.ERROR_CORRUPTION_DURATION,2);
+    ctx.fillStyle='#ff55b5';ctx.fillRect(20,89,258*p.corruptionRemaining/CONFIG.ERROR_CORRUPTION_DURATION,2);
     ctx.restore();
   }
 
@@ -24749,11 +24530,7 @@
       if (e.tier === 13) renderTier13MinionAttackFx(e);
       if (e.tier === 14) renderTier14MinionAttackFx(e);
       if (e.tier === 16) renderTier16UnitFx(e);
-      if(e.glitch)renderErrorEnemyArtifacts(e,rotation);
-      if (e.isTier8Phase2Raider && e.isWeakRaider) {
-        ctx.save(); ctx.fillStyle='#ffe366'; ctx.font='bold 12px monospace'; ctx.textAlign='center';
-        ctx.fillText('Lv1',Math.round(e.x),Math.round(e.y-32)); ctx.restore();
-      }
+      if (e.glitch) renderErrorEnemyArtifacts(e, rotation);
       if (!e.entering && !e.retreating && !isSuicideDive && !e.isTier8Phase2Raider && e.tier !== 13 && e.tier !== 14 && e.tier !== 16 && e.fireCooldown < 0.32) {
         const muzzles = getRotatedEntityMuzzles(e.x, e.y, e.spec, e.scale, rotation);
         ctx.save();
@@ -25484,7 +25261,7 @@
       ctx.moveTo(0, bottom); ctx.lineTo(right, bottom); ctx.stroke();
       ctx.globalAlpha = 0.95;
       ctx.fillStyle = '#ffe366'; ctx.font = 'bold 22px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(sweep.endY > sweep.startY ? 'OVERDRIVE  ↓ ↓ ↓ ↓' : 'OVERDRIVE  ↑ ↑ ↑ ↑',
+      ctx.fillText(sweep.endY > sweep.startY ? '▼  ▼  ▼' : '▲  ▲  ▲',
         CONFIG.CANVAS_WIDTH / 2, 112);
     }
     if (sweep?.phase === 'FIRING' && sweep.activeElapsed > 0 && sweep.activeElapsed < 0.24) {
@@ -25886,7 +25663,7 @@
       const stroke=(color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(0,0);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.stroke();};
       stroke('rgba(255,50,70,0.26)',isHead?18:9);stroke('#ff465c',isHead?8:3.5);stroke('#ffffff',isHead?3:1.4);
       if (isHead) {
-        drawAcidLocalSheetFrame('effects/Lasers_V2/Muzzle_Red_Sheet.png', 48, 48, elapsed * 18, 0, 0, 60, 60, 0.30);
+        drawAcidLocalSheetFrame('effects/Lasers_V2/Muzzle_Red_Sheet.png', 48, 48, elapsed * 18, 0, 0, 56, 56, 0.29);
       }
     }
     ctx.fillStyle='#fff0f3';ctx.fillRect(-2,-2,4,4);ctx.restore();
@@ -25938,7 +25715,7 @@
         if(sheet) ctx.drawImage(sheet,0,Math.floor(elapsed*12.5)%7*(red?165:152),red?1362:1254,red?165:152,0,-height/2,length,height);
         ctx.filter='none';
         const mzSize=Math.max(44,height*1.45);
-        drawAcidLocalSheetFrame(`effects/Lasers_V2/Muzzle_${elColor}_Sheet.png`,48,48,elapsed*20,0,0,mzSize,mzSize,0.32);
+        drawAcidLocalSheetFrame(`effects/Lasers_V2/Muzzle_${elColor}_Sheet.png`,48,48,elapsed*20,0,0,mzSize,mzSize,0.29);
       }
       ctx.restore();return;
     }
@@ -26128,7 +25905,7 @@
         ctx.fillRect(0, -beamHalf * 0.52, visLen, beamHalf * 1.04);
       }
 
-      // 3. Undulating superheated white plasma core spine + soft inner hot sheath
+      // 3. Focused superheated white plasma core spine + soft inner hot sheath
       const coreHalf = Math.max(beam.smallLaser ? 1.4 : 3.0, beamHalf * (0.30 + pulse * 0.08 + ignition * 0.14));
       const spineStep = Math.max(24, visLen / 22);
       ctx.fillStyle = `rgba(${pal.rgb}, 0.42)`;
@@ -26136,63 +25913,48 @@
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       for (let d = 0; d <= visLen; d += spineStep) {
-        const hw = coreHalf * (0.90 + 0.18 * Math.sin(d * 0.042 - stage3Elapsed * 36));
+        const hw = coreHalf * (0.94 + 0.08 * Math.sin(d * 0.042 - stage3Elapsed * 36));
         if (d === 0) ctx.moveTo(0, -hw);
         else ctx.lineTo(d, -hw);
       }
       ctx.lineTo(visLen, -coreHalf);
       ctx.lineTo(visLen, coreHalf);
       for (let d = visLen; d >= 0; d -= spineStep) {
-        const hw = coreHalf * (0.90 + 0.18 * Math.cos(d * 0.042 - stage3Elapsed * 36));
+        const hw = coreHalf * (0.94 + 0.08 * Math.cos(d * 0.042 - stage3Elapsed * 36));
         ctx.lineTo(d, hw);
       }
       ctx.closePath();
       ctx.fill();
 
-      // 4. Soft double-layered traveling elliptical compression rings & sleek outer plasma needles
-      const ringCycle = 185;
-      const ringOff = (stage3Elapsed * 880) % ringCycle;
-      for (let d = ringOff + 18; d < visLen - 12; d += ringCycle) {
-        const ringH = Math.max(7, beamHalf * 1.18);
-        ctx.strokeStyle = `rgba(${pal.rgb}, 0.45)`;
-        ctx.lineWidth = 4.2;
+      // 4. Sleek traveling forward energy pulses & high-speed outer ionized needles
+      const ringCycle = 210;
+      const ringOff = (stage3Elapsed * 920) % ringCycle;
+      const pulseRingH = Math.max(beam.smallLaser ? 3.2 : 6.0, beamHalf * 0.92);
+      const pulseRingRx = beam.smallLaser ? 3.5 : 5.5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = beam.smallLaser ? 1.1 : 1.5;
+      for (let d = ringOff + 22; d < visLen - 14; d += ringCycle) {
         ctx.beginPath();
-        ctx.ellipse(Math.round(d), 0, 8.5, ringH * 1.08, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(Math.round(d), 0, 6.0, ringH, 0, 0, Math.PI * 2);
+        ctx.ellipse(Math.round(d), 0, pulseRingRx, pulseRingH, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
 
+      const needleRx = beam.smallLaser ? 9 : 16;
+      const needleRy = beam.smallLaser ? 1.2 : 1.6;
       for (let k = 0; k < 8; k++) {
         const sx = ((stage3Elapsed * 1160 + k * 165) % Math.max(80, visLen));
-        const edgeY = beamHalf * (k % 2 === 0 ? -0.92 : 0.92);
+        const edgeY = beamHalf * (k % 2 === 0 ? -0.86 : 0.86);
         ctx.fillStyle = k % 2 === 0 ? pal.hot : pal.spark;
         ctx.beginPath();
-        ctx.ellipse(Math.round(sx), Math.round(edgeY), 14, 1.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(Math.round(sx), Math.round(edgeY), needleRx, needleRy, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Subtle bright arcing plasma filaments hugging the inner beam
-      ctx.strokeStyle = `rgba(255, 255, 255, ${(0.34 + pulse * 0.18).toFixed(2)})`;
-      ctx.lineWidth = Math.max(1.2, beamHalf * 0.10);
-      for (const sgn of [-1, 1]) {
-        ctx.beginPath();
-        for (let d = 0; d <= visLen; d += 32) {
-          const fy = Math.sin(d * 0.030 - stage3Elapsed * 24) * (beamHalf * 0.46) * sgn;
-          if (d === 0) ctx.moveTo(0, fy);
-          else ctx.lineTo(d, fy);
-        }
-        ctx.stroke();
-      }
-
-      // 5. Blazing Muzzle Flare + anamorphic lens cross at beam origin
-      const mzBloomR = Math.max(beam.smallLaser ? 12 : 24, beamHalf * 2.5);
+      // 5. Focused Directional Muzzle Flare + anamorphic lens cross at beam origin
+      const mzBloomR = Math.max(beam.smallLaser ? 10 : 20, beamHalf * 2.15);
       const mzGrad = makeSafeRadialGradient(0, 0, 2, 0, 0, mzBloomR, [
         [0, 'rgba(255, 255, 255, 0.95)'],
-        [0.42, `rgba(${pal.rgb}, 0.65)`],
+        [0.42, `rgba(${pal.rgb}, 0.62)`],
         [1, `rgba(${pal.deepRgb}, 0)`]
       ]);
       ctx.fillStyle = mzGrad || pal.glow;
@@ -26200,7 +25962,7 @@
       ctx.arc(0, 0, mzBloomR, 0, Math.PI * 2);
       ctx.fill();
 
-      const muzzleSize = Math.max(beam.smallLaser ? 28 : 56, beamHalf * 3.8);
+      const muzzleSize = Math.max(beam.smallLaser ? 22 : 44, beamHalf * 3.2);
       drawAcidLocalSheetFrame(
         `effects/Lasers_V2/Muzzle_${v2Color}_Sheet.png`,
         48,
@@ -26210,9 +25972,21 @@
         0,
         muzzleSize,
         muzzleSize,
-        0.28,
+        0.29,
         true
       );
+
+      // Subtle forward-streaming ignition micro-sparks near emitter origin
+      const microSparkCount = beam.smallLaser ? 2 : 3;
+      for (let mSp = 0; mSp < microSparkCount; mSp++) {
+        const u = (stage3Elapsed * 5.2 + mSp * (1 / microSparkCount)) % 1;
+        const msx = 4 + u * 24;
+        const msy = (mSp % 2 === 0 ? -1 : 1) * beamHalf * (0.45 + u * 0.25);
+        ctx.fillStyle = mSp === 0 ? '#ffffff' : pal.hot;
+        ctx.globalAlpha = Math.max(0.2, 1 - u * 0.8) * tailFade;
+        ctx.fillRect(Math.round(msx), Math.round(msy) - 1, beam.smallLaser ? 4 : 6, 1.6);
+      }
+      ctx.globalAlpha = tailFade;
 
       if (isT16Spotlight) {
         const pulseStep = 190;
@@ -26236,10 +26010,10 @@
 
       ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.beginPath();
-      ctx.ellipse(4, 0, Math.max(beam.smallLaser ? 9 : 18, beamHalf * 1.45), beam.smallLaser ? 1.4 : 2.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(4, 0, Math.max(beam.smallLaser ? 9 : 18, beamHalf * 1.45), beam.smallLaser ? 1.4 : 2.0, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.ellipse(2, 0, 2.2, Math.max(20, beamHalf * 1.85), 0, 0, Math.PI * 2);
+      ctx.ellipse(2, 0, beam.smallLaser ? 1.4 : 2.0, Math.max(beam.smallLaser ? 8 : 16, beamHalf * 1.55), 0, 0, Math.PI * 2);
       ctx.fill();
 
       // 6. Wall-Impact Plasma Burst at screen boundary
@@ -26256,12 +26030,11 @@
         ctx.arc(impactX - 4, 0, flashR, 0, Math.PI * 2);
         ctx.fill();
 
-        // Vertical wall-deflection shock arc
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.lineWidth = 2.4;
+        // Crisp vertical white-hot boundary impact flash
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         ctx.beginPath();
-        ctx.ellipse(impactX - 6, 0, 6 + pulse * 3, flashR * 1.15, 0, Math.PI * 0.55, Math.PI * 1.45);
-        ctx.stroke();
+        ctx.ellipse(impactX - 2, 0, Math.max(2.2, beamHalf * 0.25), flashR * 0.92, 0, 0, Math.PI * 2);
+        ctx.fill();
 
         // Fast angled ricochet spark needles spraying off boundary
         for (let sp = 0; sp < 7; sp++) {
@@ -26420,17 +26193,6 @@
       ctx.lineTo(len, 0);
       ctx.stroke();
       ctx.restore();
-
-      ctx.save();
-      ctx.fillStyle = '#ffe366';
-      ctx.font = 'bold 15px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        `<<< OVERDRIVE OMNIDIRECTIONAL DASH (${(boss.p2DashesCompleted || 0) + 1}/${boss.p2TotalDashes}) <<<`,
-        CONFIG.CANVAS_WIDTH / 2,
-        96
-      );
-      ctx.restore();
       return;
     }
 
@@ -26451,9 +26213,6 @@
     ctx.moveTo(boss.x, laneY);
     ctx.lineTo(0, laneY);
     ctx.stroke();
-    ctx.fillStyle = '#ffe366';
-    ctx.font = 'bold 14px monospace';
-    ctx.fillText('<<< HIGH-SPEED HORIZONTAL BOSS DASH <<<', CONFIG.CANVAS_WIDTH / 2 - 155, laneY - 14);
     ctx.restore();
   }
 
@@ -26507,7 +26266,7 @@
   function renderTier8RaidOverlay(boss) {
     ctx.save();
     ctx.fillStyle='#ffe366'; ctx.font='bold 14px monospace';
-    ctx.fillText(`DESTROY Lv1 TO OPEN A PATH  [${boss.p2WaveCount}/${boss.p2TotalWaves}]`,24,52);
+    ctx.fillText(`WAVE ${boss.p2WaveCount}/${boss.p2TotalWaves}`,20,68);
     if (boss.p2FormationPending && boss.p2FormationTimer===0) {
       for(const unit of state.enemies.filter(e=>e.isTier8Phase2Raider)) {
         const bounds=getRotatedBounds(unit.x,unit.y,unit.spec,false,unit.scale);
@@ -26694,9 +26453,6 @@
     ctx.moveTo(boss.x, laneY);
     ctx.lineTo(260, laneY);
     ctx.stroke();
-    ctx.fillStyle = '#a8ec46';
-    ctx.font = 'bold 14px monospace';
-    ctx.fillText('<<< TRUE FINAL BOSS + ESCORT FORMATION ADVANCE <<<', CONFIG.CANVAS_WIDTH / 2 - 195, laneY - 42);
     ctx.restore();
   }
 
@@ -27524,6 +27280,71 @@
   // ============================================================================
   // 16. UI OVERLAYS, PAUSE, RESIZE & CONTROLS
   // ============================================================================
+  function getBossHpProgressRatio(boss) {
+    if (!boss) return 0;
+    if (boss.tier === 16 && boss.t16Stage === 'TRIO' && Array.isArray(boss.t16Trio) && boss.t16Trio.length > 0) {
+      let hp = 0;
+      let maxHp = 0;
+      for (const m of boss.t16Trio) {
+        hp += Math.max(0, m.hp || 0);
+        maxHp += Math.max(1, m.maxHp || 1);
+      }
+      return Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+    }
+    if (boss.errorP3 && Array.isArray(boss.errorP3.hands) && boss.errorP3.hands.length > 0) {
+      let hp = 0;
+      let maxHp = 0;
+      for (const h of boss.errorP3.hands) {
+        hp += Math.max(0, h.hp || 0);
+        maxHp += Math.max(1, h.maxHp || 1);
+      }
+      return Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+    }
+    return Math.max(0, Math.min(1, (boss.hp || 0) / Math.max(1, boss.maxHp || 1)));
+  }
+
+  function syncLiveHudProgress() {
+    const subEl = document.getElementById('stage-sub-label');
+    const waveFillEl = document.getElementById('hud-wave-fill');
+    const isTrioBoss = state.boss?.tier === 16 && state.boss.t16Stage === 'TRIO';
+    const hasBossBar = Boolean(state.boss) && (state.phase !== 'WAVE' || isTrioBoss);
+    const waveDenom = Math.max(1, state.waveDuration || CONFIG.WAVE_DURATION);
+    const wavePct = Math.max(0, Math.min(100, ((state.tierWaveElapsed || 0) / waveDenom) * 100));
+    const remSec = Math.max(0, Math.ceil(waveDenom - (state.tierWaveElapsed || 0)));
+    const bossRatio = getBossHpProgressRatio(state.boss);
+
+    if (subEl) {
+      if (state.mode === 'PAUSED') {
+        subEl.textContent = '일시정지';
+      } else if (state.mode === 'REWARD') {
+        subEl.textContent = '강화 보상 선택';
+      } else if (state.mode === 'SUPPLY') {
+        subEl.textContent = '보급품 선택';
+      } else if (state.mode === 'GAMEOVER') {
+        subEl.textContent = '작전 실패';
+      } else if (state.mode === 'CLEAR') {
+        subEl.textContent = '모든 구역 돌파';
+      } else if (state.phase === 'TEST') {
+        subEl.textContent = '패턴 검증 모드';
+      } else if (state.phase === 'WAVE') {
+        subEl.textContent = isTrioBoss
+          ? `선봉대 교전 · 남은 시간 ${remSec}s`
+          : `웨이브 · 보스까지 ${remSec}s`;
+      } else if (hasBossBar) {
+        const isMidBoss = state.phase === 'FINAL_SHADOW' || state.phase === 'FINAL_REVEALED';
+        subEl.textContent = `${isMidBoss ? '중간보스' : '보스 교전'} · HP ${Math.max(0, Math.ceil(bossRatio * 100))}%`;
+      } else {
+        subEl.textContent = '전투 중';
+      }
+    }
+
+    if (waveFillEl) {
+      waveFillEl.classList.toggle('is-boss', hasBossBar);
+      const targetPct = hasBossBar ? bossRatio * 100 : wavePct;
+      waveFillEl.style.width = `${Math.max(0, Math.min(100, targetPct)).toFixed(1)}%`;
+    }
+  }
+
   function updateHudBadges() {
     const stageEl = document.getElementById('stage-label');
     const scoreEl = document.getElementById('score-label');
@@ -27559,15 +27380,15 @@
                           : `TIER ${String(getStageNumber(16)).padStart(2,'0')} CARRIER (670)`)))
                     : `TIER ${String(getStageNumber(state.currentTier)).padStart(2,'0')} BOSS`)))) ;
       } else if (state.phase === 'FINAL_SHADOW') {
-        stageEl.textContent = 'FINAL BOSS (SHADOW)';
+        stageEl.textContent = 'MID BOSS (SHADOW)';
       } else if (state.phase === 'FINAL_REVEALED') {
-        stageEl.textContent = 'FINAL BOSS (TRUE FORM)';
+        stageEl.textContent = 'MID BOSS (TRUE FORM)';
       }
     }
     if (scoreEl) {
       scoreEl.textContent = String(state.score).padStart(6, '0');
     }
-    if (buildEl && state.player) {
+    if (state.player) {
       const p = state.player;
       const maxWp = CONFIG.MAX_WEAPON_LEVEL;
       const wpDisplay = p.weaponLevel + 1;
@@ -27575,7 +27396,38 @@
         ? `Lv${maxWp + 1} MAX`
         : `Lv${wpDisplay} (${state.bossesDefeatedCount % CONFIG.WEAPON_AUTO_UPGRADE_EVERY}/${CONFIG.WEAPON_AUTO_UPGRADE_EVERY})`;
       const droneStr = state.allyDrones.length > 0 ? ` / 보조기×${state.allyDrones.length}` : '';
-      buildEl.textContent = `HP+${p.vitalityLevel} (${p.hp}/${p.maxHp}) / WP ${wpProgress} / MOB+${p.mobilityLevel}${droneStr}`;
+      if (buildEl) {
+        buildEl.textContent = `HP+${p.vitalityLevel} (${p.hp}/${p.maxHp}) / WP ${wpProgress} / MOB+${p.mobilityLevel}${droneStr}`;
+      }
+      const hpChip = document.getElementById('hud-hp-chip');
+      if (hpChip) {
+        hpChip.textContent = `HP ${p.hp}/${p.maxHp}`;
+        hpChip.classList.toggle('is-low', p.hp <= 1);
+        hpChip.classList.toggle('is-warn', p.hp === 2);
+      }
+      const wpChip = document.getElementById('hud-wp-chip');
+      if (wpChip) {
+        wpChip.textContent = `무기 ${wpProgress}`;
+      }
+      const mobChip = document.getElementById('hud-mob-chip');
+      if (mobChip) {
+        mobChip.textContent = `기동 +${p.mobilityLevel}`;
+      }
+      const skillChip = document.getElementById('hud-skill-chip');
+      if (skillChip) {
+        skillChip.textContent = `스킬 +${p.skillLevel}`;
+      }
+      const droneChip = document.getElementById('hud-drone-chip');
+      if (droneChip) {
+        if (state.allyDrones.length > 0) {
+          droneChip.textContent = `보조기 ×${state.allyDrones.length}`;
+          droneChip.classList.remove('hidden');
+        } else {
+          droneChip.classList.add('hidden');
+        }
+      }
+      const vitBtn = document.getElementById('btn-add-vitality');
+      if (vitBtn) vitBtn.textContent = `체력 강화: +${p.vitalityLevel}`;
     }
     const wpBtn = document.getElementById('btn-cycle-weapon');
     if (wpBtn && state.player) {
@@ -27587,6 +27439,7 @@
     if (mobBtn && state.player) {
       mobBtn.textContent = `기동성: +${state.player.mobilityLevel}`;
     }
+    syncLiveHudProgress();
   }
 
   function showOverlay(title, subtitle, showResume) {
@@ -27615,18 +27468,30 @@
 
   function hideOverlay() {
     document.getElementById('overlay-screen')?.classList.add('hidden');
+    const pauseBtn = document.getElementById('btn-pause');
+    if (pauseBtn) {
+      pauseBtn.textContent = '일시정지';
+      pauseBtn.classList.remove('active-toggle');
+    }
   }
 
   function togglePause() {
     // Do not allow pause overlay to skip or override active REWARD selection
     if (state.mode === 'REWARD' || state.mode === 'SUPPLY') return;
+    const pauseBtn = document.getElementById('btn-pause');
     if (state.mode === 'PLAYING') {
+      keys.clear();
       state.mode = 'PAUSED';
+      if (pauseBtn) {
+        pauseBtn.textContent = '계속하기';
+        pauseBtn.classList.add('active-toggle');
+      }
       showOverlay('PAUSED', '일시정지 상태입니다. ESC 또는 계속하기 버튼을 눌러 재개하세요.', true);
     } else if (state.mode === 'PAUSED') {
       state.mode = 'PLAYING';
       hideOverlay();
     }
+    syncLiveHudProgress();
   }
 
   function triggerGameOver() {
@@ -27638,7 +27503,7 @@
     state.mode = 'CLEAR';
     showOverlay(
       'GAME CLEAR!',
-      '본모습 최종보스 본체를 격파하고 모든 호위기와 탄막을 정리했습니다!',
+      '현재 구역을 모두 돌파했습니다. (최종 보스 구역은 추후 추가 예정)',
       false
     );
   }
@@ -27666,7 +27531,58 @@
 
   window.addEventListener('resize', fitCanvasToViewport);
 
+  window.addEventListener('blur', () => keys.clear());
+
+  function toggleDebugPanel() {
+    const panel = document.getElementById('debug-panel');
+    if (!panel) return;
+    panel.classList.toggle('hidden');
+    const isOpen = !panel.classList.contains('hidden');
+    const toggleBtn = document.getElementById('btn-debug-toggle');
+    if (toggleBtn) toggleBtn.classList.toggle('active-toggle', isOpen);
+    fitCanvasToViewport();
+  }
+
+  function setDebugTab(tabName) {
+    const panel = document.getElementById('debug-panel');
+    if (!panel) return;
+    for (const tabBtn of panel.querySelectorAll('button[data-debug-tab]')) {
+      tabBtn.classList.toggle('active-toggle', tabBtn.dataset.debugTab === tabName);
+    }
+    for (const sec of panel.querySelectorAll('[data-debug-section]')) {
+      const show = tabName === 'all' || sec.dataset.debugSection === tabName;
+      sec.classList.toggle('hidden', !show);
+    }
+    fitCanvasToViewport();
+  }
+
+  function preparePlayableCombatState() {
+    stopErrorHandPreview();
+    hideRewardModal();
+    hideSupplyModal();
+    hideOverlay();
+    keys.clear();
+    state.pendingSupplyChoices = 0;
+    state.rewardPendingTier = null;
+    state.singularityDeath = null;
+    state.chronosExecution = null;
+    state.acidExecution = null;
+    state.chronoTimeStop = null;
+    state.chronoRewind = null;
+    state.chronoRewindFx = null;
+    if (!state.player) state.player = createPlayer();
+    if (state.player.hp <= 0) state.player.hp = state.player.maxHp;
+    state.player.acidExposure = 0;
+    state.player.acidExposureFlash = 0;
+    state.player.corruptionRemaining = 0;
+    state.player.empRemaining = 0;
+    state.player.magneticSlowRemaining = 0;
+    state.player.stunTimer = 0;
+    state.mode = 'PLAYING';
+  }
+
   document.addEventListener('visibilitychange', () => {
+    keys.clear();
     if (document.hidden && state.mode === 'PLAYING') {
       togglePause();
     }
@@ -27714,8 +27630,7 @@
       resetGame();
     } else if (e.code === 'F2') {
       e.preventDefault();
-      document.getElementById('debug-panel')?.classList.toggle('hidden');
-      fitCanvasToViewport();
+      toggleDebugPanel();
     }
   });
 
@@ -27741,10 +27656,7 @@
   document.getElementById('btn-restart')?.addEventListener('click', resetGame);
   document.getElementById('btn-overlay-resume')?.addEventListener('click', togglePause);
   document.getElementById('btn-overlay-restart')?.addEventListener('click', resetGame);
-  document.getElementById('btn-debug-toggle')?.addEventListener('click', () => {
-    document.getElementById('debug-panel')?.classList.toggle('hidden');
-    fitCanvasToViewport();
-  });
+  document.getElementById('btn-debug-toggle')?.addEventListener('click', toggleDebugPanel);
 
   for(const id of ['laser','heal','shield']) {
     document.getElementById(`skill-${id}`)?.addEventListener('click',()=>usePlayerSkill(id));
@@ -27752,58 +27664,86 @@
 
   // Debug Panel Actions
   document.getElementById('debug-panel')?.addEventListener('click', (e) => {
+    const tabBtn = e.target.closest('button[data-debug-tab]');
+    if (tabBtn) {
+      setDebugTab(tabBtn.dataset.debugTab || 'stage');
+      return;
+    }
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
     const action = btn.dataset.action;
 
     if (action === 'v4-enemy-demo') {
       const tier = Number(btn.dataset.tier);
-      hideRewardModal(); hideOverlay();
-      state.mode = 'PLAYING'; state.phase = 'TEST'; state.currentTier = tier;
-      clearAllCombatHazards(); state.boss = null;
-      for (let stage = 1; stage <= 4; stage++) {
+      preparePlayableCombatState();
+      state.phase = 'TEST';
+      state.currentTier = tier;
+      clearAllCombatHazards();
+      state.boss = null;
+      const count = tier === 12 ? 6 : tier === 16 ? 3 : 4;
+      for (let stage = 1; stage <= count; stage++) {
         const enemy = spawnWaveEnemy(tier, { enemyIdx: stage });
         if (tier !== 8) {
-          enemy.entering = false; enemy.x = enemy.homeX;
+          enemy.entering = false;
+          enemy.x = enemy.homeX;
           if (tier === 6) { enemy.hp = 0; beginEnemySuicide(enemy); }
           if (tier === 5 && stage >= 3) enemy.specialCooldown = 0.5;
           if (tier === 7 && stage >= 3) enemy.fireCooldown = 0.5 + stage * 0.2;
-          if (tier === 13 || tier === 14 || tier === 15) { enemy.x = enemy.homeX = 1040; enemy.y = enemy.homeY = 120 + (stage - 1) * 165; enemy.fireCooldown = 0.25 + stage * 0.1; }
+          if (tier === 12) {
+            enemy.x = enemy.homeX = 960 + ((stage - 1) % 2) * 110;
+            enemy.y = enemy.homeY = 125 + Math.floor((stage - 1) / 2) * 210;
+            enemy.fireCooldown = 0.3 + stage * 0.12;
+          } else if (tier === 16) {
+            enemy.x = enemy.homeX = 1030;
+            enemy.y = enemy.homeY = 170 + (stage - 1) * 190;
+          } else if (tier === 13 || tier === 14 || tier === 15) {
+            enemy.x = enemy.homeX = 1040;
+            enemy.y = enemy.homeY = 120 + (stage - 1) * 165;
+            enemy.fireCooldown = 0.25 + stage * 0.1;
+          }
         }
       }
+      updateHudBadges();
     } else if (action === 'jump-tier') {
       const tier = Number(btn.dataset.tier) || 1;
       jumpToTierWave(tier);
     } else if (action === 'jump-boss') {
       const tier = Number(btn.dataset.tier) || state.currentTier;
+      const startWithTrio = btn.dataset.trio === '1';
       const mainBossOnly = btn.dataset.main670 === '1';
       const mechBoss = btn.dataset.mech === '1';
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+      const mechP2 = btn.dataset.mechP2 === '1';
+      preparePlayableCombatState();
       state.currentTier = tier;
       state.tierWaveElapsed = state.waveDuration;
       state.cumulativeWaveTime = getStageNumber(tier) * CONFIG.WAVE_DURATION;
-      startTierBoss(tier, { mainBossOnly, mechBoss });
+      if (mechP2) {
+        startTierBoss(16, { mechBoss: true, skipEntrance: true });
+        state.boss.entering = false;
+        state.boss.x = state.boss.homeX;
+        state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
+        enterTier16MechBerserk(state.boss);
+      } else {
+        startTierBoss(tier, { startWithTrio, mainBossOnly, mechBoss });
+      }
       updateHudBadges();
     } else if (action === 'jump-shadow') {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
-      state.currentTier = 8;
-      state.cumulativeWaveTime = 8 * CONFIG.WAVE_DURATION;
+      preparePlayableCombatState();
+      state.currentTier = getPatternTier(CONFIG.MID_BOSS_AFTER_STAGE);
+      state.cumulativeWaveTime = CONFIG.MID_BOSS_AFTER_STAGE * CONFIG.WAVE_DURATION;
       startShadowBoss();
+      updateHudBadges();
     } else if (action === 'jump-revealed') {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
-      state.currentTier = 8;
-      state.cumulativeWaveTime = 8 * CONFIG.WAVE_DURATION;
+      preparePlayableCombatState();
+      state.currentTier = getPatternTier(CONFIG.MID_BOSS_AFTER_STAGE);
+      state.cumulativeWaveTime = CONFIG.MID_BOSS_AFTER_STAGE * CONFIG.WAVE_DURATION;
       startRevealedFinalBoss();
+      updateHudBadges();
     } else if (action === 'trigger-b5-dash') {
+      preparePlayableCombatState();
       if (!state.boss || state.boss.tier !== 5) {
         state.currentTier = 5;
-        state.cumulativeWaveTime = 5 * CONFIG.WAVE_DURATION;
+        state.cumulativeWaveTime = getStageNumber(5) * CONFIG.WAVE_DURATION;
         startTierBoss(5);
         state.boss.entering = false;
         state.boss.x = state.boss.homeX;
@@ -27815,10 +27755,12 @@
         : Math.round(state.boss.y);
       state.boss.dashStartX = state.boss.x;
       state.boss.dashStartY = state.boss.dashY;
+      updateHudBadges();
     } else if (action === 'trigger-b6-missiles') {
+      preparePlayableCombatState();
       if (!state.boss || state.boss.tier !== 6) {
         state.currentTier = 6;
-        state.cumulativeWaveTime = 6 * CONFIG.WAVE_DURATION;
+        state.cumulativeWaveTime = getStageNumber(6) * CONFIG.WAVE_DURATION;
         startTierBoss(6);
         state.boss.entering = false;
         state.boss.x = state.boss.homeX;
@@ -27826,10 +27768,12 @@
       prepareTier6SalvoTargets(state.boss);
       state.boss.missileState = 'FIRE';
       state.boss.missileStateTimer = 0.30;
+      updateHudBadges();
     } else if (action === 'trigger-b7-laser') {
+      preparePlayableCombatState();
       if (!state.boss || state.boss.tier !== 7) {
         state.currentTier = 7;
-        state.cumulativeWaveTime = 7 * CONFIG.WAVE_DURATION;
+        state.cumulativeWaveTime = getStageNumber(7) * CONFIG.WAVE_DURATION;
         startTierBoss(7);
         state.boss.entering = false;
         state.boss.x = state.boss.homeX;
@@ -27839,20 +27783,69 @@
       state.boss.laserShotCount = 1; // Trigger smooth angular sweep variant immediately
       fireBossPrimaryLaser(state.boss, 'Lime', 2, 0.70, 0.40, 0.85);
       state.boss.laserModeTimer = 2.9;
+      updateHudBadges();
+    } else if (action === 'trigger-b9-lasers' || action === 'trigger-b9-sweep') {
+      preparePlayableCombatState();
+      if (!state.boss || state.boss.tier !== 9) {
+        state.currentTier = 9;
+        state.cumulativeWaveTime = getStageNumber(9) * CONFIG.WAVE_DURATION;
+        startTierBoss(9);
+        state.boss.entering = false;
+        state.boss.x = state.boss.homeX;
+      }
+      if (action === 'trigger-b9-lasers') {
+        state.lasers = state.lasers.filter(l => l.kind !== 'ELECTRIC_BOSS');
+        startElectricBossLasers(state.boss);
+      } else {
+        spawnElectricSweep(state.boss);
+      }
+      updateHudBadges();
+    } else if (action === 'trigger-b10-emp' || action === 'trigger-b10-laser') {
+      preparePlayableCombatState();
+      if (!state.boss || state.boss.tier !== 10) {
+        state.currentTier = 10;
+        state.cumulativeWaveTime = getStageNumber(10) * CONFIG.WAVE_DURATION;
+        startTierBoss(10);
+        state.boss.entering = false;
+        state.boss.x = state.boss.homeX;
+      }
+      if (action === 'trigger-b10-emp') {
+        emitEmpWave(state.boss);
+      } else {
+        state.lasers = state.lasers.filter(l => !(l.kind === 'EMP_CURRENT' && l.followBossMuzzleIndex !== null));
+        firePurpleCoreCurrent(state.boss, true);
+      }
+      updateHudBadges();
+    } else if (action === 'trigger-b12-pulse') {
+      preparePlayableCombatState();
+      if (!state.boss || state.boss.tier !== 12) {
+        state.currentTier = 12;
+        state.cumulativeWaveTime = getStageNumber(12) * CONFIG.WAVE_DURATION;
+        startTierBoss(12);
+        state.boss.entering = false;
+        state.boss.x = state.boss.homeX;
+      }
+      state.boss.errorWaveCharge = 0;
+      state.errorWaves = [];
+      beginErrorWave(state.boss);
+      updateHudBadges();
     } else if (action === 'trigger-b8-ult') {
+      preparePlayableCombatState();
       if (!state.boss || state.boss.tier !== 8) {
         state.currentTier = 8;
-        state.cumulativeWaveTime = 8 * CONFIG.WAVE_DURATION;
+        state.cumulativeWaveTime = getStageNumber(8) * CONFIG.WAVE_DURATION;
         startTierBoss(8);
         state.boss.entering = false;
         state.boss.x = state.boss.homeX;
       }
       state.lasers = [];
       startTier8UltimateLasers(state.boss);
+      updateHudBadges();
     } else if (action === 'trigger-b8-dash') {
+      preparePlayableCombatState();
       if (!state.boss || state.boss.tier !== 8) {
         state.currentTier = 8;
-        state.cumulativeWaveTime = 8 * CONFIG.WAVE_DURATION;
+        state.cumulativeWaveTime = getStageNumber(8) * CONFIG.WAVE_DURATION;
         startTierBoss(8);
         state.boss.entering = false;
         state.boss.x = state.boss.homeX;
@@ -27860,10 +27853,9 @@
       for (let b = 0; b < 3; b++) {
         scheduleTier8Dasher(state.boss, null, b, 3);
       }
+      updateHudBadges();
     } else if (action === 'trigger-b8-p3' || action === 'trigger-b8-p3-formation' || action === 'trigger-b8-p3-wheel') {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+      preparePlayableCombatState();
       state.currentTier = 8;
       state.cumulativeWaveTime = getStageNumber(8) * CONFIG.WAVE_DURATION;
       if (!state.boss || state.boss.tier !== 8) {
@@ -27882,9 +27874,10 @@
       }
       updateHudBadges();
     } else if (action === 'trigger-final-rush') {
+      preparePlayableCombatState();
       if (!state.boss || state.boss.kind !== 'FINAL_REVEALED') {
-        state.currentTier = 8;
-        state.cumulativeWaveTime = 8 * CONFIG.WAVE_DURATION;
+        state.currentTier = getPatternTier(CONFIG.MID_BOSS_AFTER_STAGE);
+        state.cumulativeWaveTime = CONFIG.MID_BOSS_AFTER_STAGE * CONFIG.WAVE_DURATION;
         startRevealedFinalBoss();
         state.boss.entering = false;
         state.boss.revealTimer = 0;
@@ -27893,10 +27886,27 @@
       state.boss.finalSweep = null;
       startFinalSweep(state.boss);
       state.boss.attackTimer = 2.2;
-    } else if (action === 'trigger-escort-laser') {
+      updateHudBadges();
+    } else if (action === 'trigger-final-advance') {
+      preparePlayableCombatState();
       if (!state.boss || state.boss.kind !== 'FINAL_REVEALED') {
-        state.currentTier = 8;
-        state.cumulativeWaveTime = 8 * CONFIG.WAVE_DURATION;
+        state.currentTier = getPatternTier(CONFIG.MID_BOSS_AFTER_STAGE);
+        state.cumulativeWaveTime = CONFIG.MID_BOSS_AFTER_STAGE * CONFIG.WAVE_DURATION;
+        startRevealedFinalBoss();
+        state.boss.entering = false;
+        state.boss.revealTimer = 0;
+      }
+      state.boss.rushState = 'WARN';
+      state.boss.rushTimer = 1.05;
+      state.boss.rushY = state.player
+        ? Math.round(Math.max(130, Math.min(CONFIG.CANVAS_HEIGHT - 130, state.player.y)))
+        : Math.round(CONFIG.CANVAS_HEIGHT / 2);
+      updateHudBadges();
+    } else if (action === 'trigger-escort-laser') {
+      preparePlayableCombatState();
+      if (!state.boss || state.boss.kind !== 'FINAL_REVEALED') {
+        state.currentTier = getPatternTier(CONFIG.MID_BOSS_AFTER_STAGE);
+        state.cumulativeWaveTime = CONFIG.MID_BOSS_AFTER_STAGE * CONFIG.WAVE_DURATION;
         startRevealedFinalBoss();
         state.boss.entering = false;
         state.boss.revealTimer = 0;
@@ -27906,15 +27916,14 @@
           spawnEscortLaser(state.escorts[i]);
         }
       }
+      updateHudBadges();
     } else if(action==='trigger-chain-p2') {
-      hideRewardModal();hideOverlay();state.mode='PLAYING';
+      preparePlayableCombatState();
       const b=state.boss?.kind==='CHAIN_BOSS'&&!state.boss.phase2Triggered?state.boss:startChainBoss({combat:true,campaign:true,skipEntrance:true});
       b.combat=true;b.entering=false;b.pathState='ROAM';state.phase='BOSS';b.hp=b.maxHp*0.4;
       beginChainPhase2(b);updateHudBadges();
     } else if (action === 'trigger-b13-railgun') {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+      preparePlayableCombatState();
       state.currentTier = 13;
       state.cumulativeWaveTime = getStageNumber(13) * CONFIG.WAVE_DURATION;
       if (!state.boss || state.boss.tier !== 13 || state.boss.tier13P3) startTierBoss(13);
@@ -27923,9 +27932,7 @@
       fireTier13GravityRailgun(state.boss);
       updateHudBadges();
     } else if (action === 'trigger-b13-p3' || action === 'trigger-b13-magwave') {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+      preparePlayableCombatState();
       state.currentTier = 13;
       state.cumulativeWaveTime = getStageNumber(13) * CONFIG.WAVE_DURATION;
       if (!state.boss || state.boss.tier !== 13) startTierBoss(13);
@@ -27935,9 +27942,7 @@
       if (action === 'trigger-b13-magwave') fireTier13MagneticWave(state.boss);
       updateHudBadges();
     } else if (['trigger-b14-swords', 'trigger-b14-swords-dash', 'trigger-b14-swords-slash', 'trigger-b14-zones', 'trigger-b14-timestop', 'trigger-b14-bullet-rewind', 'trigger-b14-rewind', 'trigger-b14-p3', 'trigger-b14-p3-hour', 'trigger-b14-p3-exec'].includes(action)) {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+      preparePlayableCombatState();
       state.currentTier = 14;
       state.cumulativeWaveTime = getStageNumber(14) * CONFIG.WAVE_DURATION;
       const isP3Action = ['trigger-b14-p3', 'trigger-b14-p3-hour', 'trigger-b14-p3-exec'].includes(action);
@@ -27977,10 +27982,8 @@
         advanceTier14Phase3ToHour(state.boss, 12);
       }
       updateHudBadges();
-    } else if (['trigger-b16-detainer-rush', 'trigger-b16-detainer-blade', 'trigger-b16-detainer-absorb', 'trigger-b16-detainer-beam', 'trigger-b16-detainer-laser-absorb'].includes(action)) {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+    } else if (['trigger-b16-detainer-rush', 'trigger-b16-detainer-stab', 'trigger-b16-detainer-blade', 'trigger-b16-detainer-absorb', 'trigger-b16-detainer-beam', 'trigger-b16-detainer-laser-absorb'].includes(action)) {
+      preparePlayableCombatState();
       state.currentTier = 16;
       state.cumulativeWaveTime = getStageNumber(16) * CONFIG.WAVE_DURATION;
       if (!state.boss || state.boss.tier !== 16 || state.boss.t16Stage !== 'DETAINER') {
@@ -27996,6 +27999,19 @@
         d.laserCatchCooldown = 0;
         if (action === 'trigger-b16-detainer-rush') {
           startTier16DetainerRush(state.boss);
+        } else if (action === 'trigger-b16-detainer-stab') {
+          const py = state.player ? state.player.y : state.boss.homeY;
+          const px = state.player ? state.player.x : 220;
+          d.warpOriginX = state.boss.homeX;
+          d.warpOriginY = state.boss.homeY;
+          d.activeArm = 'L';
+          state.boss.x = Math.max(385, Math.min(state.boss.homeX - 35, px + 220));
+          state.boss.y = Math.max(125, Math.min(CONFIG.CANVAS_HEIGHT - 125, py));
+          state.boss.exemptFromRightThird = true;
+          d.state = 'STAB_WINDUP';
+          d.timer = 0.42;
+          d.arms.L.clawOpen = 0.0;
+          d.arms.L.bladeAlpha = 1.0;
         } else if (action === 'trigger-b16-detainer-blade') {
           const py = state.player ? state.player.y : state.boss.homeY;
           const px = state.player ? state.player.x : 220;
@@ -28046,10 +28062,8 @@
         }
       }
       updateHudBadges();
-    } else if (action === 'trigger-b16-mech-berserk') {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+    } else if (['trigger-b16-mech-berserk', 'trigger-b16-mech-cannon', 'trigger-b16-mech-combo'].includes(action)) {
+      preparePlayableCombatState();
       state.currentTier = 16;
       state.cumulativeWaveTime = getStageNumber(16) * CONFIG.WAVE_DURATION;
       if (!state.boss || state.boss.tier !== 16 || state.boss.t16Stage !== 'MECH') {
@@ -28057,13 +28071,22 @@
       }
       state.boss.entering = false;
       state.boss.x = state.boss.homeX;
-      state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
-      enterTier16MechBerserk(state.boss);
+      if (action === 'trigger-b16-mech-cannon' && state.boss.t16Mech) {
+        state.boss.t16Mech.cannonState = 'AIM';
+        state.boss.t16Mech.cannonTimer = 0.05;
+        state.boss.t16Mech.shieldTimer = 99;
+      } else {
+        state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
+        enterTier16MechBerserk(state.boss);
+        if (action === 'trigger-b16-mech-combo' && state.boss.t16Mech) {
+          state.boss.t16Mech.berserkState = 'COMBO_PUNCH_WINDUP';
+          state.boss.t16Mech.berserkTimer = 0.28;
+          state.boss.x = 460;
+        }
+      }
       updateHudBadges();
-    } else if (action === 'trigger-b16-carrier-railgun') {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+    } else if (['trigger-b16-carrier-railgun', 'trigger-b16-carrier-assault', 'trigger-b16-carrier-squadron', 'trigger-b16-carrier-warp'].includes(action)) {
+      preparePlayableCombatState();
       state.currentTier = 16;
       state.cumulativeWaveTime = getStageNumber(16) * CONFIG.WAVE_DURATION;
       if (!state.boss || state.boss.tier !== 16 || state.boss.t16Stage !== 'CARRIER') {
@@ -28072,31 +28095,35 @@
       state.boss.entering = false;
       state.boss.x = state.boss.homeX;
       state.boss.y = state.boss.homeY;
-      state.boss.t16CarrierMode = 'COMBAT';
-      state.boss.t16AttackCooldown = 99;
-      state.boss.t16HeadRailgun = null;
-      state.boss.t16HeadRailgunShotsLeft = 0;
-      state.boss.t16HeadRailgunCooldown = 0;
-      startTier16CarrierHeadSweep(state.boss, 1, 0.45, 0.45, 0.36, 2);
-      updateHudBadges();
-    } else if (action === 'trigger-b16-carrier-assault') {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
-      state.currentTier = 16;
-      state.cumulativeWaveTime = getStageNumber(16) * CONFIG.WAVE_DURATION;
-      if (!state.boss || state.boss.tier !== 16 || state.boss.t16Stage !== 'CARRIER') {
-        startTierBoss(16, { mainBossOnly: true });
+      if (action === 'trigger-b16-carrier-railgun') {
+        state.boss.t16CarrierMode = 'COMBAT';
+        state.boss.t16AttackCooldown = 99;
+        state.boss.t16HeadRailgun = null;
+        state.boss.t16HeadRailgunShotsLeft = 0;
+        state.boss.t16HeadRailgunCooldown = 0;
+        startTier16CarrierHeadSweep(state.boss, 1, 0.45, 0.45, 0.36, 2);
+      } else if (action === 'trigger-b16-carrier-assault') {
+        startTier16CarrierAssault(state.boss);
+      } else if (action === 'trigger-b16-carrier-squadron') {
+        state.escorts = state.escorts.filter(esc => esc.kind !== 'TIER16_CARRIER_DRONE');
+        state.boss.t16CarrierMode = 'OFFSCREEN_WAIT';
+        state.boss.t16SquadronSpawned = true;
+        state.boss.exemptFromRightThird = true;
+        state.boss.x = -260;
+        spawnTier16CarrierSquadron(state.boss, 5);
+      } else if (action === 'trigger-b16-carrier-warp') {
+        state.boss.t16CarrierMode = 'WARP_TELEGRAPH';
+        state.boss.t16WarpX = state.player ? Math.max(210, state.player.x) : 320;
+        state.boss.t16WarpY = state.player?.y ?? Math.round(CONFIG.CANVAS_HEIGHT / 2);
+        state.boss.t16WarpTelegraphDur = 0.90;
+        state.boss.t16CarrierModeTimer = 0.90;
+        state.boss.t16WarpHitDone = false;
+        state.boss.exemptFromRightThird = true;
+        state.boss.x = -260;
       }
-      state.boss.entering = false;
-      state.boss.x = state.boss.homeX;
-      state.boss.y = state.boss.homeY;
-      startTier16CarrierAssault(state.boss);
       updateHudBadges();
     } else if (['trigger-b15-spray', 'trigger-b15-drums', 'trigger-b15-bomb', 'trigger-b15-exec'].includes(action)) {
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+      preparePlayableCombatState();
       state.currentTier = 15;
       state.cumulativeWaveTime = getStageNumber(15) * CONFIG.WAVE_DURATION;
       if (!state.boss || state.boss.tier !== 15) startTierBoss(15);
@@ -28110,7 +28137,7 @@
       } else if (action === 'trigger-b15-bomb') {
         const m = getWorldMuzzles(state.boss.x, state.boss.y, state.boss.spec, false, state.boss.scale);
         const core = m[2] || { x: state.boss.x, y: state.boss.y };
-        fireAcidCoreBomb(core.x, core.y, state.player?.x ?? 260, state.player?.y ?? 362);
+        fireAcidCoreBomb(core.x, core.y, state.player?.x ?? 260, state.player?.y ?? Math.round(CONFIG.CANVAS_HEIGHT / 2));
       } else if (action === 'trigger-b15-exec') {
         state.debugInvincible = false;
         const invBtn = document.getElementById('btn-invincible');
@@ -28133,9 +28160,7 @@
         'trigger-b15-p2': 15
       };
       const tier = tierMap[action];
-      hideRewardModal();
-      hideOverlay();
-      state.mode = 'PLAYING';
+      preparePlayableCombatState();
       state.currentTier = tier;
       state.cumulativeWaveTime = getStageNumber(tier) * CONFIG.WAVE_DURATION;
       startTierBoss(tier);
@@ -28146,15 +28171,12 @@
       checkAndTriggerBossPhase2(state.boss);
       updateHudBadges();
     } else if (action === 'open-supply') {
-      hideRewardModal();
-      hideOverlay();
-      if (state.mode === 'PAUSED') state.mode = 'PLAYING';
-      if (state.mode === 'PLAYING') {
-        state.pendingSupplyChoices += 1;
-        openPendingSupplyChoice();
-      }
+      preparePlayableCombatState();
+      state.pendingSupplyChoices += 1;
+      openPendingSupplyChoice();
     } else if (action === 'open-reward') {
-      const stage=getStageNumber(state.currentTier);
+      preparePlayableCombatState();
+      const stage = getStageNumber(state.currentTier);
       const evenTier = isEvenRewardTier(stage) ? stage : 2;
       openRewardSelection(evenTier);
     } else if (action === 'cycle-weapon') {
@@ -28170,6 +28192,93 @@
         syncPlayerUpgradeStats(state.player);
         updateHudBadges();
       }
+    } else if (action === 'add-vitality') {
+      if (state.player) {
+        state.player.vitalityLevel += 1;
+        state.player.maxHp += 1;
+        state.player.hp = Math.min(state.player.maxHp, state.player.hp + 1);
+        updateHudBadges();
+      }
+    } else if (action === 'spawn-ally-drones') {
+      deployAllyDrones(2);
+      updateHudBadges();
+    } else if (action === 'max-build') {
+      if (state.player) {
+        const p = state.player;
+        p.weaponLevel = CONFIG.MAX_WEAPON_LEVEL;
+        p.skillLevel = 4;
+        p.mobilityLevel = 4;
+        if (p.vitalityLevel < 5) {
+          const diff = 5 - p.vitalityLevel;
+          p.vitalityLevel = 5;
+          p.maxHp += diff;
+        }
+        p.hp = p.maxHp;
+        syncPlayerUpgradeStats(p);
+        updatePlayerSkillUI();
+        updateHudBadges();
+      }
+    } else if (action === 'reset-build') {
+      if (state.player) {
+        const p = state.player;
+        p.weaponLevel = 0;
+        p.skillLevel = 0;
+        p.mobilityLevel = 0;
+        p.vitalityLevel = 0;
+        p.maxHp = CONFIG.PLAYER_BASE_HP;
+        p.hp = p.maxHp;
+        state.allyDrones = [];
+        syncPlayerUpgradeStats(p);
+        updatePlayerSkillUI();
+        updateHudBadges();
+      }
+    } else if (action === 'reset-skill-cd') {
+      if (state.player?.skills) {
+        for (const sKey of ['laser', 'heal', 'shield']) {
+          if (state.player.skills[sKey]) state.player.skills[sKey].cooldown = 0;
+        }
+        updatePlayerSkillUI();
+        updateHudBadges();
+      }
+    } else if (action === 'clear-projectiles') {
+      state.enemyBullets = [];
+      state.lasers = [];
+      state.missiles = [];
+      state.globalBlastWaves = [];
+      state.dashWarnings = [];
+      state.dashers = [];
+      state.electricVolleys = [];
+      state.empWaves = [];
+      state.electricSweeps = [];
+      state.microBlackHoles = [];
+      state.chronoZones = [];
+      state.chronoArrows = [];
+      state.chronoEchoBombs = [];
+      state.acidSprays = [];
+      state.acidJets = [];
+      state.acidBombs = [];
+      state.acidDrums = [];
+      state.acidPools = [];
+      state.errorWaves = [];
+    } else if (action === 'skip-wave') {
+      preparePlayableCombatState();
+      if (state.phase === 'WAVE') {
+        if (state.currentTier === 16 && state.boss?.t16Stage === 'TRIO') {
+          transitionTier16TrioToDetainer(state.boss, false);
+        } else {
+          state.tierWaveElapsed = state.waveDuration;
+          state.cumulativeWaveTime = getStageNumber(state.currentTier) * CONFIG.WAVE_DURATION;
+          startTierBoss(state.currentTier);
+        }
+        updateHudBadges();
+      }
+    } else if (action === 'cycle-timescale') {
+      const scales = [1, 0.5, 0.25, 2];
+      const idx = scales.indexOf(state.debugTimeScale || 1);
+      const nextScale = scales[(idx + 1) % scales.length];
+      state.debugTimeScale = nextScale;
+      btn.textContent = `배속: ${nextScale}x`;
+      btn.classList.toggle('active-toggle', nextScale !== 1);
     } else if (action === 'damage-boss') {
       if (state.boss) {
         state.boss.entering = false;
@@ -28202,10 +28311,13 @@
       btn.textContent = `무적: ${state.debugInvincible ? 'ON' : 'OFF'}`;
       btn.classList.toggle('active-toggle', state.debugInvincible);
     } else if(action==='preview-error-hands') {
+      preparePlayableCombatState();
       startErrorHandPreview();
     } else if(action==='error-phase3-combat') {
+      preparePlayableCombatState();
       startErrorPhase3Test();
     } else if(action==='error-hand-swing'||action==='error-hand-laser'||action==='error-hand-edge'||action==='error-hand-grab'||action==='error-hand-rear'||action==='error-hand-thrust'||action==='error-hand-hook'||action==='error-hand-rake'||action==='error-hand-gap'||action==='error-hand-wrap') {
+      preparePlayableCombatState();
       previewErrorHandAttack(action.slice('error-hand-'.length));
     } else if(action==='toggle-boss-range') {
       state.debugShowBossRange=!state.debugShowBossRange;btn.textContent=`보스 이동 범위: ${state.debugShowBossRange?'ON':'OFF'}`;btn.classList.toggle('active-toggle',state.debugShowBossRange);
@@ -28223,16 +28335,9 @@
 
   function jumpToTierWave(tier) {
     const t = Math.max(1, Math.min(CONFIG.TOTAL_TIERS, tier));
-    state.mode = 'PLAYING';
-    hideOverlay();
-    hideRewardModal();
+    preparePlayableCombatState();
     clearAllCombatHazards();
     state.boss = null;
-    if (state.player) {
-      state.player.acidExposure = 0;
-      state.player.acidExposureFlash = 0;
-    }
-    state.acidExecution = null;
     state.currentTier = t;
     state.phase = 'WAVE';
     state.tierWaveElapsed = 0.0;
@@ -28517,7 +28622,9 @@
     const dt = Math.min(0.05, Math.max(0, rawDt));
     lastTimestamp = timestamp;
 
-    updateGame(dt);
+    const scaledDt = Math.min(0.08, dt * (state.debugTimeScale || 1));
+    updateGame(scaledDt);
+    syncLiveHudProgress();
     renderGame();
     requestAnimationFrame(rafLoop);
   }
@@ -28678,7 +28785,7 @@
           d.warpOriginX = state.boss.homeX;
           d.warpOriginY = state.boss.homeY;
           state.boss.x = Math.max(385, (state.player?.x || 220) + 220);
-          state.boss.y = state.player?.y || 362;
+          state.boss.y = state.player?.y ?? Math.round(CONFIG.CANVAS_HEIGHT / 2);
           state.boss.exemptFromRightThird = true;
         } else if (detDemo === 'swipe') {
           d.state = 'SWIPE_WINDUP';
@@ -28690,7 +28797,7 @@
           d.warpOriginX = state.boss.homeX;
           d.warpOriginY = state.boss.homeY;
           state.boss.x = Math.max(340, (state.player?.x || 220) + 155);
-          state.boss.y = state.player?.y || 362;
+          state.boss.y = state.player?.y ?? Math.round(CONFIG.CANVAS_HEIGHT / 2);
           state.boss.exemptFromRightThird = true;
         } else if (detDemo === 'laserabsorb') {
           state.boss.hp = Math.round(state.boss.maxHp * 0.72);
@@ -28739,12 +28846,12 @@
           state.boss.t16Mech.dashDir = -1;
           state.boss.t16Mech.dashPassIdx = 0;
           state.boss.t16Mech.dashTotalPasses = 2;
-          state.boss.t16Mech.dashY = state.player ? state.player.y : 362;
+          state.boss.t16Mech.dashY = state.player ? state.player.y : Math.round(CONFIG.CANVAS_HEIGHT / 2);
         } else if (mechDemo === 'punch') {
           state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
           enterTier16MechBerserk(state.boss);
           state.boss.x = 430;
-          state.boss.y = state.player ? state.player.y : 362;
+          state.boss.y = state.player ? state.player.y : Math.round(CONFIG.CANVAS_HEIGHT / 2);
           state.boss.t16Mech.berserkState = 'P2_PUNCH_WINDUP';
           state.boss.t16Mech.berserkTimer = 0.28;
           state.boss.t16Mech.p2WindupMax = 0.28;
@@ -28752,7 +28859,7 @@
           state.boss.hp = Math.floor(state.boss.maxHp * 0.30);
           enterTier16MechBerserk(state.boss);
           state.boss.x = 390;
-          state.boss.y = state.player ? state.player.y : 362;
+          state.boss.y = state.player ? state.player.y : Math.round(CONFIG.CANVAS_HEIGHT / 2);
           state.boss.t16Mech.berserkState = 'CLAW_WINDUP';
           state.boss.t16Mech.berserkTimer = 0.28;
         }
@@ -28795,7 +28902,7 @@
         } else if (carrierDemo === 'warp') {
           state.boss.t16CarrierMode = 'WARP_TELEGRAPH';
           state.boss.t16WarpX = state.player ? Math.max(210, state.player.x) : 320;
-          state.boss.t16WarpY = state.player ? state.player.y : 362;
+          state.boss.t16WarpY = state.player ? state.player.y : Math.round(CONFIG.CANVAS_HEIGHT / 2);
           state.boss.t16WarpTelegraphDur = 0.90;
           state.boss.t16CarrierModeTimer = 0.90;
           state.boss.t16WarpHitDone = false;
@@ -28861,7 +28968,7 @@
           for (let si = 0; si < 135; si++) {
             const ang = si * 0.08;
             state.player.x = 270 + Math.cos(ang) * 145;
-            state.player.y = 362 + Math.sin(ang) * 155;
+            state.player.y = Math.round(CONFIG.CANVAS_HEIGHT / 2) + Math.sin(ang) * 155;
             updateGame(0.04);
           }
           startTier14Rewind(state.boss);
@@ -28901,7 +29008,7 @@
       if (params.get('rush') === '1' && t === 5) {
         state.boss.dashState = 'WARN';
         state.boss.dashTimer = 0.85;
-        state.boss.dashY = 362;
+        state.boss.dashY = Math.round(CONFIG.CANVAS_HEIGHT / 2);
       }
       if (params.get('simSeconds')) {
         const secs = Number(params.get('simSeconds')) || 2;
@@ -28914,15 +29021,15 @@
         if (expVal >= 100 && !state.debugInvincible) killPlayerByAcidExposure();
       }
     } else if (params.get('phase') === 'shadow') {
-      state.currentTier = 8;
-      state.cumulativeWaveTime = 8 * CONFIG.WAVE_DURATION;
+      state.currentTier = getPatternTier(CONFIG.MID_BOSS_AFTER_STAGE);
+      state.cumulativeWaveTime = CONFIG.MID_BOSS_AFTER_STAGE * CONFIG.WAVE_DURATION;
       startShadowBoss();
       state.boss.entering = false;
       state.boss.x = state.boss.homeX;
       for (let i = 0; i < 20; i++) updateGame(0.08);
     } else if (params.get('phase') === 'revealed') {
-      state.currentTier = 8;
-      state.cumulativeWaveTime = 8 * CONFIG.WAVE_DURATION;
+      state.currentTier = getPatternTier(CONFIG.MID_BOSS_AFTER_STAGE);
+      state.cumulativeWaveTime = CONFIG.MID_BOSS_AFTER_STAGE * CONFIG.WAVE_DURATION;
       startRevealedFinalBoss();
       state.boss.entering = false;
       state.boss.revealTimer = 0;

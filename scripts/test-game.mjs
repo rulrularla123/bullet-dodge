@@ -900,7 +900,7 @@ test('Electricity and rush-fleet stages lead to error stage 13, singularity stag
  g.applyRewardChoice('skills');assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,14);
  g.startTierBoss(14);s.boss.tier14P3Complete=true;g.handleBossDefeated();assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,16);
  g.startTierBoss(16,{mainBossOnly:true});g.handleBossDefeated();assert.equal(s.mode,'REWARD');assert.equal(s.rewardPendingTier,16);
- g.applyRewardChoice('skills');assert.equal(s.phase,'FINAL_SHADOW');
+ g.applyRewardChoice('skills');assert.equal(s.mode,'CLEAR');
  g.jumpToTierWave(g.getPatternTier(10));assert.equal(s.currentTier,11);assert.equal(s.boss.kind,'CHAIN_BOSS');
 });
 
@@ -1253,6 +1253,9 @@ test('Dash is stage 5, Purple EMP is stage 6, Missile is stage 7, Laser is stage
  s.enemySpawnTimer=100;s.tierWaveElapsed=59.99;g.updateGame(0.02);
  assert.equal(s.boss.path,'bosses/Tier_10/Boss.png');assert.equal(s.boss.maxHp,2300);
  g.handleBossDefeated();assert.equal(s.rewardPendingTier,6);g.applyRewardChoice('skills');
+ assert.equal(s.phase,'FINAL_SHADOW');assert.equal(s.boss.maxHp,1200);
+ g.handleBossDefeated();assert.equal(s.phase,'FINAL_REVEALED');assert.equal(s.boss.maxHp,3200);
+ g.handleBossDefeated();tick(1.0);
  assert.equal(s.phase,'WAVE');assert.equal(s.currentTier,6);assert.equal(g.getStageNumber(s.currentTier),7);
 });
 test('Purple core currents originate at the core, are larger for the boss, and never cause electric stun',()=>{
@@ -2169,7 +2172,8 @@ test('Requested boss health applies to fleet, error and final form, including th
  for(const [tier,hp] of [[8,10000],[12,10000]]) {
   fresh();s.currentTier=tier;g.startTierBoss(tier);assert.equal(s.boss.hp,hp);assert.equal(s.boss.maxHp,hp);
  }
- fresh();g.startRevealedFinalBoss();assert.equal(s.boss.hp,20000);assert.equal(s.boss.maxHp,20000);
+ fresh();g.startShadowBoss();assert.equal(s.boss.hp,1200);assert.equal(s.boss.maxHp,1200);
+ fresh();g.startRevealedFinalBoss();assert.equal(s.boss.hp,3200);assert.equal(s.boss.maxHp,3200);
  assert.equal(g.getSkillStats(4).laserTotal,20000/3);
 });
 test('Every ordinary minion grows by displayed stage and tech, including reordered and reused tiers',()=>{
@@ -2503,12 +2507,16 @@ test('Ally drones fire at enemies, scale automatically with Boss HP progression,
 
  // Stepping into stronger bosses automatically buffs drone DPS & fire rate to match boss HP
  const dpsHistory=[st1.perDroneDps];
- for(const tier of [10,15,12,14]){
+ g.startTierBoss(10);
+ dpsHistory.push(g.getAllyDroneCombatStats().perDroneDps);
+ g.startRevealedFinalBoss();
+ dpsHistory.push(g.getAllyDroneCombatStats().perDroneDps);
+ for(const tier of [15,12,14]){
   g.startTierBoss(tier);
   const st=g.getAllyDroneCombatStats();
   dpsHistory.push(st.perDroneDps);
  }
- g.startRevealedFinalBoss();
+ g.startTierBoss(16,{mainBossOnly:true});
  dpsHistory.push(g.getAllyDroneCombatStats().perDroneDps);
  for(let i=1;i<dpsHistory.length;i++)assert.ok(dpsHistory[i]>dpsHistory[i-1],`Drone DPS scales strictly with boss HP (${dpsHistory.join(' < ')})`);
  tick(0.05);
@@ -4961,6 +4969,7 @@ test('Tier 16 Wave=Trio Vanguard (active roaming, 376 rapid sequence, 514 explos
 
  // Killing 4 of 5 keeps Carrier waiting; killing 5th (all!) triggers player-targeted WARP_TELEGRAPH -> WARP_ARRIVE
  s.player.x=300;s.player.y=360;s.player.hp=s.player.maxHp;s.player.invulnTimer=0;s.debugInvincible=false;
+ squadron.forEach((d, idx) => { d.x = 960 + (idx % 2) * 140; d.y = 130 + idx * 115; d.homeX = d.x; d.homeY = d.y; d.retargetTimer = 5; });
  for(let i=0;i<squadron.length;i++){
   const esc=squadron[i];
   esc.hp=10;
@@ -4995,6 +5004,92 @@ test('Tier 16 Wave=Trio Vanguard (active roaming, 376 rapid sequence, 514 explos
  assert.ok(maxReturnRetro>0.35,`WARP_RETURN fires strong forward prow retro-thrusters (retro=${maxReturnRetro.toFixed(2)})`);
  assert.equal(s.boss.t16CarrierMode,'COMBAT','Carrier glides smoothly back to right-third COMBAT after warp');
  assert.equal(s.boss.exemptFromRightThird,false);
+});
+
+test('Overhaul regression checks: Stage 9 cap, null-safe player, clean banners, smooth entry', () => {
+ g.jumpToTierWave(15);
+ s.player.invulnTimer = 1e6;
+ s.player.fireCooldown = 1e6;
+ tick(20, 30);
+ assert.ok(s.enemies.length >= 1 && s.enemies.length <= 8, `Stage 9 concurrent cap (got ${s.enemies.length})`);
+
+ fresh();
+ const prevPlayer = s.player;
+ const elEnemy = g.spawnWaveEnemy(9, { enemyIdx: 3 });
+ elEnemy.x = elEnemy.homeX;
+ elEnemy.entering = false;
+ s.boss = { id: 'err-null-test', tier: 12, errorNodeCooldown: 0 };
+ s.player = null;
+ assert.doesNotThrow(() => {
+  g.fireElectricEnemyLaser(elEnemy);
+  g.firePurpleCoreCurrent(elEnemy, false);
+  g.createErrorNodes(s.boss);
+ });
+ s.player = prevPlayer;
+
+ g.jumpToTierWave(1);
+ s.player.invulnTimer = 1e6;
+ s.player.fireCooldown = 1e6;
+ s.floatingTexts = [];
+ s.tierWaveElapsed = s.waveDuration - 0.02;
+ g.updateGame(0.05);
+ assert.equal(s.floatingTexts.some(t => /등장|출격/.test(t.text)), false, 'wave transition avoids noisy AI banners');
+
+ g.startTierBoss(16, { mechBoss: true });
+ s.boss.entering = false;
+ s.boss.x = s.boss.homeX;
+ g.enterTier16MechBerserk(s.boss);
+ assert.equal(s.floatingTexts.some(t => t.text === 'OVERDRIVE' && Math.abs(t.y - 195) < 4), true, 'Mech overdrive keeps crisp label');
+
+ fresh();
+ const smoothEnemy = g.spawnWaveEnemy(1, { enemyIdx: 1 });
+ smoothEnemy.x = smoothEnemy.homeX + 3;
+ for (let k = 0; k < 20 && smoothEnemy.entering; k++) {
+  const prevY = smoothEnemy.y;
+  g.updateGame(1 / 60);
+  assert.ok(Math.abs(smoothEnemy.y - prevY) < 4, `no vertical snap on entry (dy=${Math.abs(smoothEnemy.y - prevY)})`);
+ }
+ assert.equal(smoothEnemy.entering, false);
+});
+
+test('Mid-boss placement (post-Stage 6), shrunk escort lasers, and vacant final boss slot', () => {
+ assert.equal(g.CONFIG.MID_BOSS_AFTER_STAGE, 6);
+ assert.equal(g.CONFIG.FINAL_BOSS_VACANT, true);
+ assert.equal(g.CONFIG.FINAL_SHADOW_HP, 1200);
+ assert.equal(g.CONFIG.FINAL_REVEALED_HP, 3200);
+
+ fresh();
+ g.startShadowBoss();
+ assert.equal(nodes.get('stage-label').textContent, 'MID BOSS (SHADOW)');
+ g.startRevealedFinalBoss();
+ assert.equal(nodes.get('stage-label').textContent, 'MID BOSS (TRUE FORM)');
+
+ const esc = s.escorts[0];
+ const escBeam = g.spawnEscortLaser(esc);
+ assert.equal(escBeam.smallLaser, true);
+ assert.equal(escBeam.scale, 1);
+ assert.equal(escBeam.widthMultiplier, 0.75);
+ assert.equal(g.getLaserStageThicknessPx(escBeam, 3), 9);
+
+ fresh();
+ g.startTierBoss(10);
+ g.handleBossDefeated();
+ assert.equal(s.mode, 'REWARD');
+ g.applyRewardChoice('vitality');
+ assert.equal(s.phase, 'FINAL_SHADOW');
+ g.handleBossDefeated();
+ assert.equal(s.phase, 'FINAL_REVEALED');
+ g.handleBossDefeated();
+ tick(1.0);
+ assert.equal(s.phase, 'WAVE');
+ assert.equal(s.currentTier, 6);
+
+ fresh();
+ g.startTierBoss(16, { mainBossOnly: true });
+ g.handleBossDefeated();
+ assert.equal(s.mode, 'REWARD');
+ g.applyRewardChoice('vitality');
+ assert.equal(s.mode, 'CLEAR');
 });
 
 console.log(`\n${results.length} scenario checks passed.`);
